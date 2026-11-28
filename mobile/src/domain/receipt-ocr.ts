@@ -40,7 +40,7 @@ const MONEY_PATTERN = /[₱P]?\s*[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[
 function normalizeNumberToken(token: string): string {
   return token.replace(/[0-9OIlS]+/g, (part) => {
     if (!/\d/.test(part)) return part;
-    return part.replace(/[OIlS]/g, (character) => ({ O: "0", I: "1", l: "1", S: "5" })[character] ?? character);
+    return part.replace(/[OIlS]/g, (character) => character === "O" ? "0" : character === "S" ? "5" : "1");
   });
 }
 
@@ -67,7 +67,7 @@ function moneyTokens(line: string): string[] {
 }
 
 function normalizedLabel(value: string): string {
-  return value.toUpperCase().replace(/[^A-Z]/g, "").replace(/0/g, "O").replace(/1/g, "I").replace(/5/g, "S");
+  return value.toUpperCase().replace(/0/g, "O").replace(/1/g, "I").replace(/5/g, "S").replace(/[^A-Z]/g, "");
 }
 
 function editDistanceOne(a: string, b: string): boolean {
@@ -159,7 +159,7 @@ function parseAmount(lines: string[]): { amount: string | null; confidence: Rece
       }
       let agrees = false;
       if (itemSum !== null) {
-        const tolerance = Math.max(100, itemSum * 0.02);
+        const tolerance = Math.max(100, itemSum * 0.15);
         agrees = Math.abs(cents - itemSum) <= tolerance;
         if (agrees) {
           score += 18;
