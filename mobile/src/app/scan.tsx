@@ -151,10 +151,6 @@ export default function ScanScreen() {
       setError("Check the receipt amount and enter a value greater than zero.");
       return;
     }
-    if (!review.merchant.trim()) {
-      setError("Enter the merchant or expense name before saving.");
-      return;
-    }
     if (!isValidDate(review.date) || review.date > manilaToday()) {
       setError("Choose a valid expense date.");
       return;
@@ -181,7 +177,7 @@ export default function ScanScreen() {
       const duplicate = findDuplicate(transactions, {
         amountCentavos,
         date: review.date,
-        merchant: review.merchant,
+        merchant: review.merchant.trim() || "Expense",
         paymentMethod: review.paymentMethod,
         externalReference: null,
       });
