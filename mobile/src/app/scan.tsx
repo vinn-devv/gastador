@@ -300,7 +300,7 @@ export default function ScanScreen() {
               {review.reasons.map((reason, index) => <ThemedText key={index} type="small" themeColor="muted">{reason}</ThemedText>)}
             </View>
             <ThemedText style={styles.fieldLabel}>Amount (₱)</ThemedText>
-            <TextInput value={review.amount} onChangeText={(value) => setReview({ ...review, amount: value.replace(/[^0-9.]/g, "") })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
+            <TextInput value={review.amount} onChangeText={(value) => setReview({ ...review, amount: value.replace(/[^0-9.]/g, "") })} keyboardType="decimal-pad" style={[styles.input, { backgroundColor: theme.surface, borderColor: review.confidence === "high" ? theme.line : theme.danger, color: theme.text }]} placeholder="0.00" />
             {review.candidates.length > 1 && (
               <View style={styles.candidateWrap}>
                 <ThemedText type="small" themeColor="muted">Other detected totals</ThemedText>
