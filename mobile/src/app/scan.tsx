@@ -4,20 +4,34 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
 import { SHEET_GAP } from "@/constants/layout";
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { recognizeText } from "expo-ocr-kit";
-import { parseReceiptText } from "@/domain/receipt-ocr";
-import { createTransaction, getCategories, getSettings } from "@/data/repository";
+import { parseReceiptText, type ReceiptExtraction } from "@/domain/receipt-ocr";
+import { parseQrExpense } from "@/domain/qr-expense";
+import { findDuplicate } from "@/domain/duplicates";
+import { createTransaction, getAllTransactions, getCategories, getSettings, type NewTransactionInput } from "@/data/repository";
 import { findStandardMatch, suggestCategoryKey } from "@/domain/categories";
-import { parseMoney } from "@/domain/money";
-import { manilaToday } from "@/domain/dates";
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { parseMoney, toDecimalString } from "@/domain/money";
+import { manilaToday, isValidDate } from "@/domain/dates";
+import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SymbolView } from "expo-symbols";
-
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
+import type { Category, PaymentMethod } from "@/domain/types";
 
+type ReviewState = {
+  amount: string;
+  merchant: string;
+  date: string;
+  categoryId: string;
+  description: string;
+  paymentMethod: PaymentMethod;
+  confidence: ReceiptExtraction["confidence"];
+  reasons: string[];
+  candidates: ReceiptExtraction["candidates"];
+  rawText: string;
+};
 
 export default function ScanScreen() {
   const db = useSQLiteContext();
@@ -29,70 +43,60 @@ export default function ScanScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receiptUri, setReceiptUri] = useState<string | null>(null);
+  const [cameraMode, setCameraMode] = useState<"receipt" | "qr">("receipt");
+  const [review, setReview] = useState<ReviewState | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [saving, setSaving] = useState(false);
   const cameraRef = useRef<CameraView>(null);
+  const qrLocked = useRef(false);
 
   useEffect(() => {
-    if (focused && permission && !permission.granted && permission.canAskAgain) {
-      void requestPermission();
-    }
+    if (focused && permission && !permission.granted && permission.canAskAgain) void requestPermission();
   }, [focused, permission, requestPermission]);
 
   async function readReceipt(uri: string) {
     setBusy(true);
     setError("");
+    setReview(null);
     try {
       const result = await recognizeText(uri);
-      console.log("[Gastador OCR] Raw recognized text:", result.text);
-      const parsed = parseReceiptText(result.text);
-      const amountCentavos = parsed.amount ? parseMoney(parsed.amount) : null;
-      if (!result.text.trim() || amountCentavos === null || amountCentavos <= 0) {
-        const diagnosticText = result.text.trim().slice(0, 1400);
-        setError(
-          "Gastador couldn't identify a reliable receipt total. No expense was saved.\n\nOCR text detected:\n" +
-          (diagnosticText || "(No text detected)") +
-          (result.text.length > 1400 ? "\n…(text shortened)" : ""),
-        );
-        return;
-      }
-
-      const [categories, settings] = await Promise.all([getCategories(db), getSettings(db)]);
-      const categoryKey = suggestCategoryKey(
-        [parsed.merchant ?? "", parsed.description ?? "", parsed.rawText].join(" "),
-      ) ?? "others";
-      const category =
-        findStandardMatch(categories, categoryKey) ??
-        findStandardMatch(categories, "others") ??
-        categories.find((item) => !item.archivedAt);
-
+      const rawText = result.text ?? "";
+      console.log("[Gastador OCR] Raw recognized text:", rawText);
+      const parsed = parseReceiptText(rawText, result.blocks ?? []);
+      const [items, settings] = await Promise.all([getCategories(db), getSettings(db)]);
+      const activeCategories = items.filter((item) => !item.archivedAt);
+      setCategories(activeCategories);
+      const categoryKey = suggestCategoryKey([parsed.merchant ?? "", parsed.description ?? "", parsed.rawText].join(" ")) ?? "others";
+      const category = findStandardMatch(activeCategories, categoryKey) ?? findStandardMatch(activeCategories, "others") ?? activeCategories[0];
       if (!category) {
         setError("Gastador couldn't find an active expense category. Please add or restore a category in Settings.");
         return;
       }
-
-      await createTransaction(db, {
-        amountCentavos,
+      const amount = parsed.amount ?? "";
+      const cents = amount ? parseMoney(amount) : null;
+      if (!rawText.trim() || cents === null || cents <= 0) {
+        const diagnosticText = rawText.trim().slice(0, 1400);
+        setError("Gastador couldn't identify a receipt total. No expense was saved.\n\nOCR text detected:\n" +
+          (diagnosticText || "(No text detected)") + (rawText.length > 1400 ? "\n…(text shortened)" : ""));
+      }
+      setReview({
+        amount,
+        merchant: parsed.merchant ?? "",
         date: parsed.date ?? manilaToday(),
-        merchant: parsed.merchant ?? "Supermarket",
         categoryId: category.id,
+        description: parsed.description ?? "",
         paymentMethod: settings.preferences.defaultPaymentMethod,
-        description: parsed.description,
-        source: "receipt",
-        ocrStatus: "succeeded",
+        confidence: parsed.confidence,
+        reasons: parsed.reasons,
+        candidates: parsed.candidates,
+        rawText,
       });
-
-      Alert.alert(
-        "Expense saved",
-        `${parsed.merchant ?? "Receipt purchase"} was saved under ${category.name}.`,
-        [{ text: "Done", onPress: () => router.back() }],
-      );
     } catch (ocrError) {
       console.error("Receipt OCR failed:", ocrError);
       const message = ocrError instanceof Error ? ocrError.message : String(ocrError);
       if (message.includes("Native module 'ExpoOcrKit' is not available")) {
         setError("Receipt scanning needs the installed Gastador Android build. Expo Go does not include the OCR module. Rebuild and launch Gastador with `npx expo run:android`, then try again.");
-      } else {
-        setError("Gastador couldn't read this photo. Try retaking it or use manual entry.");
-      }
+      } else setError("Gastador couldn't read this photo. Try retaking it or use manual entry.");
     } finally {
       setBusy(false);
     }
@@ -103,9 +107,11 @@ export default function ScanScreen() {
     setBusy(true);
     setError("");
     try {
-      const photo = await cameraRef.current.takePictureAsync({ quality: 0.9 });
-      if (photo?.uri) { setReceiptUri(photo.uri); await readReceipt(photo.uri); }
-      else setError("The receipt photo could not be captured. Please try again.");
+      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
+      if (photo?.uri) {
+        setReceiptUri(photo.uri);
+        await readReceipt(photo.uri);
+      } else setError("The receipt photo could not be captured. Please try again.");
     } catch {
       setError("The camera couldn't capture your receipt. Please try again.");
     } finally {
@@ -116,11 +122,7 @@ export default function ScanScreen() {
   async function chooseReceiptPhoto() {
     setError("");
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        quality: 0.9,
-      });
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
       if (!result.canceled && result.assets[0]?.uri) {
         setReceiptUri(result.assets[0].uri);
         await readReceipt(result.assets[0].uri);
@@ -130,96 +132,228 @@ export default function ScanScreen() {
     }
   }
 
+  function onQrScanned(result: BarcodeScanningResult) {
+    if (cameraMode !== "qr" || qrLocked.current || busy) return;
+    const parsed = parseQrExpense(result.data);
+    if (!parsed) return;
+    qrLocked.current = true;
+    const params: { merchant?: string; amount?: string } = {};
+    if (parsed.merchant) params.merchant = parsed.merchant;
+    if (parsed.amount) params.amount = parsed.amount;
+    router.push({ pathname: "/new-expense", params });
+  }
+
+  async function saveReceipt(force = false) {
+    if (!review || saving) return;
+    const amountCentavos = parseMoney(review.amount);
+    if (amountCentavos === null || amountCentavos <= 0) {
+      setError("Check the receipt amount and enter a value greater than zero.");
+      return;
+    }
+    if (!review.merchant.trim()) {
+      setError("Enter the merchant or expense name before saving.");
+      return;
+    }
+    if (!isValidDate(review.date) || review.date > manilaToday()) {
+      setError("Choose a valid expense date.");
+      return;
+    }
+    const category = categories.find((item) => item.id === review.categoryId);
+    if (!category) {
+      setError("Choose an active category before saving.");
+      return;
+    }
+    const input: NewTransactionInput = {
+      amountCentavos,
+      date: review.date,
+      merchant: review.merchant,
+      categoryId: review.categoryId,
+      paymentMethod: review.paymentMethod,
+      description: review.description,
+      source: "receipt",
+      ocrStatus: review.confidence === "high" ? "succeeded" : "corrected",
+    };
+    setSaving(true);
+    setError("");
+    try {
+      const transactions = await getAllTransactions(db);
+      const duplicate = findDuplicate(transactions, {
+        amountCentavos,
+        date: review.date,
+        merchant: review.merchant,
+        paymentMethod: review.paymentMethod,
+        externalReference: null,
+      });
+      if (duplicate && !force) {
+        Alert.alert(
+          "Possible duplicate",
+          "This looks like one you already added. Do you still want to save it?",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Save anyway", onPress: () => void saveReceipt(true) },
+          ],
+        );
+        return;
+      }
+      await createTransaction(db, input);
+      Alert.alert("Expense saved", `${review.merchant} was added to your expenses.`, [
+        { text: "Done", onPress: () => router.back() },
+      ]);
+      setReview(null);
+    } catch (saveError) {
+      const message = saveError instanceof Error ? saveError.message : String(saveError);
+      setError(message || "The expense could not be saved. Please check the details and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function continueManualEntry() {
     router.push("/new-expense");
   }
 
+  const fieldStyle = [styles.input, { backgroundColor: theme.surface, borderColor: theme.line, color: theme.text }];
+
   return (
-    <ScreenLayout title="Scan Receipt" subtitle="Capture a receipt and Gastador will read its details on this device." onBack={() => router.back()} stackScreen>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled">
+    <ScreenLayout title="Scan Receipt" subtitle="Read receipts or scan a payment QR code on this device." onBack={() => router.back()} stackScreen>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled">
+        <View style={styles.actions}>
+          <Pressable onPress={continueManualEntry} style={[styles.action, { backgroundColor: theme.primarySoft, borderColor: theme.primary }]}>
+            <SymbolView name={{ ios: "square.and.pencil", android: "edit", web: "edit" }} tintColor={theme.primary} size={18} />
+            <ThemedText style={[styles.actionText, { color: theme.primary }]}>Manual entry</ThemedText>
+          </Pressable>
+          <Pressable onPress={() => void chooseReceiptPhoto()} style={[styles.action, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+            <SymbolView name={{ ios: "photo", android: "photo_library", web: "photo_library" }} tintColor={theme.text} size={18} />
+            <ThemedText style={styles.actionText}>Choose photo</ThemedText>
+          </Pressable>
+        </View>
 
-      <View style={styles.actions}>
-        <Pressable onPress={continueManualEntry} style={[styles.action, { backgroundColor: theme.primarySoft, borderColor: theme.primary }]}>
-          <SymbolView name={{ ios: "square.and.pencil", android: "edit", web: "edit" }} tintColor={theme.primary} size={18} />
-          <ThemedText style={[styles.actionText, { color: theme.primary }]}>Manual entry</ThemedText>
-        </Pressable>
-        <Pressable onPress={() => void chooseReceiptPhoto()} style={[styles.action, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-          <SymbolView name={{ ios: "photo", android: "photo_library", web: "photo_library" }} tintColor={theme.text} size={18} />
-          <ThemedText style={styles.actionText}>Choose photo</ThemedText>
-        </Pressable>
-      </View>
-
-      {receiptUri ? (
-        <View style={styles.previewShell}>
-          <Image source={{ uri: receiptUri }} style={styles.receiptPreview} resizeMode="contain" />
-          <View style={styles.previewActions}>
-            <Pressable onPress={() => { setReceiptUri(null); setError(""); }} accessibilityRole="button" style={[styles.action, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-              <SymbolView name={{ ios: "arrow.counterclockwise", android: "refresh", web: "refresh" }} tintColor={theme.text} size={18} />
-              <ThemedText style={styles.actionText}>Retake photo</ThemedText>
-            </Pressable>
-            <Pressable onPress={continueManualEntry} accessibilityRole="button" style={[styles.action, { backgroundColor: theme.primary, borderColor: theme.primary }]}>
-              <ThemedText style={[styles.actionText, { color: "#FFFFFF" }]}>Enter manually</ThemedText>
-            </Pressable>
-          </View>
-          {!!error && (
-            <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
-              <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>
+        {!receiptUri && !review && permission?.granted && focused && (
+          <>
+            <View style={styles.modeSwitch}>
+              <Pressable onPress={() => { setCameraMode("receipt"); qrLocked.current = false; }} style={[styles.modeButton, { backgroundColor: cameraMode === "receipt" ? theme.primary : theme.surface, borderColor: theme.line }]}>
+                <ThemedText style={{ color: cameraMode === "receipt" ? "#FFFFFF" : theme.text }}>Receipt</ThemedText>
+              </Pressable>
+              <Pressable onPress={() => { setCameraMode("qr"); qrLocked.current = false; }} style={[styles.modeButton, { backgroundColor: cameraMode === "qr" ? theme.primary : theme.surface, borderColor: theme.line }]}>
+                <ThemedText style={{ color: cameraMode === "qr" ? "#FFFFFF" : theme.text }}>Payment QR</ThemedText>
+              </Pressable>
             </View>
-          )}
-        </View>
-      ) : permission?.granted && focused ? (
-        <View style={styles.cameraShell}>
-          <CameraView
-            ref={cameraRef}
-            style={styles.camera}
-            facing="back"
-            active={focused}
-            onMountError={() => setError("The camera couldn't start. Check camera access in your phone settings and try again.")}
-          />
-          <View pointerEvents="none" style={styles.frame}>
-            <View style={[styles.corner, styles.topLeft]} />
-            <View style={[styles.corner, styles.topRight]} />
-            <View style={[styles.corner, styles.bottomLeft]} />
-            <View style={[styles.corner, styles.bottomRight]} />
+            <View style={styles.cameraShell}>
+              <CameraView
+                ref={cameraRef}
+                style={styles.camera}
+                facing="back"
+                active={focused}
+                barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+                onBarcodeScanned={cameraMode === "qr" ? onQrScanned : undefined}
+                onMountError={() => setError("The camera couldn't start. Check camera access in your phone settings and try again.")}
+              />
+              <View pointerEvents="none" style={styles.frame}>
+                <View style={[styles.corner, styles.topLeft]} />
+                <View style={[styles.corner, styles.topRight]} />
+                <View style={[styles.corner, styles.bottomLeft]} />
+                <View style={[styles.corner, styles.bottomRight]} />
+              </View>
+              {cameraMode === "receipt" ? (
+                <View style={styles.cameraControls}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Take receipt photo" onPress={() => void captureReceipt()} disabled={busy} style={[styles.captureButton, { opacity: busy ? 0.6 : 1 }]}>
+                    <View style={styles.captureButtonInner} />
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={styles.qrHint}><ThemedText style={styles.qrHintText}>Align a Philippine QR Ph, GCash, or Maya QR code inside the frame</ThemedText></View>
+              )}
+            </View>
+          </>
+        )}
+
+        {!permission?.granted && (
+          <View style={[styles.permissionPanel, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+            <SymbolView name={{ ios: "camera.fill", android: "photo_camera", web: "photo_camera" }} tintColor={theme.primary} size={30} />
+            <ThemedText style={styles.permissionTitle}>{permission?.canAskAgain === false ? "Camera access is off" : "Allow camera access"}</ThemedText>
+            <ThemedText type="small" themeColor="muted">{permission?.canAskAgain === false ? "Enable camera permission in your phone settings to scan receipts and QR codes." : "Gastador uses the camera only when you open Scan. Photos stay on this device."}</ThemedText>
+            {permission?.canAskAgain === false ? (
+              <Pressable onPress={() => void Linking.openSettings()} style={[styles.primaryButton, { backgroundColor: theme.primary }]}><ThemedText style={styles.primaryText}>Open settings</ThemedText></Pressable>
+            ) : (
+              <Pressable onPress={() => void requestPermission()} style={[styles.primaryButton, { backgroundColor: theme.primary }]}><ThemedText style={styles.primaryText}>Enable camera</ThemedText></Pressable>
+            )}
           </View>
-          <View style={styles.cameraControls}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Take receipt photo"
-              onPress={() => void captureReceipt()}
-              disabled={busy}
-              style={[styles.captureButton, { opacity: busy ? 0.6 : 1 }]}
-            >
-              <View style={styles.captureButtonInner} />
+        )}
+
+        {!!receiptUri && (
+          <View style={styles.previewShell}>
+            <Image source={{ uri: receiptUri }} style={styles.receiptPreview} resizeMode="contain" />
+            <Pressable onPress={() => { setReceiptUri(null); setReview(null); setError(""); }} style={[styles.action, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+              <ThemedText style={styles.actionText}>Scan another receipt</ThemedText>
             </Pressable>
           </View>
-        </View>
-      ) : (
-        <View style={[styles.permissionPanel, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-          <SymbolView name={{ ios: "camera.fill", android: "photo_camera", web: "photo_camera" }} tintColor={theme.primary} size={30} />
-          <ThemedText style={styles.permissionTitle}>{permission?.canAskAgain === false ? "Camera access is off" : "Allow camera access"}</ThemedText>
-          <ThemedText type="small" themeColor="muted">{permission?.canAskAgain === false ? "Enable camera permission in your phone settings to take receipt photos." : "Gastador uses the camera only when you open Scan. Photos stay on this device."}</ThemedText>
-          {permission?.canAskAgain === false ? (
-            <Pressable onPress={() => void Linking.openSettings()} style={[styles.primaryButton, { backgroundColor: theme.primary }]}><ThemedText style={styles.primaryText}>Open settings</ThemedText></Pressable>
-          ) : (
-            <Pressable onPress={() => void requestPermission()} style={[styles.primaryButton, { backgroundColor: theme.primary }]}><ThemedText style={styles.primaryText}>Enable camera</ThemedText></Pressable>
-          )}
-        </View>
-      )}
+        )}
 
-      <ThemedText type="small" themeColor="muted" style={styles.privacy}>Receipt photos stay on this device. No payment is sent.</ThemedText>
-    </ScrollView>
+        {!!review && (
+          <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+            <ThemedText style={styles.reviewTitle}>Review receipt details</ThemedText>
+            <View style={[styles.confidence, { backgroundColor: review.confidence === "high" ? theme.primarySoft : theme.dangerSoft }]}>
+              <ThemedText style={{ color: review.confidence === "high" ? theme.primary : theme.danger }}>
+                {review.confidence.toUpperCase()} OCR CONFIDENCE
+              </ThemedText>
+              {review.reasons.map((reason, index) => <ThemedText key={index} type="small" themeColor="muted">{reason}</ThemedText>)}
+            </View>
+            <ThemedText style={styles.fieldLabel}>Amount (₱)</ThemedText>
+            <TextInput value={review.amount} onChangeText={(value) => setReview({ ...review, amount: value.replace(/[^0-9.]/g, "") })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
+            {review.candidates.length > 1 && (
+              <View style={styles.candidateWrap}>
+                <ThemedText type="small" themeColor="muted">Other detected totals</ThemedText>
+                <View style={styles.chips}>
+                  {review.candidates.map((candidate, index) => (
+                    <Pressable key={`${candidate.amount}-${index}`} onPress={() => setReview({ ...review, amount: candidate.amount })} style={[styles.chip, { borderColor: theme.primary }]}>
+                      <ThemedText style={{ color: theme.primary }}>₱{candidate.amount}</ThemedText>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            )}
+            <ThemedText style={styles.fieldLabel}>Merchant</ThemedText>
+            <TextInput value={review.merchant} onChangeText={(merchant) => setReview({ ...review, merchant })} style={fieldStyle} placeholder="Merchant or expense name" />
+            <ThemedText style={styles.fieldLabel}>Date (YYYY-MM-DD)</ThemedText>
+            <TextInput value={review.date} onChangeText={(date) => setReview({ ...review, date })} style={fieldStyle} />
+            <ThemedText style={styles.fieldLabel}>Category</ThemedText>
+            <View style={styles.chips}>
+              {categories.map((category) => (
+                <Pressable key={category.id} onPress={() => setReview({ ...review, categoryId: category.id })} style={[styles.chip, { borderColor: review.categoryId === category.id ? theme.primary : theme.line, backgroundColor: review.categoryId === category.id ? theme.primarySoft : "transparent" }]}>
+                  <ThemedText style={{ color: review.categoryId === category.id ? theme.primary : theme.text }}>{category.name}</ThemedText>
+                </Pressable>
+              ))}
+            </View>
+            <ThemedText style={styles.fieldLabel}>Description</ThemedText>
+            <TextInput value={review.description} onChangeText={(description) => setReview({ ...review, description })} style={[...fieldStyle, styles.descriptionInput]} multiline placeholder="Optional note" />
+            <Pressable onPress={() => void saveReceipt()} disabled={saving} style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving ? 0.6 : 1 }]}>
+              <ThemedText style={styles.primaryText}>{saving ? "Saving…" : "Confirm and save expense"}</ThemedText>
+            </Pressable>
+            <Pressable onPress={() => { setReview(null); setReceiptUri(null); setError(""); }} style={styles.cancelButton}>
+              <ThemedText style={{ color: theme.muted }}>Cancel</ThemedText>
+            </Pressable>
+            {!!review.rawText && <ThemedText type="small" themeColor="muted">OCR text is kept in this review only and is not stored in the database.</ThemedText>}
+          </View>
+        )}
+
+        {!!error && (
+          <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
+            <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>
+          </View>
+        )}
+        <ThemedText type="small" themeColor="muted" style={styles.privacy}>Receipt photos and QR data are processed on this device. No payment is sent.</ThemedText>
+      </ScrollView>
     </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 24, gap: 16 },
-  header: { gap: 4 },
-  title: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 30, lineHeight: 36 },
   actions: { flexDirection: "row", gap: 10 },
   action: { flex: 1, minHeight: 48, borderWidth: 1, borderRadius: 6, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 8 },
   actionText: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12 },
+  modeSwitch: { flexDirection: "row", gap: 8 },
+  modeButton: { flex: 1, minHeight: 42, borderWidth: 1, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   cameraShell: { height: 430, borderRadius: 16, overflow: "hidden", backgroundColor: "#233E59", justifyContent: "center" },
   camera: { ...StyleSheet.absoluteFill },
   frame: { ...StyleSheet.absoluteFill, margin: 28 },
@@ -231,17 +365,25 @@ const styles = StyleSheet.create({
   cameraControls: { position: "absolute", left: 0, right: 0, bottom: 18, flexDirection: "row", alignItems: "center", justifyContent: "center" },
   captureButton: { width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.32)", borderWidth: 3, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   captureButtonInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF" },
+  qrHint: { position: "absolute", left: 18, right: 18, bottom: 18, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 10, padding: 12 },
+  qrHintText: { color: "#FFFFFF", textAlign: "center", fontSize: 12 },
   previewShell: { borderRadius: 16, overflow: "hidden", backgroundColor: "#111827", padding: 12, gap: 12 },
-  receiptPreview: { width: "100%", height: 390, backgroundColor: "#111827" },
-  previewActions: { flexDirection: "row", gap: 10 },
+  receiptPreview: { width: "100%", height: 300, backgroundColor: "#111827" },
+  reviewCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
+  reviewTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 18 },
+  confidence: { padding: 11, borderRadius: 9, gap: 4 },
+  fieldLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, marginTop: 3 },
+  input: { minHeight: 46, borderWidth: 1, borderRadius: 9, paddingHorizontal: 12, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
+  candidateWrap: { gap: 7 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  chip: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 8 },
+  descriptionInput: { minHeight: 70, textAlignVertical: "top", paddingTop: 10 },
+  saveButton: { minHeight: 50, borderRadius: 11, alignItems: "center", justifyContent: "center", marginTop: 8 },
+  cancelButton: { alignItems: "center", padding: 9 },
   primaryButton: { minHeight: 48, paddingHorizontal: 16, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   permissionPanel: { borderWidth: 1, borderRadius: 8, padding: 24, alignItems: "center", gap: 12 },
   permissionTitle: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 17 },
-  result: { borderWidth: 1, borderRadius: 8, padding: 16, gap: 9 },
-  resultHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  resultTitle: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
-  qrText: { fontFamily: "IBMPlexSans_400Regular", fontSize: 13, lineHeight: 19 },
   error: { borderRadius: 8, padding: 13 },
   privacy: { textAlign: "center", marginTop: 2 },
 });
