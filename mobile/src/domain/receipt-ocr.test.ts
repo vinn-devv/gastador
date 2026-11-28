@@ -43,3 +43,8 @@ test("does not invent a merchant when no merchant heading is recognized", () => 
   const result = parseReceiptText("OFFICIAL RECEIPT\nTOTAL AMOUNT 100.00");
   assert.equal(result.merchant, null);
 });
+
+test("recovers a total when OCR drops the decimal point", () => {
+  const result = parseReceiptText("STORE\nITEM ONE 100.00\nITEM TWO 50.00\nTOTAL AMOUNT 15000");
+  assert.equal(result.amount, "150.00");
+});
