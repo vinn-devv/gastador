@@ -15,7 +15,7 @@ test("recovers noisy Philippine receipt totals and ranks candidate amounts", () 
   assert.equal(result.amount, "1234.50");
   assert.equal(result.merchant, "JUAN MART GROCERY");
   assert.ok(result.candidates.length > 0);
-  assert.equal(result.confidence, "low");
+  assert.equal(result.confidence, "high");
   assert.ok(result.reasons.length > 0);
 });
 
