@@ -10,7 +10,7 @@ function emvPayload(options: { currency?: string; amount?: string } = {}): strin
   const fields = [
     field("00", "01"),
     field("01", "12"),
-    field("26", field("00", "PH.QRPH") + field("01", "merchant-ref-01")),
+    field("26", field("00", "PH.QRPH") + field("05", "merchant-ref-01")),
     field("52", "5812"),
     field("53", options.currency ?? "608"),
     ...(options.amount ? [field("54", options.amount)] : []),
