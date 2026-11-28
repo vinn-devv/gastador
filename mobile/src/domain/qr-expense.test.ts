@@ -16,7 +16,8 @@ function emvPayload(options: { currency?: string; amount?: string } = {}): strin
     ...(options.amount ? [field("54", options.amount)] : []),
     field("58", "PH"),
     field("59", "JUAN STORE"),
-    field("60", "MANILA"),\n    field("62", field("01", "merchant-ref-01")),
+    field("60", "MANILA"),
+    field("62", field("01", "merchant-ref-01")),
   ].join("");
   const body = fields + "6304";
   return body + calculateEmvCrc(body);
