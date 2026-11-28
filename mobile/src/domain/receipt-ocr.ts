@@ -45,9 +45,10 @@ function normalizeNumberToken(token: string): string {
 }
 
 function parseAmountToken(raw: string): string | null {
-  let token = normalizeNumberToken(raw).replace(/[₱P\s]/gi, "");
+  let token = normalizeNumberToken(raw).replace(/[₱P]/gi, "").trim();
   if (!token) return null;
-  if (/^\d{1,3}(?:,\d{3})+$/.test(token)) token = token.replace(/,/g, "");
+  if (/^\d{1,3}(?:,\d{3})+ \d{2}$/.test(token)) token = token.replace(/ /g, "").replace(/(\d{2})$/, ".$1");
+  else if (/^\d{1,3}(?:,\d{3})+$/.test(token)) token = token.replace(/,/g, "");
   else if (/^\d+,\d{2}$/.test(token)) token = token.replace(",", ".");
   else if (/^\d{1,3}(?:,\d{3})+\.\d{2}$/.test(token)) token = token.replace(/,/g, "");
   else if (/^\d+\.\d{2}$/.test(token)) token = token;
