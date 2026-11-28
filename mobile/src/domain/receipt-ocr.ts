@@ -44,7 +44,7 @@ function normalizeNumberToken(token: string): string {
   });
 }
 
-function parseAmountToken(raw: string): string | null {
+function parseAmountToken(raw: string, allowDroppedDecimal = false): string | null {
   let token = normalizeNumberToken(raw).replace(/[₱P]/gi, "").trim();
   if (!token) return null;
   if (/^\d{1,3}(?:,\d{3})+ \d{2}$/.test(token)) token = token.replace(/ /g, "").replace(/(\d{2})$/, ".$1");
@@ -143,7 +143,7 @@ function parseAmount(lines: string[]): { amount: string | null; confidence: Rece
     const match = matchTotalLabel(lines[index]);
     if (!match) continue;
     const adjacent = [lines[index], lines[index + 1] ?? "", lines[index - 1] ?? ""];
-    const tokens = [...new Set(adjacent.flatMap(moneyTokens))];
+    const tokens = [...new Set(adjacent.flatMap((line) => moneyTokens(line, true)))];
     for (const amount of tokens) {
       const cents = parseMoney(amount);
       if (cents === null) continue;
