@@ -12,7 +12,7 @@ import { parseQrExpense } from "@/domain/qr-expense";
 import { findDuplicate } from "@/domain/duplicates";
 import { createTransaction, getAllTransactions, getCategories, getSettings, type NewTransactionInput } from "@/data/repository";
 import { findStandardMatch, suggestCategoryKey } from "@/domain/categories";
-import { parseMoney, toDecimalString } from "@/domain/money";
+import { parseMoney } from "@/domain/money";
 import { manilaToday, isValidDate } from "@/domain/dates";
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SymbolView } from "expo-symbols";
