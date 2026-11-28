@@ -94,7 +94,6 @@ function editDistanceOne(a: string, b: string): boolean {
 
 function matchTotalLabel(line: string): { label: string; strength: number } | null {
   if (TOTAL_EXCLUSION.test(line)) return null;
-  const normalized = normalizedLabel(line);
   let best: { label: string; strength: number } | null = null;
   for (const entry of LABELS) {
     const target = normalizedLabel(entry.value);
