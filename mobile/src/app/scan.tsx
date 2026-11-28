@@ -137,9 +137,10 @@ export default function ScanScreen() {
     const parsed = parseQrExpense(result.data);
     if (!parsed) return;
     qrLocked.current = true;
-    const params: { merchant?: string; amount?: string } = {};
+    const params: { merchant?: string; amount?: string; externalReference?: string } = {};
     if (parsed.merchant) params.merchant = parsed.merchant;
     if (parsed.amount) params.amount = parsed.amount;
+    if (parsed.externalReference) params.externalReference = parsed.externalReference;
     router.push({ pathname: "/new-expense", params });
   }
 
