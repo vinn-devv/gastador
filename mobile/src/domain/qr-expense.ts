@@ -55,7 +55,7 @@ function parseEmv(value: string): ParsedQrExpense | null {
     amount = Number(amountValue).toFixed(2);
   }
   const nested = fields.filter((field) => Number(field.tag) >= 26 && Number(field.tag) <= 51);
-  nested.forEach((field) => parseTlv(field.value));
+  for (const field of nested) {\n    if (!parseTlv(field.value)) return null;\n  }
   const additionalData = fields.find((field) => field.tag === "62");
   const additionalFields = additionalData ? parseTlv(additionalData.value) ?? [] : [];
   const reference = additionalFields.find((field) => field.tag === "01")?.value ?? null;
