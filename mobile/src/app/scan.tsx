@@ -305,7 +305,7 @@ export default function ScanScreen() {
               <View style={styles.candidateWrap}>
                 <ThemedText type="small" themeColor="muted">Other detected totals</ThemedText>
                 <View style={styles.chips}>
-                  {review.candidates.map((candidate, index) => (
+                  {review.candidates.slice(1).map((candidate, index) => (
                     <Pressable key={`${candidate.amount}-${index}`} onPress={() => setReview({ ...review, amount: candidate.amount })} style={[styles.chip, { borderColor: theme.primary }]}>
                       <ThemedText style={{ color: theme.primary }}>₱{candidate.amount}</ThemedText>
                     </Pressable>
