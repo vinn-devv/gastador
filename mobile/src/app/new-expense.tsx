@@ -11,6 +11,7 @@ import { SymbolView } from "expo-symbols";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { createTransaction, getAllTransactions, getCategories, getCycles, getCustomPaymentMethods, getSettings, InsufficientFundsError } from "@/data/repository";
+import { findDuplicate } from "@/domain/duplicates";
 import { expensesInCycle, cycleForDate } from "@/domain/allowance";
 import { remainingCentavos, validateExpense } from "@/domain/spending-limit";
 import { manilaToday, isValidDate } from "@/domain/dates";
@@ -102,7 +103,7 @@ export default function NewExpenseScreen() {
     }
   }, [insufficientFunds]);
 
-  async function save() {
+  async function save(force = false) {
     const cents = parsedAmount;
     if (cents === null || cents <= 0) { setError("Enter an amount greater than zero."); return; }
     if (selectedCycle && cents !== null && cents > 0 && insufficientFunds) {
@@ -116,7 +117,21 @@ export default function NewExpenseScreen() {
     setError("");
     setFundsError("");
     try {
-      await createTransaction(db, { amountCentavos: cents, date, merchant, categoryId, paymentMethod, description });
+      const duplicate = findDuplicate(transactions, {
+        amountCentavos: cents,
+        date,
+        merchant,
+        paymentMethod,
+        externalReference: params.externalReference ?? null,
+      });
+      if (duplicate && !force) {
+        Alert.alert("Possible duplicate", "This looks like one you already added. Do you still want to save it?", [
+          { text: "Cancel", style: "cancel" },
+          { text: "Save anyway", onPress: () => void save(true) },
+        ]);
+        return;
+      }
+      await createTransaction(db, { amountCentavos: cents, date, merchant, categoryId, paymentMethod, description, externalReference: params.externalReference ?? null });
       Alert.alert("Expense saved", "Your expense has been added.", [{ text: "OK", onPress: () => router.back() }]);
     } catch (saveError) {
       if (saveError instanceof InsufficientFundsError) {
