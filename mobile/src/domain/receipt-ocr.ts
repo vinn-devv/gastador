@@ -306,7 +306,7 @@ function parseAmount(lines: string[]): {
     if (itemsAgree) { score += 20; reasons.push("Subtotal agrees with the item prices"); }
     candidates.push({ amount: field.amount, score, label: field.label, reasons });
   }
-  if (expected !== null && expected > 0 && !candidates.some((item) => Math.abs((parseMoney(item.amount) ?? 0) - expected) <= 2)) {
+  if (expected !== null && expected > 0 && (tax !== null || tip !== null || discount !== null) && itemsAgree && !candidates.some((item) => Math.abs((parseMoney(item.amount) ?? 0) - expected) <= 2)) {
     const bottomAmounts = lines.flatMap((line, index) => normalizedMoney(line).map((amount) => ({ amount, index })))
       .filter((item) => item.index >= Math.floor(lines.length * 0.65))
       .sort((a, b) => b.index - a.index);
