@@ -157,7 +157,6 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   if (!valid.length) return [];
   const heights = valid.map((item) => Math.max(item.boundingBox.height, 0.001));
   const tolerance = medianValue(heights) * 1.5;
-  const byX = [...valid].sort((a, b) => a.boundingBox.x - b.boundingBox.x);
   const slopes: number[] = [];
   for (const item of valid) {
     let nearest: ReceiptOcrBlock | null = null;
