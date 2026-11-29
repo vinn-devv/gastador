@@ -158,21 +158,23 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   const heights = valid.map((item) => Math.max(item.boundingBox.height, 0.001));
   const tolerance = medianValue(heights) * 1.5;
   const slopes: number[] = [];
-  for (const item of valid) {
-    let nearest: ReceiptOcrBlock | null = null;
-    let nearestDistance = Number.POSITIVE_INFINITY;
-    for (const other of valid) {
-      if (other === item || Math.abs(other.boundingBox.x - item.boundingBox.x) < 0.2) continue;
-      const distance = Math.abs(other.boundingBox.y - item.boundingBox.y);
-      if (distance < nearestDistance && distance <= medianHeight * 2.1) {
-        nearest = other;
-        nearestDistance = distance;
-      }
-    }
-    if (nearest) {
-      const dx = nearest.boundingBox.x - item.boundingBox.x;
-      const dy = nearest.boundingBox.y - item.boundingBox.y;
-      slopes.push(dy / dx);
+  const middleX = medianValue(valid.map((item) => item.boundingBox.x));
+  const leftRows = valid.filter((item) =>
+    item.boundingBox.x < middleX &&
+    (fieldLabel(item.text) !== null || /^\s*\d+\s+\D/.test(item.text)),
+  ).sort((a, b) => a.boundingBox.y - b.boundingBox.y);
+  const rightAmounts = valid.filter((item) =>
+    item.boundingBox.x >= middleX && moneyTokens(item.text, true).length > 0,
+  ).sort((a, b) => a.boundingBox.y - b.boundingBox.y);
+  if (leftRows.length && rightAmounts.length) {
+    for (let index = 0; index < leftRows.length; index += 1) {
+      const pairedIndex = leftRows.length === 1
+        ? 0
+        : Math.round(index * (rightAmounts.length - 1) / (leftRows.length - 1));
+      const left = leftRows[index];
+      const right = rightAmounts[pairedIndex];
+      const dx = right.boundingBox.x - left.boundingBox.x;
+      if (Math.abs(dx) > 0.2) slopes.push((right.boundingBox.y - left.boundingBox.y) / dx);
     }
   }
   const slope = Math.max(-0.35, Math.min(0.35, medianValue(slopes)));
