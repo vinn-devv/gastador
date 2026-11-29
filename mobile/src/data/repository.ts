@@ -89,6 +89,7 @@ export type RecentTransaction = Transaction & {
 type TransactionRow = Omit<Transaction, "isSplurge" | "receiptHashes"> & {
   isSplurge: number;
   receiptHashesJson: string;
+  receiptItemsJson: string | null;
   categoryName: string;
 };
 
@@ -105,10 +106,11 @@ export async function getRecentTransactions(
     LIMIT 5`,
   );
 
-  return rows.map(({ receiptHashesJson, ...row }) => ({
+  return rows.map(({ receiptHashesJson, receiptItemsJson, ...row }) => ({
     ...row,
     isSplurge: Boolean(row.isSplurge),
     receiptHashes: JSON.parse(receiptHashesJson),
+    receiptItems: receiptItemsJson ? JSON.parse(receiptItemsJson) : [],
   }));
 }
 
@@ -142,10 +144,11 @@ export async function getAllTransactions(
     ORDER BY t.occurredAt DESC`,
   );
 
-  return rows.map(({ receiptHashesJson, categoryName, ...row }) => ({
+  return rows.map(({ receiptHashesJson, receiptItemsJson, categoryName, ...row }) => ({
     ...row,
     isSplurge: Boolean(row.isSplurge),
     receiptHashes: JSON.parse(receiptHashesJson),
+    receiptItems: receiptItemsJson ? JSON.parse(receiptItemsJson) : [],
   }));
 }
 
@@ -160,6 +163,15 @@ export type NewTransactionInput = {
   source?: Transaction["source"];
   ocrStatus?: Transaction["ocrStatus"];
   externalReference?: string | null;
+  receiptImageUri?: string | null;
+  receiptItems?: import("../domain/types").ReceiptItem[];
+  subtotalCentavos?: number | null;
+  taxCentavos?: number | null;
+  tipCentavos?: number | null;
+  discountCentavos?: number | null;
+  merchantAddress?: string | null;
+  ocrRawText?: string | null;
+  ocrConfidence?: "high" | "medium" | "low" | null;
 };
 
 let expenseWriteQueue: Promise<void> = Promise.resolve();
@@ -252,8 +264,8 @@ export async function createTransaction(
       `INSERT INTO transactions (
         id, amountCentavos, occurredAt, date, merchant, categoryId,
         paymentMethod, description, source, ocrStatus, externalReference,
-        isSplurge, receiptHashesJson, createdAt, updatedAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '[]', ?, ?)`,
+        isSplurge, receiptHashesJson, receiptImageUri, receiptItemsJson, subtotalCentavos, taxCentavos, tipCentavos, discountCentavos, merchantAddress, ocrRawText, ocrConfidence, createdAt, updatedAt
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '[]', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       input.amountCentavos,
       occurredAt,
@@ -265,6 +277,15 @@ export async function createTransaction(
       input.source ?? "manual",
       input.ocrStatus ?? (input.source === "receipt" ? "succeeded" : "not_applicable"),
       input.externalReference ?? null,
+      input.receiptImageUri ?? null,
+      input.receiptItems ? JSON.stringify(input.receiptItems) : null,
+      input.subtotalCentavos ?? null,
+      input.taxCentavos ?? null,
+      input.tipCentavos ?? null,
+      input.discountCentavos ?? null,
+      input.merchantAddress ?? null,
+      input.ocrRawText ?? null,
+      input.ocrConfidence ?? null,
       now,
       now,
     );
@@ -295,7 +316,7 @@ export async function updateTransaction(
     await txn.runAsync(
       `UPDATE transactions SET
         amountCentavos = ?, occurredAt = ?, date = ?, merchant = ?,
-        categoryId = ?, paymentMethod = ?, description = ?, updatedAt = ?
+        categoryId = ?, paymentMethod = ?, description = ?, receiptImageUri = COALESCE(?, receiptImageUri), receiptItemsJson = COALESCE(?, receiptItemsJson), subtotalCentavos = ?, taxCentavos = ?, tipCentavos = ?, discountCentavos = ?, merchantAddress = ?, ocrRawText = ?, ocrConfidence = ?, updatedAt = ?
        WHERE id = ?`,
       input.amountCentavos,
       occurredAt,
@@ -304,6 +325,15 @@ export async function updateTransaction(
       input.categoryId,
       input.paymentMethod,
       input.description?.trim() || null,
+      input.receiptImageUri ?? null,
+      input.receiptItems ? JSON.stringify(input.receiptItems) : null,
+      input.subtotalCentavos ?? null,
+      input.taxCentavos ?? null,
+      input.tipCentavos ?? null,
+      input.discountCentavos ?? null,
+      input.merchantAddress ?? null,
+      input.ocrRawText ?? null,
+      input.ocrConfidence ?? null,
       now,
       id,
     );
