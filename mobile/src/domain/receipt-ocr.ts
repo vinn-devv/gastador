@@ -159,10 +159,21 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   const tolerance = medianValue(heights) * 1.5;
   const byX = [...valid].sort((a, b) => a.boundingBox.x - b.boundingBox.x);
   const slopes: number[] = [];
-  for (let i = 0; i < byX.length; i += 1) {
-    for (let j = i + 1; j < Math.min(byX.length, i + 5); j += 1) {
-      const dx = byX[j].boundingBox.x - byX[i].boundingBox.x;
-      if (dx > 0.08) slopes.push((byX[j].boundingBox.y - byX[i].boundingBox.y) / dx);
+  for (const item of valid) {
+    let nearest: ReceiptOcrBlock | null = null;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    for (const other of valid) {
+      if (other === item || Math.abs(other.boundingBox.x - item.boundingBox.x) < 0.2) continue;
+      const distance = Math.abs(other.boundingBox.y - item.boundingBox.y);
+      if (distance < nearestDistance && distance <= medianHeight * 2.1) {
+        nearest = other;
+        nearestDistance = distance;
+      }
+    }
+    if (nearest) {
+      const dx = nearest.boundingBox.x - item.boundingBox.x;
+      const dy = nearest.boundingBox.y - item.boundingBox.y;
+      slopes.push(dy / dx);
     }
   }
   const slope = Math.max(-0.35, Math.min(0.35, medianValue(slopes)));
