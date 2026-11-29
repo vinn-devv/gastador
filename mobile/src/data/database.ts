@@ -4,7 +4,7 @@ import { defaultSettings } from "../domain/types";
 import { convertLegacyCycleDate, rangesOverlapInclusive } from "../domain/cycle-dates";
 
 export const DB_NAME = "gastador.db";
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`
@@ -75,6 +75,15 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       externalReference TEXT,
       isSplurge INTEGER NOT NULL DEFAULT 0,
       receiptHashesJson TEXT NOT NULL DEFAULT '[]',
+      receiptImageUri TEXT,
+      receiptItemsJson TEXT,
+      subtotalCentavos INTEGER,
+      taxCentavos INTEGER,
+      tipCentavos INTEGER,
+      discountCentavos INTEGER,
+      merchantAddress TEXT,
+      ocrRawText TEXT,
+      ocrConfidence TEXT,
       createdAt TEXT NOT NULL,
       updatedAt TEXT NOT NULL,
       FOREIGN KEY (categoryId) REFERENCES categories(id)
@@ -126,6 +135,26 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   if (!settingColumns.some((column) => column.name === "cycleReviewNoticePending")) {
     await db.execAsync("ALTER TABLE settings ADD COLUMN cycleReviewNoticePending INTEGER NOT NULL DEFAULT 0");
   }
+  const transactionColumns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(transactions)");
+  const transactionColumnNames = new Set(transactionColumns.map((column) => column.name));
+  const receiptColumns: [string, string][] = [
+    ["receiptImageUri", "TEXT"],
+    ["receiptItemsJson", "TEXT"],
+    ["subtotalCentavos", "INTEGER"],
+    ["taxCentavos", "INTEGER"],
+    ["tipCentavos", "INTEGER"],
+    ["discountCentavos", "INTEGER"],
+    ["merchantAddress", "TEXT"],
+    ["ocrRawText", "TEXT"],
+    ["ocrConfidence", "TEXT"],
+  ];
+  for (const [name, definition] of receiptColumns) {
+    if (!transactionColumnNames.has(name)) {
+      await db.execAsync("ALTER TABLE transactions ADD COLUMN " + name + " " + definition);
+    }
+  }
+  await db.execAsync("PRAGMA user_version = 4");
+
   const categoryColumns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(categories)");
   if (!categoryColumns.some((column) => column.name === "color")) {
     await db.execAsync("ALTER TABLE categories ADD COLUMN color TEXT NOT NULL DEFAULT '#3B82F6'");
