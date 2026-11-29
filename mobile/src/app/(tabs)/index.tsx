@@ -630,7 +630,9 @@ export default function HomeScreen() {
                       <View style={styles.transactionList}>
                         {transactions.map((item, index) => (
                           <StaggeredRow key={item.id} index={index}>
-                            <View
+                            <Pressable
+                              onPress={item.source === "receipt" ? () => router.push({ pathname: "/receipt-details", params: { id: item.id } }) : undefined}
+                              accessibilityRole={item.source === "receipt" ? "button" : undefined}
                               style={[
                                 styles.transactionRow,
                                 index < transactions.length - 1 &&
@@ -663,7 +665,7 @@ export default function HomeScreen() {
                               <ThemedText style={styles.transactionAmount}>
                                 −{displayMoney(item.amountCentavos)}
                               </ThemedText>
-                            </View>
+                            </Pressable>
                           </StaggeredRow>
                         ))}
                       </View>
