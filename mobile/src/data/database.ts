@@ -262,6 +262,8 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     }
   }
 
+  await db.execAsync("PRAGMA user_version = 4");
+
   for (const [index, category] of STANDARD_CATEGORIES.entries()) {
     await db.runAsync(
       `INSERT OR IGNORE INTO categories (
