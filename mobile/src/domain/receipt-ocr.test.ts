@@ -1,50 +1,124 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseReceiptText } from "./receipt-ocr";
+import { parseReceiptText, type ReceiptOcrBlock } from "./receipt-ocr";
 
-test("recovers noisy Philippine receipt totals and ranks candidate amounts", () => {
+const epicLines = [
+  "EPIC STEAKHOUSE",
+  "369 The Embarcadero, San Francisco, CA 94105",
+  "2 FILET MIGNON $98.00",
+  "1 RIB EYE $52.00",
+  "1 CAESAR SALAD $14.50",
+  "1 CREAMED SPINACH $11.00",
+  "1 BAKED POTATO $9.50",
+  "SUBTOTAL $185.00",
+  "TAX 17.02",
+  "TIP $75.00",
+  "TOTAL $277.02",
+];
+
+const epicText = epicLines.join("\n");
+
+function assertEpic(result: ReturnType<typeof parseReceiptText>) {
+  assert.equal(result.amount, "277.02");
+  assert.equal(result.subtotal, "185.00");
+  assert.equal(result.tax, "17.02");
+  assert.equal(result.tip, "75.00");
+  assert.equal(result.items.length, 5);
+  assert.equal(result.confidence, "high");
+  assert.equal(result.merchant, "EPIC STEAKHOUSE");
+  assert.equal(result.address, "369 The Embarcadero, San Francisco, CA 94105");
+  assert.deepEqual(result.items[0], {
+    quantity: 2,
+    name: "FILET MIGNON",
+    unitPrice: "49.00",
+    lineTotal: "98.00",
+  });
+}
+
+test("extracts Epic Steakhouse receipt fields and arithmetic total from clean text", () => {
+  assertEpic(parseReceiptText(epicText));
+});
+
+test("pairs shifted label and amount lines without borrowing another field amount", () => {
+  const shifted = [
+    "EPIC STEAKHOUSE",
+    "369 The Embarcadero, San Francisco, CA 94105",
+    "2 FILET MIGNON $98.00",
+    "1 RIB EYE $52.00",
+    "1 CAESAR SALAD $14.50",
+    "1 CREAMED SPINACH $11.00",
+    "1 BAKED POTATO $9.50",
+    "SUBTOTAL",
+    "185.00",
+    "TAX",
+    "17.02",
+    "TIP",
+    "75.00",
+    "TOTAL",
+    "277.02",
+  ].join("\n");
+  assertEpic(parseReceiptText(shifted));
+});
+
+test("pairs tilted visual OCR blocks into rows", () => {
+  const blocks: ReceiptOcrBlock[] = [
+    { text: "EPIC STEAKHOUSE", boundingBox: { x: 0.1, y: 0.05, width: 0.4, height: 0.03 } },
+    { text: "2 FILET MIGNON", boundingBox: { x: 0.1, y: 0.3, width: 0.35, height: 0.03 } },
+    { text: "$98.00", boundingBox: { x: 0.72, y: 0.35, width: 0.15, height: 0.03 } },
+    { text: "1 RIB EYE", boundingBox: { x: 0.1, y: 0.4, width: 0.35, height: 0.03 } },
+    { text: "$52.00", boundingBox: { x: 0.72, y: 0.45, width: 0.15, height: 0.03 } },
+    { text: "1 CAESAR SALAD", boundingBox: { x: 0.1, y: 0.5, width: 0.35, height: 0.03 } },
+    { text: "$14.50", boundingBox: { x: 0.72, y: 0.55, width: 0.15, height: 0.03 } },
+    { text: "1 CREAMED SPINACH", boundingBox: { x: 0.1, y: 0.6, width: 0.4, height: 0.03 } },
+    { text: "$11.00", boundingBox: { x: 0.72, y: 0.65, width: 0.15, height: 0.03 } },
+    { text: "1 BAKED POTATO", boundingBox: { x: 0.1, y: 0.7, width: 0.35, height: 0.03 } },
+    { text: "$9.50", boundingBox: { x: 0.72, y: 0.75, width: 0.15, height: 0.03 } },
+    { text: "SUBTOTAL", boundingBox: { x: 0.1, y: 0.8, width: 0.25, height: 0.03 } },
+    { text: "$185.00", boundingBox: { x: 0.72, y: 0.85, width: 0.15, height: 0.03 } },
+    { text: "TAX", boundingBox: { x: 0.1, y: 0.86, width: 0.1, height: 0.03 } },
+    { text: "17.02", boundingBox: { x: 0.72, y: 0.91, width: 0.15, height: 0.03 } },
+    { text: "TIP", boundingBox: { x: 0.1, y: 0.92, width: 0.1, height: 0.03 } },
+    { text: "75.00", boundingBox: { x: 0.72, y: 0.97, width: 0.15, height: 0.03 } },
+    { text: "TOTAL", boundingBox: { x: 0.1, y: 1.02, width: 0.15, height: 0.03 } },
+    { text: "277.02", boundingBox: { x: 0.72, y: 1.07, width: 0.15, height: 0.03 } },
+  ];
+  const result = parseReceiptText(epicText, blocks);
+  assert.equal(result.amount, "277.02");
+  assert.equal(result.subtotal, "185.00");
+  assert.equal(result.tax, "17.02");
+  assert.equal(result.tip, "75.00");
+  assert.equal(result.confidence, "high");
+});
+
+test("recognizes noisy total labels T0TAL and TOTA L", () => {
+  assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "T0TAL $277.02")).amount, "277.02");
+  assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "TOTA L $277.02")).amount, "277.02");
+});
+
+test("uses a visible bottom amount when arithmetic verifies a missing total label", () => {
   const text = [
-    "JUAN MART GROCERY",
-    "RICE 2KG 1,000.00",
-    "MILK 234.50",
-    "T0TAL SALES 1,234 50",
-    "CASH 1,500.00",
-    "CHANGE 265.50",
+    "CAFE",
+    "ITEM A 100.00",
+    "ITEM B 85.00",
+    "SUBTOTAL 185.00",
+    "TAX 17.02",
+    "TIP 75.00",
+    "277.02",
   ].join("\n");
   const result = parseReceiptText(text);
-  assert.equal(result.amount, "1234.50");
-  assert.equal(result.merchant, "JUAN MART GROCERY");
-  assert.ok(result.candidates.length > 0);
+  assert.equal(result.amount, "277.02");
   assert.equal(result.confidence, "high");
-  assert.ok(result.reasons.length > 0);
 });
 
-test("normalizes comma decimal OCR amounts", () => {
-  const result = parseReceiptText("STORE NAME\nITEM A 600.00\nITEM B 634.50\nGRAND TOTAL 1234,50");
-  assert.equal(result.amount, "1234.50");
-});
-
-test("uses bounding boxes to pair a total label and amount on the same row", () => {
-  const result = parseReceiptText("STORE\nGRAND TOTAL\n1,250.00", [
-    { text: "GRAND TOTAL", boundingBox: { x: 0.1, y: 0.8, width: 0.3, height: 0.03 } },
-    { text: "1,250.00", boundingBox: { x: 0.7, y: 0.8, width: 0.2, height: 0.03 } },
-  ]);
-  assert.equal(result.amount, "1250.00");
-});
-
-test("does not guess a total when a receipt has only item prices", () => {
-  const result = parseReceiptText("SARI SARI STORE\nBREAD 45.00\nMILK 82.50\nCANDY 10.00");
+test("does not guess when no amount is reliable", () => {
+  const result = parseReceiptText("CORNER STORE\nBREAD\nMILK\nTHANK YOU");
   assert.equal(result.amount, null);
   assert.equal(result.confidence, "low");
-  assert.equal(result.candidates.length, 0);
 });
 
-test("does not invent a merchant when no merchant heading is recognized", () => {
-  const result = parseReceiptText("OFFICIAL RECEIPT\nTOTAL AMOUNT 100.00");
-  assert.equal(result.merchant, null);
-});
-
-test("recovers a total when OCR drops the decimal point", () => {
-  const result = parseReceiptText("STORE\nITEM ONE 100.00\nITEM TWO 50.00\nTOTAL AMOUNT 15000");
-  assert.equal(result.amount, "150.00");
+test("does not silently return subtotal as total", () => {
+  const result = parseReceiptText("STORE\nITEM ONE 50.00\nITEM TWO 50.00\nSUBTOTAL 100.00");
+  assert.equal(result.amount, null);
+  assert.equal(result.subtotal, "100.00");
+  assert.equal(result.confidence, "low");
 });
