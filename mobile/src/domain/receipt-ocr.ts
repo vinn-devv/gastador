@@ -74,9 +74,9 @@ function parseAmountToken(raw: string, allowDroppedDecimal = false): string | nu
   return cents !== null && cents > 0 ? toDecimalString(cents) : null;
 }
 
-function moneyTokens(line: string): string[] {
+function moneyTokens(line: string, allowDroppedDecimal = false): string[] {
   const matches = line.match(MONEY_PATTERN) ?? [];
-  return matches.map(parseAmountToken).filter((value): value is string => value !== null);
+  return matches.map((token) => parseAmountToken(token, allowDroppedDecimal)).filter((value): value is string => value !== null);
 }
 
 function normalizedLabel(value: string): string {
