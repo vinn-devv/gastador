@@ -21,6 +21,24 @@ import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import type { Category, PaymentMethod } from "@/domain/types";
 
+function hasReceiptArithmeticMismatch(review: ReviewState): boolean {
+  const total = parseMoney(review.amount);
+  const subtotal = parseMoney(review.subtotal);
+  const tax = review.tax ? parseMoney(review.tax) : 0;
+  const tip = review.tip ? parseMoney(review.tip) : 0;
+  const discount = review.discount ? parseMoney(review.discount) : 0;
+  if (subtotal !== null && total !== null && tax !== null && tip !== null && discount !== null &&
+    Math.abs(total - (subtotal + tax + tip - discount)) > 2) return true;
+  if (subtotal !== null && review.items.length) {
+    const itemValues = review.items.map((item) => parseMoney(item.lineTotal));
+    if (itemValues.every((value) => value !== null)) {
+      const itemTotal = (itemValues as number[]).reduce((sum, value) => sum + value, 0);
+      if (Math.abs(itemTotal - subtotal) > 2) return true;
+    }
+  }
+  return false;
+}
+
 type ReviewState = {
   amount: string;
   merchant: string;
@@ -356,7 +374,7 @@ export default function ScanScreen() {
         {!!review && (
           <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.line }]}>
             <ThemedText style={styles.reviewTitle}>Review receipt</ThemedText>
-            {review.subtotal && review.amount && parseMoney(review.subtotal) !== null && parseMoney(review.amount) !== null && Math.abs((parseMoney(review.amount) ?? 0) - ((parseMoney(review.subtotal) ?? 0) + (parseMoney(review.tax) ?? 0) + (parseMoney(review.tip) ?? 0) - (parseMoney(review.discount) ?? 0))) > 2 ? (
+            {hasReceiptArithmeticMismatch(review) ? (
               <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
                 <ThemedText style={{ color: theme.danger }}>Receipt arithmetic does not add up. Check the subtotal, tax, tip, discount, and total before confirming.</ThemedText>
               </View>
