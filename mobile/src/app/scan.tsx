@@ -435,10 +435,10 @@ export default function ScanScreen() {
             <Pressable onPress={() => void saveReceipt()} disabled={saving} style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving ? 0.6 : 1 }]}>
               <ThemedText style={styles.primaryText}>{saving ? "Saving…" : "Confirm and save expense"}</ThemedText>
             </Pressable>
-            <Pressable onPress={() => { setReview(null); setReceiptUri(null); setError(""); }} style={styles.cancelButton}>
+            <Pressable onPress={() => { setReview(null); setReceiptUri(null); qrLocked.current = false; setError(""); }} style={styles.cancelButton}>
               <ThemedText style={{ color: theme.muted }}>Cancel</ThemedText>
             </Pressable>
-            {!!review.rawText && <ThemedText type="small" themeColor="muted">OCR text is kept in this review only and is not stored in the database.</ThemedText>}
+            {review.source === "receipt" && !!review.rawText && <ThemedText type="small" themeColor="muted">Raw OCR text is stored with this receipt for diagnostics.</ThemedText>}
           </View>
         )}
 
