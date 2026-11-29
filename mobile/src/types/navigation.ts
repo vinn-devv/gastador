@@ -3,6 +3,7 @@ export type RootStackParamList = {
   "new-expense": { amount?: string; merchant?: string; date?: string; externalReference?: string } | undefined;
   scan: undefined;
   expenses: undefined;
+  "receipt-details": { id: string };
   "new-cycle": undefined;
 };
 
