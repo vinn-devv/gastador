@@ -38,6 +38,13 @@ export interface CycleCategoryLimit {
   limitCentavos: Centavos;
 }
 
+export interface ReceiptItem {
+  quantity: number;
+  name: string;
+  unitPrice: string;
+  lineTotal: string;
+}
+
 export interface Transaction {
   id: string;
   amountCentavos: Centavos;
@@ -52,6 +59,15 @@ export interface Transaction {
   externalReference: string | null;
   isSplurge: boolean;
   receiptHashes: string[];
+  receiptImageUri: string | null;
+  receiptItems: ReceiptItem[];
+  subtotalCentavos: Centavos | null;
+  taxCentavos: Centavos | null;
+  tipCentavos: Centavos | null;
+  discountCentavos: Centavos | null;
+  merchantAddress: string | null;
+  ocrRawText: string | null;
+  ocrConfidence: 'high' | 'medium' | 'low' | null;
   createdAt: string;
   updatedAt: string;
 }
