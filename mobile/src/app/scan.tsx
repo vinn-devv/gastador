@@ -348,14 +348,19 @@ export default function ScanScreen() {
           <View style={styles.previewShell}>
             <Image source={{ uri: receiptUri }} style={styles.receiptPreview} resizeMode="contain" />
             <Pressable onPress={() => { setReceiptUri(null); setReview(null); setError(""); }} style={[styles.action, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-              <ThemedText style={styles.actionText}>Scan another receipt</ThemedText>
+              <ThemedText style={styles.actionText}>Retake</ThemedText>
             </Pressable>
           </View>
         )}
 
         {!!review && (
           <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <ThemedText style={styles.reviewTitle}>Review receipt details</ThemedText>
+            <ThemedText style={styles.reviewTitle}>Review receipt</ThemedText>
+            {review.subtotal && review.amount && parseMoney(review.subtotal) !== null && parseMoney(review.amount) !== null && Math.abs((parseMoney(review.amount) ?? 0) - ((parseMoney(review.subtotal) ?? 0) + (parseMoney(review.tax) ?? 0) + (parseMoney(review.tip) ?? 0) - (parseMoney(review.discount) ?? 0))) > 2 ? (
+              <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
+                <ThemedText style={{ color: theme.danger }}>Receipt arithmetic does not add up. Check the subtotal, tax, tip, discount, and total before confirming.</ThemedText>
+              </View>
+            ) : null}
             <View style={[styles.confidence, { backgroundColor: review.confidence === "high" ? theme.primarySoft : theme.dangerSoft }]}>
               <ThemedText style={{ color: review.confidence === "high" ? theme.primary : theme.danger }}>
                 {review.confidence.toUpperCase()} OCR CONFIDENCE
