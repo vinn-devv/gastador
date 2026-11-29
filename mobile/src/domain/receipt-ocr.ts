@@ -12,8 +12,21 @@ export interface ReceiptTotalCandidate {
   reasons: string[];
 }
 
+export interface ReceiptItem {
+  quantity: number;
+  name: string;
+  unitPrice: string;
+  lineTotal: string;
+}
+
 export interface ReceiptExtraction {
   amount: string | null;
+  subtotal: string | null;
+  tax: string | null;
+  tip: string | null;
+  discount: string | null;
+  items: ReceiptItem[];
+  address: string | null;
   merchant: string | null;
   description: string | null;
   date: string | null;
@@ -134,52 +147,167 @@ function sumItemAmounts(lines: string[]): number | null {
   return values.reduce((sum, value) => sum + value, 0);
 }
 
-function parseAmount(lines: string[]): { amount: string | null; confidence: ReceiptExtraction["confidence"]; reasons: string[]; candidates: ReceiptTotalCandidate[] } {
-  const candidates: ReceiptTotalCandidate[] = [];
-  const itemSum = sumItemAmounts(lines);
-  const bottomStart = Math.floor(lines.length * 2 / 3);
-  for (let index = 0; index < lines.length; index += 1) {
-    const match = matchTotalLabel(lines[index]);
-    if (!match) continue;
-    const adjacent = [lines[index], lines[index + 1] ?? "", lines[index - 1] ?? ""];
-    const tokens = [...new Set(adjacent.flatMap((line) => moneyTokens(line, true)))];
-    for (const amount of tokens) {
-      const cents = parseMoney(amount);
-      if (cents === null) continue;
-      const reasons = [`Matched receipt label: ${match.label}`];
-      let score = match.strength * 10;
-      if (index >= bottomStart) {
-        score += 12;
-        reasons.push("Located in the bottom third of the receipt");
-      }
-      const otherNearby = tokens.map((value) => parseMoney(value) ?? 0);
-      if (cents === Math.max(...otherNearby)) {
-        score += 5;
-        reasons.push("Largest amount near the total label");
-      }
-      let agrees = false;
-      if (itemSum !== null) {
-        const tolerance = Math.max(100, itemSum * 0.15);
-        agrees = Math.abs(cents - itemSum) <= tolerance;
-        if (agrees) {
-          score += 18;
-          reasons.push("Agrees with the estimated line-item sum");
-        } else {
-          score -= 8;
-          reasons.push("Does not agree with the estimated line-item sum");
-        }
-      }
-      candidates.push({ amount, score, label: match.label, reasons: [...new Set(reasons)] });
-      if (agrees) candidates[candidates.length - 1].reasons.push("Line-item sum check passed");
+function medianValue(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+}
+
+function visualRows(blocks: ReceiptOcrBlock[]): string[] {
+  const valid = blocks.filter((item) => item.text.trim());
+  if (!valid.length) return [];
+  const heights = valid.map((item) => Math.max(item.boundingBox.height, 0.001));
+  const tolerance = medianValue(heights) * 1.5;
+  const byX = [...valid].sort((a, b) => a.boundingBox.x - b.boundingBox.x);
+  const slopes: number[] = [];
+  for (let i = 0; i < byX.length; i += 1) {
+    for (let j = i + 1; j < Math.min(byX.length, i + 5); j += 1) {
+      const dx = byX[j].boundingBox.x - byX[i].boundingBox.x;
+      if (dx > 0.08) slopes.push((byX[j].boundingBox.y - byX[i].boundingBox.y) / dx);
     }
   }
+  const slope = Math.max(-0.35, Math.min(0.35, medianValue(slopes)));
+  const adjusted = valid.map((item) => ({
+    text: item.text.trim(),
+    x: item.boundingBox.x,
+    y: item.boundingBox.y + item.boundingBox.height / 2 - slope * item.boundingBox.x,
+  })).sort((a, b) => a.y - b.y);
+  const groups: { y: number; parts: typeof adjusted }[] = [];
+  for (const item of adjusted) {
+    let group = groups.find((candidate) => Math.abs(candidate.y - item.y) <= tolerance);
+    if (!group) {
+      group = { y: item.y, parts: [] };
+      groups.push(group);
+    }
+    group.parts.push(item);
+    group.y = group.parts.reduce((total, part) => total + part.y, 0) / group.parts.length;
+  }
+  return groups.sort((a, b) => a.y - b.y).map((group) =>
+    group.parts.sort((a, b) => a.x - b.x).map((part) => part.text).join(" "),
+  );
+}
+
+function normalizeLabel(value: string): string {
+  return value.toUpperCase().replace(/0/g, "O").replace(/1/g, "I").replace(/5/g, "S").replace(/[^A-Z]/g, "");
+}
+
+function fuzzyLabel(value: string, target: string): boolean {
+  const source = normalizeLabel(value);
+  if (source.includes(target)) return true;
+  if (Math.abs(source.length - target.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < source.length && j < target.length) {
+    if (source[i] === target[j]) { i += 1; j += 1; continue; }
+    edits += 1;
+    if (edits > 1) return false;
+    if (source.length > target.length) i += 1;
+    else if (target.length > source.length) j += 1;
+    else { i += 1; j += 1; }
+  }
+  if (i < source.length || j < target.length) edits += 1;
+  return edits <= 1;
+}
+
+function normalizedMoney(line: string): string[] {
+  return moneyTokens(line, true).map((value) => {
+    const cents = parseMoney(value);
+    return cents === null ? value : toDecimalString(cents);
+  });
+}
+
+function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discount" | "total"; label: string; strength: number } | null {
+  if (/\bsub\s*total\b/i.test(line) || fuzzyLabel(line, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
+  if (/\b(tax|vat)\b/i.test(line)) return { field: "tax", label: "TAX", strength: 0 };
+  if (/\b(tip|service\s*charge|gratuity)\b/i.test(line)) return { field: "tip", label: "TIP", strength: 0 };
+  if (/\bdiscount\b/i.test(line)) return { field: "discount", label: "DISCOUNT", strength: 0 };
+  for (const label of ["GRANDTOTAL", "TOTALAMOUNT", "AMOUNTDUE", "TOTALSALES", "BALANCEDUE", "NETAMOUNT", "AMTDUE", "TOTAL"]) {
+    if (label === "TOTAL" && /\bsub\s*total\b/i.test(line)) continue;
+    if (fuzzyLabel(line, label)) return { field: "total", label, strength: label === "TOTAL" ? 8 : 10 };
+  }
+  return null;
+}
+
+function parseAmount(lines: string[]): {
+  amount: string | null;
+  subtotal: string | null;
+  tax: string | null;
+  tip: string | null;
+  discount: string | null;
+  items: ReceiptItem[];
+  confidence: ReceiptExtraction["confidence"];
+  reasons: string[];
+  candidates: ReceiptTotalCandidate[];
+} {
+  const fields: { field: string; amount: string; index: number; label: string; strength: number }[] = [];
+  const used = new Set<number>();
+  for (let i = 0; i < lines.length; i += 1) {
+    const label = fieldLabel(lines[i]);
+    if (!label) continue;
+    let amount = normalizedMoney(lines[i]).at(-1) ?? null;
+    let amountIndex = i;
+    if (!amount && lines[i + 1] && !fieldLabel(lines[i + 1]) && !used.has(i + 1)) {
+      const next = normalizedMoney(lines[i + 1]);
+      if (next.length === 1 && lines[i + 1].replace(MONEY_PATTERN, "").trim().length < 5) {
+        amount = next[0];
+        amountIndex = i + 1;
+        used.add(i + 1);
+      }
+    }
+    if (amount) fields.push({ field: label.field, amount, index: amountIndex, label: label.label, strength: label.strength });
+  }
+  const get = (field: string) => [...fields].reverse().find((item) => item.field === field)?.amount ?? null;
+  const subtotal = get("subtotal");
+  const tax = get("tax");
+  const tip = get("tip");
+  const discount = get("discount");
+  const items: ReceiptItem[] = [];
+  for (const line of lines) {
+    if (DESCRIPTION_IGNORE_LINE.test(line)) continue;
+    const tokens = line.match(MONEY_PATTERN) ?? [];
+    if (!tokens.length) continue;
+    const amount = normalizedMoney(line).at(-1);
+    if (!amount) continue;
+    const before = line.slice(0, line.lastIndexOf(tokens[tokens.length - 1])).trim();
+    const quantityMatch = before.match(/^\s*(\d{1,3})\s+(.+)$/);
+    const quantity = quantityMatch ? Math.max(1, Number(quantityMatch[1])) : 1;
+    const name = (quantityMatch ? quantityMatch[2] : before).replace(/^[\s:*-]+|[\s:*-]+$/g, "").trim();
+    if (name.length < 2 || !/[A-Za-z]/.test(name)) continue;
+    const cents = parseMoney(amount);
+    if (cents !== null) items.push({ quantity, name, lineTotal: amount, unitPrice: toDecimalString(Math.round(cents / quantity)) });
+  }
+  const itemSum = items.length ? items.reduce((total, item) => total + (parseMoney(item.lineTotal) ?? 0), 0) : null;
+  const subCents = subtotal ? parseMoney(subtotal) : null;
+  const taxCents = tax ? parseMoney(tax) ?? 0 : 0;
+  const tipCents = tip ? parseMoney(tip) ?? 0 : 0;
+  const discountCents = discount ? parseMoney(discount) ?? 0 : 0;
+  const expected = subCents === null ? null : subCents + taxCents + tipCents - discountCents;
+  const itemsAgree = itemSum !== null && subCents !== null && Math.abs(itemSum - subCents) <= 2;
+  const candidates: ReceiptTotalCandidate[] = [];
+  for (const field of fields.filter((item) => item.field === "total")) {
+    const cents = parseMoney(field.amount);
+    if (cents === null) continue;
+    const reasons = ["Matched " + field.label + " label"];
+    let score = field.strength + 40;
+    if (field.index >= Math.floor(lines.length * 0.65)) { score += 12; reasons.push("Located in the lower part of the receipt"); }
+    if (expected !== null && Math.abs(cents - expected) <= 2) { score += 60; reasons.push("Matches subtotal plus tax and tip minus discount"); }
+    if (itemsAgree) { score += 20; reasons.push("Subtotal agrees with the item prices"); }
+    candidates.push({ amount: field.amount, score, label: field.label, reasons });
+  }
+  if (expected !== null && expected > 0 && !candidates.some((item) => Math.abs((parseMoney(item.amount) ?? 0) - expected) <= 2)) {
+    const bottomAmounts = lines.flatMap((line, index) => normalizedMoney(line).map((amount) => ({ amount, index })))
+      .filter((item) => item.index >= Math.floor(lines.length * 0.65))
+      .sort((a, b) => b.index - a.index);
+    const match = bottomAmounts.find((item) => Math.abs((parseMoney(item.amount) ?? 0) - expected) <= 2);
+    if (match) candidates.push({ amount: match.amount, score: 110, label: null, reasons: ["Bottom amount matches subtotal plus tax and tip minus discount"] });
+  }
   candidates.sort((a, b) => b.score - a.score);
-  const selected = candidates[0];
-  if (!selected) return { amount: null, confidence: "low", reasons: ["No recognizable total label and amount were found"], candidates };
-  const itemSumAgrees = selected.reasons.some((reason) => reason === "Agrees with the estimated line-item sum");
-  const strongLabel = (LABELS.find((label) => label.value === selected.label)?.strength ?? 0) >= 5;
-  const confidence = strongLabel && itemSumAgrees ? "high" : selected.score >= 45 ? "medium" : "low";
-  return { amount: selected.amount, confidence, reasons: selected.reasons, candidates };
+  const selected = candidates[0] ?? null;
+  const agrees = selected !== null && expected !== null && Math.abs((parseMoney(selected.amount) ?? 0) - expected) <= 2;
+  const confidence: ReceiptExtraction["confidence"] = selected && agrees && (selected.label !== null || itemsAgree) ? "high" : selected && selected.score >= 50 ? "medium" : "low";
+  const reasons = selected?.reasons ?? ["No reliable total amount could be identified"];
+  if (!selected && subtotal) reasons.push("Subtotal alone is not treated as the receipt total");
+  return { amount: selected?.amount ?? null, subtotal, tax, tip, discount, items, confidence, reasons, candidates };
 }
 
 function parseReceiptDate(text: string): string | null {
@@ -228,13 +356,21 @@ function parseDescription(lines: string[]): string | null {
 
 export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
   const textLines = rawText.split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
-  const blockLines = blocks.length ? rowsFromBlocks(blocks) : [];
+  const blockLines = blocks.length ? visualRows(blocks) : [];
   const lines = blockLines.length ? blockLines : textLines;
   const parsed = parseAmount(lines);
+  const merchant = parseMerchant(textLines);
+  const address = textLines.find((line) => /\d/.test(line) && /\b(st|street|rd|road|ave|avenue|blvd|boulevard|way|city|ca)\b/i.test(line)) ?? null;
   return {
     amount: parsed.amount,
-    merchant: parseMerchant(textLines),
-    description: parseDescription(lines),
+    subtotal: parsed.subtotal,
+    tax: parsed.tax,
+    tip: parsed.tip,
+    discount: parsed.discount,
+    items: parsed.items,
+    address,
+    merchant,
+    description: parsed.items.length ? parsed.items.map((item) => item.name).join(", ") : parseDescription(lines),
     date: parseReceiptDate(rawText),
     rawText,
     confidence: parsed.confidence,
