@@ -80,7 +80,7 @@ test("pairs tilted visual OCR blocks into rows", () => {
     { text: "TIP", boundingBox: { x: 0.1, y: 0.92, width: 0.1, height: 0.03 } },
     { text: "75.00", boundingBox: { x: 0.72, y: 0.97, width: 0.15, height: 0.03 } },
     { text: "TOTAL", boundingBox: { x: 0.1, y: 1.02, width: 0.15, height: 0.03 } },
-    { text: "277.02", boundingBox: { x: 0.72, y: 1.07, width: 0.15, height: 0.03 } },
+    { text: "277.02", boundingBox: { x: 0.72, y: 1.07, width: 0.15, height: 0.06 } },
   ];
   const result = parseReceiptText(epicText, blocks);
   assert.equal(result.amount, "277.02");
