@@ -7,8 +7,8 @@ import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { getAllTransactions, getCategories, getSettings, updateTransaction } from "@/data/repository";
 import { formatDate } from "@/domain/dates";
-import { formatMoney, parseMoney } from "@/domain/money";
-import { methodLabel, type Category, type Transaction } from "@/domain/types";
+import { parseMoney } from "@/domain/money";
+import { methodLabel, type Category, type ReceiptItem, type Transaction } from "@/domain/types";
 
 export default function ReceiptDetailsScreen() {
   const db = useSQLiteContext();
@@ -26,7 +26,7 @@ export default function ReceiptDetailsScreen() {
   const [tax, setTax] = useState("");
   const [tip, setTip] = useState("");
   const [discount, setDiscount] = useState("");
-  const [itemsJson, setItemsJson] = useState("[]");
+  const [items, setItems] = useState<ReceiptItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -52,7 +52,7 @@ export default function ReceiptDetailsScreen() {
         setTax(found.taxCentavos == null ? "" : (found.taxCentavos / 100).toFixed(2));
         setTip(found.tipCentavos == null ? "" : (found.tipCentavos / 100).toFixed(2));
         setDiscount(found.discountCentavos == null ? "" : (found.discountCentavos / 100).toFixed(2));
-        setItemsJson(JSON.stringify(found.receiptItems ?? [], null, 2));
+        setItems(found.receiptItems ?? []);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "Could not load receipt details.");
       }
@@ -68,15 +68,12 @@ export default function ReceiptDetailsScreen() {
       setError("Enter a valid total greater than zero.");
       return;
     }
-    let receiptItems;
-    try {
-      receiptItems = JSON.parse(itemsJson) as Transaction["receiptItems"];
-      if (!Array.isArray(receiptItems) || receiptItems.some((item) =>
-        !Number.isInteger(item.quantity) || item.quantity < 1 || !item.name.trim() ||
-        parseMoney(item.unitPrice) === null || parseMoney(item.lineTotal) === null
-      )) throw new Error("Check each item quantity, name, unit price, and line total.");
-    } catch (parseError) {
-      setError(parseError instanceof Error ? parseError.message : "Receipt items must be valid JSON.");
+    const receiptItems = items;
+    if (receiptItems.some((item) =>
+      !Number.isInteger(item.quantity) || item.quantity < 1 || !item.name.trim() ||
+      parseMoney(item.unitPrice) === null || parseMoney(item.lineTotal) === null
+    )) {
+      setError("Check each item quantity, name, unit price, and line total.");
       return;
     }
     const categoryId = transaction.categoryId;
@@ -137,8 +134,17 @@ export default function ReceiptDetailsScreen() {
           {field("Tip", tip, setTip, "decimal-pad")}
           {field("Discount", discount, setDiscount, "decimal-pad")}
           <ThemedText style={styles.sectionTitle}>Items</ThemedText>
-          <ThemedText style={styles.hint}>Edit the receipt item records as JSON. Each item contains quantity, name, unitPrice, and lineTotal.</ThemedText>
-          <TextInput value={itemsJson} onChangeText={setItemsJson} multiline autoCapitalize="none" style={[inputStyle, styles.itemsInput]} />
+          {items.map((item, index) => (
+            <View key={index} style={styles.itemRow}>
+              <TextInput value={String(item.quantity)} onChangeText={(value) => setItems(items.map((entry, i) => i === index ? { ...entry, quantity: Math.max(1, Number(value) || 1) } : entry))} keyboardType="number-pad" style={[styles.itemQuantity, inputStyle]} accessibilityLabel="Item quantity" />
+              <TextInput value={item.name} onChangeText={(value) => setItems(items.map((entry, i) => i === index ? { ...entry, name: value } : entry))} style={[styles.itemName, inputStyle]} accessibilityLabel="Item name" />
+              <TextInput value={item.unitPrice} onChangeText={(value) => setItems(items.map((entry, i) => i === index ? { ...entry, unitPrice: value } : entry))} keyboardType="decimal-pad" style={[styles.itemPrice, inputStyle]} accessibilityLabel="Unit price" />
+              <TextInput value={item.lineTotal} onChangeText={(value) => setItems(items.map((entry, i) => i === index ? { ...entry, lineTotal: value } : entry))} keyboardType="decimal-pad" style={[styles.itemPrice, inputStyle]} accessibilityLabel="Line total" />
+            </View>
+          ))}
+          <Pressable onPress={() => setItems([...items, { quantity: 1, name: "", unitPrice: "0.00", lineTotal: "0.00" }])} style={styles.addItem}>
+            <ThemedText style={styles.addItemText}>Add item</ThemedText>
+          </Pressable>
           <View style={styles.metadata}>
             <ThemedText>Payment method: {methodLabel(transaction.paymentMethod)}</ThemedText>
             <ThemedText>Category: {categories.find((item) => item.id === transaction.categoryId)?.name ?? "Unknown"}</ThemedText>
@@ -162,8 +168,12 @@ const styles = StyleSheet.create({
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   input: { minHeight: 46, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 14 },
   sectionTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 18, marginTop: 8 },
-  hint: { color: "#64748B", fontSize: 12 },
-  itemsInput: { minHeight: 180, textAlignVertical: "top", fontFamily: "monospace" },
+  itemRow: { flexDirection: "row", gap: 5 },
+  itemQuantity: { width: 48, paddingHorizontal: 5 },
+  itemName: { flex: 1, minWidth: 72, paddingHorizontal: 6 },
+  itemPrice: { width: 72, paddingHorizontal: 5 },
+  addItem: { minHeight: 40, justifyContent: "center" },
+  addItemText: { color: "#2563EB", fontFamily: "IBMPlexSans_700Bold" },
   metadata: { gap: 7, padding: 14, borderRadius: 12, backgroundColor: "#EFF6FF" },
   save: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 8 },
   saveText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
