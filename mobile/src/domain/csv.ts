@@ -46,7 +46,7 @@ export function transactionsToCsv(
 ): string {
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
   const sorted = filterTransactionsForCsv(transactions, options);
-  const columns = ["date", "amount", "category", "note", "payment_method", "cycle"];
+  const columns = ["date", "amount", "category", "note", "payment_method", "cycle", "merchant", "receipt_subtotal", "receipt_tax", "receipt_tip", "receipt_discount", "receipt_items", "merchant_address", "ocr_confidence"];
 
   const rows = sorted.map((transaction) => {
     const cycle = cycles.find(
@@ -59,6 +59,14 @@ export function transactionsToCsv(
       options.includeNotes === false ? "" : transaction.description ?? "",
       methodLabel(transaction.paymentMethod),
       cycle?.name ?? "",
+      transaction.merchant,
+      transaction.subtotalCentavos == null ? "" : toDecimalString(transaction.subtotalCentavos),
+      transaction.taxCentavos == null ? "" : toDecimalString(transaction.taxCentavos),
+      transaction.tipCentavos == null ? "" : toDecimalString(transaction.tipCentavos),
+      transaction.discountCentavos == null ? "" : toDecimalString(transaction.discountCentavos),
+      transaction.receiptItems?.map((item) => item.quantity + " x " + item.name + " @ " + item.unitPrice + " = " + item.lineTotal).join("; ") ?? "",
+      transaction.merchantAddress ?? "",
+      transaction.ocrConfidence ?? "",
     ].map(csvCell).join(",");
   });
 
