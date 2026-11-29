@@ -45,7 +45,7 @@ function parseEmv(value: string): ParsedQrExpense | null {
   if (crcStart < 0 || crcStart + 8 !== value.length) return null;
   if (crc16Ccitt(value.slice(0, crcStart + 4)) !== crcField.value.toUpperCase()) return null;
   const currency = fields.find((field) => field.tag === "53")?.value;
-  if (currency && currency !== "608") return null;
+  if (currency !== "608") return null;
   const merchant = fields.find((field) => field.tag === "59")?.value.trim() || null;
   const city = fields.find((field) => field.tag === "60")?.value.trim() || null;
   const amountValue = fields.find((field) => field.tag === "54")?.value;
@@ -60,7 +60,7 @@ function parseEmv(value: string): ParsedQrExpense | null {
   }
   const additionalData = fields.find((field) => field.tag === "62");
   const additionalFields = additionalData ? parseTlv(additionalData.value) ?? [] : [];
-  const reference = additionalFields.find((field) => field.tag === "01")?.value ?? null;
+  const reference = additionalFields.find((field) => field.tag === "01")?.value ?? additionalFields.find((field) => field.tag === "05")?.value ?? null;
   if (!merchant && !city && !amount && !reference) return null;
   return { amount, merchant, city, externalReference: reference };
 }
