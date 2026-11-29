@@ -48,7 +48,7 @@ const LABELS = [
 ];
 const TOTAL_EXCLUSION = /\b(change|cash|tender|tax|vat|discount|subtotal|sub\s*total)\b/i;
 const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|amount\s*due|amt\s*due|balance\s*due|net\s*amount|total\s*sales|tax|vat|change|cash|tender|discount|savings|qty|quantity|price|receipt|invoice|cashier|manager|terminal|thank you|tel\.?|phone|city index|zip|barcode|mediamodifier|modif\.ai)\b/i;
-const MONEY_PATTERN = /[₱P]?\s*[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[₱P]?\s*[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?/gi;
+const MONEY_PATTERN = /[$₱P]?\s*[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[₱P]?\s*[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?/gi;
 
 function normalizeNumberToken(token: string): string {
   return token.replace(/[0-9OIlS]+/g, (part) => {
@@ -58,7 +58,7 @@ function normalizeNumberToken(token: string): string {
 }
 
 function parseAmountToken(raw: string, allowDroppedDecimal = false): string | null {
-  let token = normalizeNumberToken(raw).replace(/[₱P]/gi, "").trim();
+  let token = normalizeNumberToken(raw).replace(/[$₱P]/gi, "").trim();
   if (!token) return null;
   if (/^\d{1,3}(?:,\d{3})+ \d{2}$/.test(token)) token = token.replace(/ /g, "").replace(/(\d{2})$/, ".$1");
   else if (/^\d{1,3}(?:,\d{3})+$/.test(token)) token = token.replace(/,/g, "");
