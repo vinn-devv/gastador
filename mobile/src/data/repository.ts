@@ -10,6 +10,7 @@ import { defaultSettings, DEFAULT_PREFERENCES } from "../domain/types";
 import { addDays, addMonths, diffDays, fromManilaInput, isValidDate, manilaHourMinute, manilaToday } from "../domain/dates";
 import { cycleContainsDate, rangesOverlapInclusive } from "../domain/cycle-dates";
 import { remainingCentavos, validateExpense } from "../domain/spending-limit";
+import { parseMoney, toDecimalString } from "../domain/money";
 
 type SettingsRow = {
   displayName: string;
@@ -82,6 +83,40 @@ export async function saveSettings(
   );
 }
 
+function serializeReceiptItems(items: import("../domain/types").ReceiptItem[]): string {
+  return JSON.stringify(items.map((item) => {
+    const unitPriceCentavos = parseMoney(item.unitPrice);
+    const lineTotalCentavos = parseMoney(item.lineTotal);
+    if (unitPriceCentavos === null || lineTotalCentavos === null) {
+      throw new Error("Receipt item prices must be valid amounts.");
+    }
+    return {
+      quantity: item.quantity,
+      name: item.name,
+      unitPriceCentavos,
+      lineTotalCentavos,
+    };
+  }));
+}
+
+function deserializeReceiptItems(value: string | null): import("../domain/types").ReceiptItem[] {
+  if (!value) return [];
+  const rows = JSON.parse(value) as {
+    quantity: number;
+    name: string;
+    unitPriceCentavos?: number;
+    lineTotalCentavos?: number;
+    unitPrice?: string;
+    lineTotal?: string;
+  }[];
+  return rows.map((item) => ({
+    quantity: item.quantity,
+    name: item.name,
+    unitPrice: item.unitPriceCentavos === undefined ? item.unitPrice ?? "0.00" : toDecimalString(item.unitPriceCentavos),
+    lineTotal: item.lineTotalCentavos === undefined ? item.lineTotal ?? "0.00" : toDecimalString(item.lineTotalCentavos),
+  }));
+}
+
 export type RecentTransaction = Transaction & {
   categoryName: string;
 };
@@ -110,7 +145,7 @@ export async function getRecentTransactions(
     ...row,
     isSplurge: Boolean(row.isSplurge),
     receiptHashes: JSON.parse(receiptHashesJson),
-    receiptItems: receiptItemsJson ? JSON.parse(receiptItemsJson) : [],
+    receiptItems: deserializeReceiptItems(receiptItemsJson),
   }));
 }
 
@@ -278,7 +313,7 @@ export async function createTransaction(
       input.ocrStatus ?? (input.source === "receipt" ? "succeeded" : "not_applicable"),
       input.externalReference ?? null,
       input.receiptImageUri ?? null,
-      input.receiptItems ? JSON.stringify(input.receiptItems) : null,
+      input.receiptItems ? serializeReceiptItems(input.receiptItems) : null,
       input.subtotalCentavos ?? null,
       input.taxCentavos ?? null,
       input.tipCentavos ?? null,
