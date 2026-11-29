@@ -373,7 +373,7 @@ export default function ScanScreen() {
 
         {!!review && (
           <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <ThemedText style={styles.reviewTitle}>Review receipt</ThemedText>
+            <ThemedText style={styles.reviewTitle}>{review.source === "receipt" ? "Review receipt" : "Review QR expense"}</ThemedText>
             {hasReceiptArithmeticMismatch(review) ? (
               <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
                 <ThemedText style={{ color: theme.danger }}>Receipt arithmetic does not add up. Check the subtotal, tax, tip, discount, and total before confirming.</ThemedText>
