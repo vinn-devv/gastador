@@ -6,8 +6,9 @@ import { ScreenLayout } from "@/components/screen-layout";
 import { SHEET_GAP } from "@/constants/layout";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system/legacy";
 import { recognizeText } from "expo-ocr-kit";
-import { parseReceiptText, type ReceiptExtraction } from "@/domain/receipt-ocr";
+import { parseReceiptText, type ReceiptExtraction, type ReceiptItem } from "@/domain/receipt-ocr";
 import { parseQrExpense } from "@/domain/qr-expense";
 import { findDuplicate } from "@/domain/duplicates";
 import { createTransaction, getAllTransactions, getCategories, getSettings, type NewTransactionInput } from "@/data/repository";
@@ -31,6 +32,14 @@ type ReviewState = {
   reasons: string[];
   candidates: ReceiptExtraction["candidates"];
   rawText: string;
+  subtotal: string;
+  tax: string;
+  tip: string;
+  discount: string;
+  items: ReceiptItem[];
+  address: string;
+  source: "receipt" | "screenshot";
+  externalReference: string | null;
 };
 
 export default function ScanScreen() {
@@ -90,6 +99,14 @@ export default function ScanScreen() {
         reasons: parsed.reasons,
         candidates: parsed.candidates,
         rawText,
+        subtotal: parsed.subtotal ?? "",
+        tax: parsed.tax ?? "",
+        tip: parsed.tip ?? "",
+        discount: parsed.discount ?? "",
+        items: parsed.items,
+        address: parsed.address ?? "",
+        source: "receipt",
+        externalReference: review.externalReference,
       });
     } catch (ocrError) {
       console.error("Receipt OCR failed:", ocrError);
@@ -132,16 +149,49 @@ export default function ScanScreen() {
     }
   }
 
-  function onQrScanned(result: BarcodeScanningResult) {
+  async function onQrScanned(result: BarcodeScanningResult) {
     if (cameraMode !== "qr" || qrLocked.current || busy) return;
     const parsed = parseQrExpense(result.data);
     if (!parsed) return;
     qrLocked.current = true;
-    const params: { merchant?: string; amount?: string; externalReference?: string } = {};
-    if (parsed.merchant) params.merchant = parsed.merchant;
-    if (parsed.amount) params.amount = parsed.amount;
-    if (parsed.externalReference) params.externalReference = parsed.externalReference;
-    router.push({ pathname: "/new-expense", params });
+    setBusy(true);
+    try {
+      const [allCategories, settings] = await Promise.all([getCategories(db), getSettings(db)]);
+      const activeCategories = allCategories.filter((item) => !item.archivedAt);
+      setCategories(activeCategories);
+      const selected = findStandardMatch(activeCategories, "others") ?? activeCategories[0];
+      if (!selected) {
+        setError("Add an active category before reviewing this QR expense.");
+        qrLocked.current = false;
+        return;
+      }
+      setReceiptUri(null);
+      setReview({
+        amount: parsed.amount ?? "",
+        merchant: parsed.merchant ?? "",
+        date: manilaToday(),
+        categoryId: selected.id,
+        description: "QR payment",
+        paymentMethod: settings.preferences.defaultPaymentMethod,
+        confidence: "high",
+        reasons: ["QR payload passed validation. Review the merchant and amount before saving."],
+        candidates: [],
+        rawText: result.data,
+        subtotal: "",
+        tax: "",
+        tip: "",
+        discount: "",
+        items: [],
+        address: parsed.city ?? "",
+        source: "screenshot",
+        externalReference: parsed.externalReference,
+      });
+    } catch (scanError) {
+      setError(scanError instanceof Error ? scanError.message : "Could not prepare QR expense review.");
+      qrLocked.current = false;
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveReceipt(force = false) {
@@ -167,12 +217,29 @@ export default function ScanScreen() {
       categoryId: review.categoryId,
       paymentMethod: review.paymentMethod,
       description: review.description,
-      source: "receipt",
-      ocrStatus: review.confidence === "high" ? "succeeded" : "corrected",
+      source: review.source,
+      ocrStatus: review.source === "receipt" ? (review.confidence === "high" ? "succeeded" : "corrected") : "not_applicable",
+      externalReference: review.externalReference,
+      receiptItems: review.items,
+      subtotalCentavos: review.subtotal ? parseMoney(review.subtotal) : null,
+      taxCentavos: review.tax ? parseMoney(review.tax) : null,
+      tipCentavos: review.tip ? parseMoney(review.tip) : null,
+      discountCentavos: review.discount ? parseMoney(review.discount) : null,
+      merchantAddress: review.address || null,
+      ocrRawText: review.source === "receipt" ? review.rawText : null,
+      ocrConfidence: review.source === "receipt" ? review.confidence : null,
     };
     setSaving(true);
     setError("");
     try {
+      if (receiptUri && review.source === "receipt" && FileSystem.documentDirectory) {
+        const directory = FileSystem.documentDirectory + "receipts/";
+        const directoryInfo = await FileSystem.getInfoAsync(directory);
+        if (!directoryInfo.exists) await FileSystem.makeDirectoryAsync(directory, { intermediates: true });
+        const persistentUri = directory + "receipt-" + Date.now().toString(36) + ".jpg";
+        await FileSystem.copyAsync({ from: receiptUri, to: persistentUri });
+        input.receiptImageUri = persistentUri;
+      }
       const transactions = await getAllTransactions(db);
       const duplicate = findDuplicate(transactions, {
         amountCentavos,
@@ -309,6 +376,25 @@ export default function ScanScreen() {
                 </View>
               </View>
             )}
+            <ThemedText style={styles.fieldLabel}>Subtotal (₱)</ThemedText>
+            <TextInput value={review.subtotal} onChangeText={(subtotal) => setReview({ ...review, subtotal })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
+            <ThemedText style={styles.fieldLabel}>Tax (₱)</ThemedText>
+            <TextInput value={review.tax} onChangeText={(tax) => setReview({ ...review, tax })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
+            <ThemedText style={styles.fieldLabel}>Tip (₱)</ThemedText>
+            <TextInput value={review.tip} onChangeText={(tip) => setReview({ ...review, tip })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
+            <ThemedText style={styles.fieldLabel}>Discount (₱)</ThemedText>
+            <TextInput value={review.discount} onChangeText={(discount) => setReview({ ...review, discount })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
+            <ThemedText style={styles.fieldLabel}>Merchant address</ThemedText>
+            <TextInput value={review.address} onChangeText={(address) => setReview({ ...review, address })} style={fieldStyle} placeholder="Address" />
+            <ThemedText style={styles.fieldLabel}>Items</ThemedText>
+            {review.items.map((item, index) => (
+              <View key={index} style={styles.itemEditor}>
+                <TextInput value={String(item.quantity)} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, quantity: Math.max(1, Number(value) || 1) } : entry) })} keyboardType="number-pad" style={[styles.itemInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item quantity" />
+                <TextInput value={item.name} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, name: value } : entry) })} style={[styles.itemNameInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item name" />
+                <TextInput value={item.unitPrice} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, unitPrice: value } : entry) })} keyboardType="decimal-pad" style={[styles.itemInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item unit price" />
+                <TextInput value={item.lineTotal} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, lineTotal: value } : entry) })} keyboardType="decimal-pad" style={[styles.itemInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item line total" />
+              </View>
+            ))}
             <ThemedText style={styles.fieldLabel}>Merchant</ThemedText>
             <TextInput value={review.merchant} onChangeText={(merchant) => setReview({ ...review, merchant })} style={fieldStyle} placeholder="Merchant or expense name" />
             <ThemedText style={styles.fieldLabel}>Date (YYYY-MM-DD)</ThemedText>
@@ -369,6 +455,9 @@ const styles = StyleSheet.create({
   reviewCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
   reviewTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 18 },
   confidence: { padding: 11, borderRadius: 9, gap: 4 },
+  itemEditor: { flexDirection: "row", gap: 5, marginBottom: 7 },
+  itemInput: { width: 64, minHeight: 42, borderWidth: 1, borderRadius: 8, paddingHorizontal: 6, fontSize: 12 },
+  itemNameInput: { flex: 1, minHeight: 42, borderWidth: 1, borderRadius: 8, paddingHorizontal: 7, fontSize: 12 },
   fieldLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, marginTop: 3 },
   input: { minHeight: 46, borderWidth: 1, borderRadius: 9, paddingHorizontal: 12, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
   candidateWrap: { gap: 7 },
