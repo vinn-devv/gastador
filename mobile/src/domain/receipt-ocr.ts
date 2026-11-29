@@ -67,7 +67,7 @@ function parseAmountToken(raw: string, allowDroppedDecimal = false): string | nu
   else if (/^\d+\.\d{2}$/.test(token)) token = token;
   else if (/^\d+ \d{2}$/.test(token)) token = token.replace(" ", ".");
   else if (/^\d{1,3}(?: \d{3})+$/.test(token)) token = token.replace(/ /g, "");
-  else if (/^\d{4,}$/.test(token)) token = token;
+  else if (/^\d{4,}$/.test(token)) token = allowDroppedDecimal && token.length <= 7 ? token.slice(0, -2) + "." + token.slice(-2) : token;
   else if (/^\d{1,3}$/.test(token)) token = token;
   else return null;
   const cents = parseMoney(token);
