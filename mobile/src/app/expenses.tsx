@@ -169,8 +169,10 @@ export default function ActivityScreen() {
       ) : (
         <View>
           {filtered.map((item, index) => (
-            <View
+            <Pressable
               key={item.id}
+              onPress={item.source === "receipt" ? () => router.push({ pathname: "/receipt-details", params: { id: item.id } }) : undefined}
+              accessibilityRole={item.source === "receipt" ? "button" : undefined}
               style={[
                 styles.transaction,
                 index < filtered.length - 1 && {
@@ -195,7 +197,7 @@ export default function ActivityScreen() {
               <ThemedText style={styles.amount}>
                 −{formatMoney(item.amountCentavos, currency)}
               </ThemedText>
-            </View>
+            </Pressable>
           ))}
         </View>
       )}
