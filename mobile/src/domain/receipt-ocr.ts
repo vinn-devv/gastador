@@ -48,7 +48,7 @@ const LABELS = [
 ];
 const TOTAL_EXCLUSION = /\b(change|cash|tender|tax|vat|discount|subtotal|sub\s*total)\b/i;
 const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|amount\s*due|amt\s*due|balance\s*due|net\s*amount|total\s*sales|tax|vat|tip|service\s*charge|gratuity|address|street|road|avenue|boulevard|san francisco|postal|zip|change|cash|tender|discount|savings|qty|quantity|price|receipt|invoice|cashier|manager|terminal|thank you|tel\.?|phone|city index|zip|barcode|mediamodifier|modif\.ai)\b/i;
-const MONEY_PATTERN = /[$₱P]?\s*[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[$₱P]?\s*[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?/gi;
+const MONEY_PATTERN = /(?:[$₱P]\s*)?(?<![A-Za-z0-9])[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|(?:[$₱P]\s*)?(?<![A-Za-z0-9])[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?/gi;
 
 function normalizeNumberToken(token: string): string {
   return token.replace(/[0-9OIlS]+/g, (part) => {
@@ -275,7 +275,7 @@ function parseAmount(lines: string[]): {
   const discount = get("discount");
   const items: ReceiptItem[] = [];
   for (const line of lines) {
-    if (DESCRIPTION_IGNORE_LINE.test(line)) continue;
+    if (DESCRIPTION_IGNORE_LINE.test(line) || fieldLabel(line)) continue;
     const tokens = line.match(MONEY_PATTERN) ?? [];
     if (!tokens.length) continue;
     const amount = normalizedMoney(line).at(-1);

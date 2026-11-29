@@ -59,15 +59,15 @@ export interface Transaction {
   externalReference: string | null;
   isSplurge: boolean;
   receiptHashes: string[];
-  receiptImageUri: string | null?;
-  receiptItems: ReceiptItem[]?;
-  subtotalCentavos: Centavos | null?;
-  taxCentavos: Centavos | null?;
-  tipCentavos: Centavos | null?;
-  discountCentavos: Centavos | null?;
-  merchantAddress: string | null?;
-  ocrRawText: string | null?;
-  ocrConfidence: 'high' | 'medium' | 'low' | null?;
+  receiptImageUri?: string | null;
+  receiptItems?: ReceiptItem[];
+  subtotalCentavos?: Centavos | null;
+  taxCentavos?: Centavos | null;
+  tipCentavos?: Centavos | null;
+  discountCentavos?: Centavos | null;
+  merchantAddress?: string | null;
+  ocrRawText?: string | null;
+  ocrConfidence?: 'high' | 'medium' | 'low' | null;
   createdAt: string;
   updatedAt: string;
 }

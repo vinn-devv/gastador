@@ -124,7 +124,7 @@ export default function ScanScreen() {
         items: parsed.items,
         address: parsed.address ?? "",
         source: "receipt",
-        externalReference: review.externalReference,
+        externalReference: null,
       });
     } catch (ocrError) {
       console.error("Receipt OCR failed:", ocrError);

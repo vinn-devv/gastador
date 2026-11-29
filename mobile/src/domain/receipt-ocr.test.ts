@@ -122,3 +122,17 @@ test("does not silently return subtotal as total", () => {
   assert.equal(result.subtotal, "100.00");
   assert.equal(result.confidence, "low");
 });
+
+test("reads totals printed without a currency symbol after labels ending in O, I, L or S", () => {
+  const text = ["SM SUPERMARKET", "1 MILK 120.00", "1 EGGS 95.50", "SUBTOTAL 215.50", "TOTAL 215.50"].join("\n");
+  const result = parseReceiptText(text);
+  assert.equal(result.amount, "215.50");
+  assert.equal(result.subtotal, "215.50");
+  assert.equal(result.items.length, 2);
+});
+
+test("does not list the total line as a purchased item", () => {
+  const result = parseReceiptText(epicText);
+  assert.equal(result.items.some((item) => /total/i.test(item.name)), false);
+  assert.equal(result.items.length, 5);
+});
