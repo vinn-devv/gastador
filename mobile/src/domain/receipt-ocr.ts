@@ -158,7 +158,7 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   const heights = valid.map((item) => Math.max(item.boundingBox.height, 0.001));
   const tolerance = medianValue(heights) * 1.5;
   const slopes: number[] = [];
-  const middleX = medianValue(valid.map((item) => item.boundingBox.x));
+  const middleX = (Math.min(...valid.map((item) => item.boundingBox.x)) + Math.max(...valid.map((item) => item.boundingBox.x))) / 2;
   const leftRows = valid.filter((item) =>
     item.boundingBox.x < middleX &&
     (fieldLabel(item.text) !== null || /^\s*\d+\s+\D/.test(item.text)),
