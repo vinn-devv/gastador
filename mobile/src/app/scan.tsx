@@ -269,7 +269,8 @@ export default function ScanScreen() {
         );
         return;
       }
-      if (receiptUri && review.source === "receipt" && FileSystem.documentDirectory) {
+      if (receiptUri && review.source === "receipt") {
+        if (!FileSystem.documentDirectory) throw new Error("Persistent receipt storage is unavailable on this device.");
         const directory = FileSystem.documentDirectory + "receipts/";
         const directoryInfo = await FileSystem.getInfoAsync(directory);
         if (!directoryInfo.exists) await FileSystem.makeDirectoryAsync(directory, { intermediates: true });
