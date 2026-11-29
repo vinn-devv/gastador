@@ -369,6 +369,25 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
   const blockLines = blocks.length ? visualRows(blocks) : [];
   const lines = blockLines.length ? blockLines : textLines;
   const parsed = parseAmount(lines);
+  if (blocks.length) {
+    const top = Math.min(...blocks.map((item) => item.boundingBox.y));
+    const bottom = Math.max(...blocks.map((item) => item.boundingBox.y + item.boundingBox.height));
+    const lowerThreshold = bottom - (bottom - top) * 0.35;
+    const bottomMoneyBlocks = blocks.filter((item) =>
+      item.boundingBox.y + item.boundingBox.height / 2 >= lowerThreshold && moneyTokens(item.text, true).length > 0,
+    );
+    const tallest = [...bottomMoneyBlocks].sort((a, b) => b.boundingBox.height - a.boundingBox.height)[0];
+    const prominentAmount = tallest ? moneyTokens(tallest.text, true).at(-1) : null;
+    if (prominentAmount) {
+      const candidate = parsed.candidates.find((item) => item.amount === prominentAmount);
+      if (candidate) {
+        candidate.score += 8;
+        candidate.reasons.push("Amount is in the largest-font lower receipt block");
+        parsed.candidates.sort((a, b) => b.score - a.score);
+        parsed.amount = parsed.candidates[0]?.amount ?? parsed.amount;
+      }
+    }
+  }
   const merchant = parseMerchant(textLines);
   const address = textLines.find((line) => /\d/.test(line) && /\b(st|street|rd|road|ave|avenue|blvd|boulevard|way|city|ca)\b/i.test(line)) ?? null;
   return {
