@@ -250,14 +250,6 @@ export default function ScanScreen() {
     setSaving(true);
     setError("");
     try {
-      if (receiptUri && review.source === "receipt" && FileSystem.documentDirectory) {
-        const directory = FileSystem.documentDirectory + "receipts/";
-        const directoryInfo = await FileSystem.getInfoAsync(directory);
-        if (!directoryInfo.exists) await FileSystem.makeDirectoryAsync(directory, { intermediates: true });
-        const persistentUri = directory + "receipt-" + Date.now().toString(36) + ".jpg";
-        await FileSystem.copyAsync({ from: receiptUri, to: persistentUri });
-        input.receiptImageUri = persistentUri;
-      }
       const transactions = await getAllTransactions(db);
       const duplicate = findDuplicate(transactions, {
         amountCentavos,
@@ -276,6 +268,14 @@ export default function ScanScreen() {
           ],
         );
         return;
+      }
+      if (receiptUri && review.source === "receipt" && FileSystem.documentDirectory) {
+        const directory = FileSystem.documentDirectory + "receipts/";
+        const directoryInfo = await FileSystem.getInfoAsync(directory);
+        if (!directoryInfo.exists) await FileSystem.makeDirectoryAsync(directory, { intermediates: true });
+        const persistentUri = directory + "receipt-" + Date.now().toString(36) + ".jpg";
+        await FileSystem.copyAsync({ from: receiptUri, to: persistentUri });
+        input.receiptImageUri = persistentUri;
       }
       await createTransaction(db, input);
       Alert.alert("Expense saved", `${review.merchant} was added to your expenses.`, [
