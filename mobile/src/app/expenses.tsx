@@ -25,7 +25,7 @@ import {
   type Transaction,
 } from "@/domain/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SHEET_GAP } from "@/constants/layout";
+import { navBarSpace } from "@/constants/layout";
 import { ScreenLayout } from "@/components/screen-layout";
 
 export default function ActivityScreen() {
@@ -91,7 +91,7 @@ export default function ActivityScreen() {
     <ScreenLayout title="Activity" subtitle="Your complete spending history.">
     <ScrollView
       style={{ flex: 1 }}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]}
+      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
       showsVerticalScrollIndicator={false}
     >
 
