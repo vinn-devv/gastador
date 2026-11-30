@@ -136,3 +136,47 @@ test("does not list the total line as a purchased item", () => {
   assert.equal(result.items.some((item) => /total/i.test(item.name)), false);
   assert.equal(result.items.length, 5);
 });
+
+
+test("returns schema-ready receipt fields, categories, currency, and a verified status", () => {
+  const text = [
+    "SM SUPERMARKET",
+    "2026-11-30",
+    "1 BOTTLED WATER ₱25.00",
+    "1 BREAD ₱45.00",
+    "SUBTOTAL ₱70.00",
+    "TAX ₱0.00",
+    "TIP ₱0.00",
+    "TOTAL ₱70.00",
+  ].join("\n");
+  const result = parseReceiptText(text);
+  assert.equal(result.status, "ok");
+  assert.equal(result.currency, "PHP");
+  assert.equal(result.needsReview, false);
+  assert.equal(result.confidenceScore > 0, true);
+  assert.equal(result.retakeTip, null);
+  assert.deepEqual(result.schemaItems.map((item) => [item.name, item.amount, item.category, item.uncertain]), [
+    ["BOTTLED WATER", 25, "drinks", false],
+    ["BREAD", 45, "groceries", false],
+  ]);
+});
+
+test("flags arithmetic mismatches and missing fields for manual review", () => {
+  const result = parseReceiptText([
+    "SM SUPERMARKET",
+    "1 BREAD ₱45.00",
+    "SUBTOTAL ₱50.00",
+    "TAX ₱0.00",
+    "TIP ₱0.00",
+    "TOTAL ₱50.00",
+  ].join("\n"));
+  assert.equal(result.status, "partial");
+  assert.equal(result.needsReview, true);
+  assert.ok(result.issues.some((issue) => issue.includes("does not match")));
+  assert.ok(result.retakeTip);
+});
+
+test("does not guess ambiguous numeric receipt dates", () => {
+  const result = parseReceiptText("STORE\n01/02/2026\n1 BREAD ₱45.00\nSUBTOTAL ₱45.00\nTAX ₱0.00\nTIP ₱0.00\nTOTAL ₱45.00");
+  assert.equal(result.date, null);
+});
