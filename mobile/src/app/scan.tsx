@@ -38,6 +38,10 @@ type ReviewState = {
   address: string;
   source: "receipt" | "screenshot";
   externalReference: string | null;
+  extractionStatus: ReceiptExtraction["status"];
+  extractionIssues: string[];
+  retakeTip: string | null;
+  needsReview: boolean;
 };
 
 export default function ScanScreen() {
@@ -99,6 +103,10 @@ export default function ScanScreen() {
         address: parsed.address ?? "",
         source: "receipt",
         externalReference: null,
+        extractionStatus: parsed.status,
+        extractionIssues: parsed.issues,
+        retakeTip: parsed.retakeTip,
+        needsReview: parsed.needsReview,
       };
       router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: uri } });
     } catch (ocrError) {
