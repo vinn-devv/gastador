@@ -12,11 +12,12 @@ import { parseQrExpense } from "@/domain/qr-expense";
 import { getCategories, getSettings } from "@/data/repository";
 import { findStandardMatch, suggestCategoryKey } from "@/domain/categories";
 import { manilaToday } from "@/domain/dates";
+import { parseMoney } from "@/domain/money";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
-import type { Category, PaymentMethod } from "@/domain/types";
+import type { PaymentMethod } from "@/domain/types";
 
 type ReviewState = {
   amount: string;
@@ -148,7 +149,6 @@ export default function ScanScreen() {
     try {
       const [allCategories, settings] = await Promise.all([getCategories(db), getSettings(db)]);
       const activeCategories = allCategories.filter((item) => !item.archivedAt);
-      setCategories(activeCategories);
       const selected = findStandardMatch(activeCategories, "others") ?? activeCategories[0];
       if (!selected) {
         setError("Add an active category before reviewing this QR expense.");
@@ -203,7 +203,7 @@ export default function ScanScreen() {
           </Pressable>
         </View>
 
-        {!review && permission?.granted && focused && (
+        {permission?.granted && focused && (
           <>
             <View style={styles.modeSwitch}>
               <Pressable onPress={() => { setCameraMode("receipt"); qrLocked.current = false; }} style={[styles.modeButton, { backgroundColor: cameraMode === "receipt" ? theme.primary : theme.surface, borderColor: theme.line }]}>
