@@ -118,10 +118,7 @@ function useStableInsets() {
   }, [liveInsets.top, liveInsets.bottom, liveInsets.left, liveInsets.right]);
 
   return useMemo(() => ({ ...stableInsets, keyboardHideCount }), [
-    stableInsets.top,
-    stableInsets.bottom,
-    stableInsets.left,
-    stableInsets.right,
+    stableInsets,
     keyboardHideCount,
   ]);
 }
