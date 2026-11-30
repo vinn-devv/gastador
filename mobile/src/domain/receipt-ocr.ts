@@ -86,7 +86,7 @@ function parseAmountToken(raw: string, allowDroppedDecimal = false): string | nu
   else if (/^\d{1,3}$/.test(token)) token = token;
   else return null;
   const cents = parseMoney(token);
-  return cents !== null && cents > 0 ? toDecimalString(cents) : null;
+  return cents !== null && cents >= 0 ? toDecimalString(cents) : null;
 }
 
 function moneyTokens(line: string, allowDroppedDecimal = false): string[] {
