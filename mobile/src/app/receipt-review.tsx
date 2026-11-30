@@ -158,7 +158,7 @@ export default function ReceiptReviewScreen() {
             <ThemedText style={styles.deductText}>{saving ? "Saving expense…" : "Yes, deduct from allowance"}</ThemedText>
           </Pressable>
           <Pressable onPress={skipDeduction} disabled={saving} style={styles.skipButton}>
-            <ThemedText style={styles.skipText}>No, don't deduct</ThemedText>
+            <ThemedText style={styles.skipText}>No, don&apos;t deduct</ThemedText>
           </Pressable>
           <ThemedText style={styles.helper}>Only choosing the blue button records this as an expense and reduces your available allowance.</ThemedText>
         </View>
