@@ -177,7 +177,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
                   focused={focused}
                   label={label}
                   accessibilityLabel={options?.tabBarAccessibilityLabel ?? label}
-                  icon={options?.tabBarIcon?.({ focused, color: focused ? "#2563EB" : "#9A9A9A", size: 24 })}
+                  icon={options?.tabBarIcon?.({ focused, color: focused ? "#2563EB" : "#64748B", size: 24 })}
                   onPress={() => {
                     const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                     if (!focused && !event.defaultPrevented) {
