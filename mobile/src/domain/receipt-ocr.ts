@@ -134,23 +134,6 @@ function matchTotalLabel(line: string): { label: string; strength: number } | nu
   return best;
 }
 
-function rowsFromBlocks(blocks: ReceiptOcrBlock[]): string[] {
-  const valid = blocks
-    .filter((block) => block.text.trim())
-    .map((block) => ({ text: block.text.trim(), y: block.boundingBox.y + block.boundingBox.height / 2, height: block.boundingBox.height }))
-    .sort((a, b) => a.y - b.y);
-  const rows: { y: number; height: number; parts: string[] }[] = [];
-  for (const block of valid) {
-    const row = rows.find((item) => Math.abs(item.y - block.y) <= Math.max(0.012, Math.min(item.height, block.height) * 0.8));
-    if (row) {
-      row.parts.push(block.text);
-      row.y = (row.y + block.y) / 2;
-      row.height = Math.max(row.height, block.height);
-    } else rows.push({ y: block.y, height: block.height, parts: [block.text] });
-  }
-  return rows.sort((a, b) => a.y - b.y).map((row) => row.parts.join(" "));
-}
-
 function sumItemAmounts(lines: string[]): number | null {
   const values: number[] = [];
   for (const line of lines) {
@@ -442,7 +425,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     uncertain: false,
   }));
   const issues: string[] = [];
-  const itemSum = parsed.items.reduce((sum, item) => sum + (parseMoney(item.lineTotal) ?? 0), 0);
+  const itemSum = sumItemAmounts(lines) ?? parsed.items.reduce((sum, item) => sum + (parseMoney(item.lineTotal) ?? 0), 0);
   const subtotalCents = parsed.subtotal === null ? null : parseMoney(parsed.subtotal);
   const totalCents = parsed.amount === null ? null : parseMoney(parsed.amount);
   if (!merchant) issues.push("Merchant name could not be read.");
