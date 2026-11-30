@@ -6,36 +6,17 @@ import { ScreenLayout } from "@/components/screen-layout";
 import { SHEET_GAP } from "@/constants/layout";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
-import * as FileSystem from "expo-file-system/legacy";
 import { recognizeText } from "expo-ocr-kit";
 import { parseReceiptText, type ReceiptExtraction, type ReceiptItem } from "@/domain/receipt-ocr";
 import { parseQrExpense } from "@/domain/qr-expense";
 import { getCategories, getSettings } from "@/data/repository";
 import { findStandardMatch, suggestCategoryKey } from "@/domain/categories";
 import { manilaToday } from "@/domain/dates";
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import type { Category, PaymentMethod } from "@/domain/types";
-
-function hasReceiptArithmeticMismatch(review: ReviewState): boolean {
-  const total = parseMoney(review.amount);
-  const subtotal = parseMoney(review.subtotal);
-  const tax = review.tax ? parseMoney(review.tax) : 0;
-  const tip = review.tip ? parseMoney(review.tip) : 0;
-  const discount = review.discount ? parseMoney(review.discount) : 0;
-  if (subtotal !== null && total !== null && tax !== null && tip !== null && discount !== null &&
-    Math.abs(total - (subtotal + tax + tip - discount)) > 2) return true;
-  if (subtotal !== null && review.items.length) {
-    const itemValues = review.items.map((item) => parseMoney(item.lineTotal));
-    if (itemValues.every((value) => value !== null)) {
-      const itemTotal = (itemValues as number[]).reduce((sum, value) => sum + value, 0);
-      if (Math.abs(itemTotal - subtotal) > 2) return true;
-    }
-  }
-  return false;
-}
 
 type ReviewState = {
   amount: string;
@@ -67,10 +48,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [receiptUri, setReceiptUri] = useState<string | null>(null);
   const [cameraMode, setCameraMode] = useState<"receipt" | "qr">("receipt");
-  const [review, setReview] = useState<ReviewState | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
   const cameraRef = useRef<CameraView>(null);
   const qrLocked = useRef(false);
 
@@ -81,7 +59,6 @@ export default function ScanScreen() {
   async function readReceipt(uri: string) {
     setBusy(true);
     setError("");
-    setReview(null);
     try {
       const result = await recognizeText(uri);
       const rawText = result.text ?? "";
@@ -89,7 +66,6 @@ export default function ScanScreen() {
       const parsed = parseReceiptText(rawText, result.blocks ?? []);
       const [items, settings] = await Promise.all([getCategories(db), getSettings(db)]);
       const activeCategories = items.filter((item) => !item.archivedAt);
-      setCategories(activeCategories);
       const categoryKey = suggestCategoryKey([parsed.merchant ?? "", parsed.description ?? "", parsed.rawText].join(" ")) ?? "others";
       const category = findStandardMatch(activeCategories, categoryKey) ?? findStandardMatch(activeCategories, "others") ?? activeCategories[0];
       if (!category) {
@@ -123,7 +99,6 @@ export default function ScanScreen() {
         source: "receipt",
         externalReference: null,
       };
-      setReview(nextReview);
       router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: uri } });
     } catch (ocrError) {
       console.error("Receipt OCR failed:", ocrError);
@@ -143,7 +118,6 @@ export default function ScanScreen() {
     try {
       const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
       if (photo?.uri) {
-        setReceiptUri(photo.uri);
         await readReceipt(photo.uri);
       } else setError("The receipt photo could not be captured. Please try again.");
     } catch {
@@ -158,7 +132,6 @@ export default function ScanScreen() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
       if (!result.canceled && result.assets[0]?.uri) {
-        setReceiptUri(result.assets[0].uri);
         await readReceipt(result.assets[0].uri);
       }
     } catch {
@@ -182,7 +155,6 @@ export default function ScanScreen() {
         qrLocked.current = false;
         return;
       }
-      setReceiptUri(null);
       const nextReview: ReviewState = {
         amount: parsed.amount ?? "",
         merchant: parsed.merchant ?? "",
@@ -203,7 +175,6 @@ export default function ScanScreen() {
         source: "screenshot",
         externalReference: parsed.externalReference,
       };
-      setReview(nextReview);
       router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: "" } });
     } catch (scanError) {
       setError(scanError instanceof Error ? scanError.message : "Could not prepare QR expense review.");
@@ -232,7 +203,7 @@ export default function ScanScreen() {
           </Pressable>
         </View>
 
-        {!receiptUri && !review && permission?.granted && focused && (
+        {!review && permission?.granted && focused && (
           <>
             <View style={styles.modeSwitch}>
               <Pressable onPress={() => { setCameraMode("receipt"); qrLocked.current = false; }} style={[styles.modeButton, { backgroundColor: cameraMode === "receipt" ? theme.primary : theme.surface, borderColor: theme.line }]}>
