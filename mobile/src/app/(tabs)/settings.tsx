@@ -47,10 +47,10 @@ function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, d
       </View>
       {subtitle ? <ThemedText style={styles.rowSubtitle}>{subtitle}</ThemedText> : null}
     </View>
-    {toggle ? <Switch value={toggle.value} onValueChange={toggle.onChange} trackColor={{ false: "#CBD5E1", true: "#93BDFB" }} thumbColor={toggle.value ? "#2563EB" : "#FFFFFF"} /> :
+    {toggle ? <Switch value={toggle.value} onValueChange={toggle.onChange} trackColor={{ false: "#94A3B8", true: "#60A5FA" }} thumbColor={toggle.value ? "#2563EB" : "#FFFFFF"} /> :
       <View style={styles.trailing}>
         {value ? <ThemedText style={styles.rowValue}>{value}</ThemedText> : null}
-        {onPress ? <SymbolView name={{ ios: "chevron.right", android: "chevron_right", web: "chevron_right" }} tintColor="#94A3B8" size={17} /> : null}
+        {onPress ? <SymbolView name={{ ios: "chevron.right", android: "chevron_right", web: "chevron_right" }} tintColor="#64748B" size={17} /> : null}
       </View>}
   </>;
   const common = {
@@ -182,7 +182,7 @@ export default function SettingsScreen() {
           <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => Alert.alert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><SymbolView name="trash" size={17} tintColor="#DC2626" /></Pressable>
         </View>)}
         <ThemedText style={styles.editorHeading}>{editingMethod ? "RENAME METHOD" : "NEW METHOD"}</ThemedText>
-        <TextInput value={methodName} onChangeText={setMethodName} placeholder="e.g. Credit card" placeholderTextColor="#94A3B8" style={styles.categoryInput} maxLength={32} accessibilityLabel="Payment method name" />
+        <TextInput value={methodName} onChangeText={setMethodName} placeholder="e.g. Credit card" placeholderTextColor="#64748B" style={styles.categoryInput} maxLength={32} accessibilityLabel="Payment method name" />
         <View style={styles.modalActions}><Pressable style={styles.secondaryButton} onPress={() => { setEditingMethod(null); setMethodName(""); }}><ThemedText style={styles.secondaryButtonText}>New</ThemedText></Pressable><Pressable style={styles.primaryButton} onPress={() => void saveMethod()}><ThemedText style={styles.primaryButtonText}>{editingMethod ? "Save changes" : "Add method"}</ThemedText></Pressable></View>
       </View></View>
     </Modal>
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   categoryItem: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#E2E8F0" },
   categorySwatch: { width: 13, height: 13, borderRadius: 7 },
   categoryNameArea: { flex: 1, justifyContent: "center", minHeight: 48 },
-  smallAction: { width: 34, height: 40, alignItems: "center", justifyContent: "center" },
+  smallAction: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   editorHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 12, letterSpacing: 0.6 },
   categoryInput: { minHeight: 48, borderRadius: 14, backgroundColor: "#F1F5F9", paddingHorizontal: 14, color: "#0F172A", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
   palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
