@@ -182,6 +182,10 @@ export default function ScanScreen() {
         address: parsed.city ?? "",
         source: "screenshot",
         externalReference: parsed.externalReference,
+        extractionStatus: "ok",
+        extractionIssues: [],
+        retakeTip: null,
+        needsReview: false,
       };
       router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: "" } });
     } catch (scanError) {
