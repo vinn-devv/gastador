@@ -19,7 +19,22 @@ export interface ReceiptItem {
   lineTotal: string;
 }
 
+export interface ReceiptSchemaItem {
+  name: string;
+  quantity: number;
+  amount: number | null;
+  category: "food" | "drinks" | "groceries" | "transport" | "shopping" | "health" | "bills" | "entertainment" | "other";
+  uncertain: boolean;
+}
+
 export interface ReceiptExtraction {
+  status: "ok" | "partial" | "unreadable";
+  currency: string | null;
+  schemaItems: ReceiptSchemaItem[];
+  needsReview: boolean;
+  issues: string[];
+  confidenceScore: number;
+  retakeTip: string | null;
   amount: string | null;
   subtotal: string | null;
   tax: string | null;
@@ -322,6 +337,28 @@ function parseAmount(lines: string[]): {
   return { amount: selected?.amount ?? null, subtotal, tax, tip, discount, items, confidence, reasons, candidates };
 }
 
+function parseItemCategory(name: string): ReceiptSchemaItem["category"] {
+  const value = name.toLowerCase();
+  if (/\b(coffee|tea|juice|water|soda|coke|pepsi|milk|drink|shake|smoothie)\b/.test(value)) return "drinks";
+  if (/\b(rice|bread|meat|chicken|beef|pork|fish|egg|vegetable|fruit|grocery|noodle|pasta|snack)\b/.test(value)) return "groceries";
+  if (/\b(food|meal|burger|pizza|salad|steak|fries|sandwich|soup|dessert|cake)\b/.test(value)) return "food";
+  if (/\b(fare|jeep|bus|train|taxi|grab|toll|parking|gasoline|fuel)\b/.test(value)) return "transport";
+  if (/\b(medicine|pharmacy|clinic|hospital|doctor|vitamin)\b/.test(value)) return "health";
+  if (/\b(electric|electricity|water bill|internet|subscription|load|utility)\b/.test(value)) return "bills";
+  if (/\b(movie|cinema|game|concert|ticket)\b/.test(value)) return "entertainment";
+  if (/\b(shirt|clothes|shoes|bag|accessory|electronics|phone|charger)\b/.test(value)) return "shopping";
+  return "other";
+}
+
+function detectCurrency(text: string): string | null {
+  if (/₱|\bPHP\b|\bP[0-9][0-9,]*\.\d{2}/i.test(text)) return "PHP";
+  if (/€/.test(text)) return "EUR";
+  if (/£/.test(text)) return "GBP";
+  if (/¥/.test(text)) return "JPY";
+  if (/\$/.test(text)) return null;
+  return null;
+}
+
 function parseReceiptDate(text: string): string | null {
   const iso = text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
   if (iso) {
@@ -331,7 +368,12 @@ function parseReceiptDate(text: string): string | null {
   }
   const numeric = text.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);
   if (numeric) {
-    const [, day, month, year] = numeric;
+    const [, first, second, year] = numeric;
+    const a = Number(first);
+    const b = Number(second);
+    if (a <= 12 && b <= 12) return null;
+    const day = a > 12 ? first : second;
+    const month = a > 12 ? second : first;
     const value = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
@@ -392,7 +434,49 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
   }
   const merchant = parseMerchant(textLines);
   const address = textLines.find((line) => /\d/.test(line) && /\b(st|street|rd|road|ave|avenue|blvd|boulevard|way|city|ca)\b/i.test(line)) ?? null;
+  const schemaItems: ReceiptSchemaItem[] = parsed.items.map((item) => ({
+    name: item.name,
+    quantity: item.quantity,
+    amount: Number(item.lineTotal),
+    category: parseItemCategory(item.name),
+    uncertain: false,
+  }));
+  const issues: string[] = [];
+  const itemSum = parsed.items.reduce((sum, item) => sum + (parseMoney(item.lineTotal) ?? 0), 0);
+  const subtotalCents = parsed.subtotal === null ? null : parseMoney(parsed.subtotal);
+  const totalCents = parsed.amount === null ? null : parseMoney(parsed.amount);
+  if (!merchant) issues.push("Merchant name could not be read.");
+  if (!parsed.items.length) issues.push("No purchased items with readable amounts were detected.");
+  if (parsed.amount === null) issues.push("A reliable final total could not be identified.");
+  if (subtotalCents === null) issues.push("Subtotal is missing or unreadable, so item arithmetic cannot be verified.");
+  else if (parsed.items.length && Math.abs(itemSum - subtotalCents) > 2) issues.push("The sum of item amounts does not match the printed subtotal.");
+  const taxCents = parsed.tax === null ? 0 : parseMoney(parsed.tax) ?? 0;
+  const tipCents = parsed.tip === null ? 0 : parseMoney(parsed.tip) ?? 0;
+  const discountCents = parsed.discount === null ? 0 : parseMoney(parsed.discount) ?? 0;
+  if (subtotalCents !== null && totalCents !== null && Math.abs(subtotalCents + taxCents + tipCents - discountCents - totalCents) > 2) {
+    issues.push("Subtotal, tax, tip, and discount do not reconcile with the final total.");
+  }
+  if (parsed.tax === null) issues.push("Tax is missing or unreadable.");
+  if (parsed.tip === null) issues.push("Tip or service charge is missing or unreadable; confirm whether one was printed.");
+  const complete = !!merchant && schemaItems.length > 0 && totalCents !== null;
+  const unreadable = !merchant && schemaItems.length === 0 && totalCents === null;
+  const status: ReceiptExtraction["status"] = unreadable ? "unreadable" : complete && issues.length === 0 ? "ok" : "partial";
+  const confidenceScore = status === "unreadable" ? 0 : Math.max(0.15, Math.min(0.99,
+    (parsed.confidence === "high" ? 0.92 : parsed.confidence === "medium" ? 0.68 : 0.38) -
+    (issues.length * 0.07) - (blocks.length ? 0 : 0.04),
+  ));
   return {
+    status,
+    currency: detectCurrency(rawText),
+    schemaItems,
+    needsReview: issues.length > 0 || status !== "ok",
+    issues,
+    confidenceScore,
+    retakeTip: status === "ok" ? null : !merchant
+      ? "Retake the full receipt with the merchant name clearly visible."
+      : parsed.amount === null
+        ? "Retake with the full bottom of the receipt and final total visible."
+        : "Retake a clear, straight-on photo showing all item names and amounts.",
     amount: parsed.amount,
     subtotal: parsed.subtotal,
     tax: parsed.tax,
