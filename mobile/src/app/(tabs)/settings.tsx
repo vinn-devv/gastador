@@ -4,13 +4,13 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, Vie
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSQLiteContext } from "expo-sqlite";
-import { archiveCategory, createCategory, createCustomPaymentMethod, deleteCustomPaymentMethod, getCategories, getCustomPaymentMethods, renameCustomPaymentMethod, reorderCategory, updateCategory } from "@/data/repository";
+import { createCustomPaymentMethod, deleteCustomPaymentMethod, getCategories, getCustomPaymentMethods, renameCustomPaymentMethod } from "@/data/repository";
 import Constants from "expo-constants";
 import { ScreenLayout } from "@/components/screen-layout";
 import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
 import { useSettings } from "@/hooks/use-settings";
-import type { Category, CustomPaymentMethod, SettingsPreferences, CurrencyCode } from "@/domain/types";
+import type { CustomPaymentMethod, SettingsPreferences, CurrencyCode } from "@/domain/types";
 
 type PrefKey = keyof SettingsPreferences;
 
@@ -67,11 +67,6 @@ export default function SettingsScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { settings, loading, update } = useSettings();
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoryName, setCategoryName] = useState("");
-  const [categoryColor, setCategoryColor] = useState("#3B82F6");
-  const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [methodsOpen, setMethodsOpen] = useState(false);
   const [methods, setMethods] = useState<CustomPaymentMethod[]>([]);
   const [methodName, setMethodName] = useState("");
@@ -89,17 +84,6 @@ export default function SettingsScreen() {
       })),
       { text: "Cancel", style: "cancel" },
     ]);
-  };
-  const openCategories = async () => {
-    try { setCategories(await getCategories(db)); setCategoryName(""); setEditingCategory(null); setCategoriesOpen(true); }
-    catch (error) { console.error("Could not load categories:", error); Alert.alert("Categories unavailable", "Please try again."); }
-  };
-  const saveCategory = async () => {
-    try {
-      if (editingCategory) await updateCategory(db, editingCategory, { name: categoryName, color: categoryColor });
-      else await createCategory(db, categoryName, categoryColor);
-      setCategories(await getCategories(db)); setCategoryName(""); setEditingCategory(null);
-    } catch (error) { Alert.alert("Could not save category", error instanceof Error ? error.message : "Please try again."); }
   };
   const openMethods = async () => {
     try { setMethods(await getCustomPaymentMethods(db)); setMethodName(""); setEditingMethod(null); setMethodsOpen(true); }
@@ -158,7 +142,6 @@ export default function SettingsScreen() {
           <SettingRow title="Week starts on" value={value("firstDayOfWeek")} onPress={() => choose("firstDayOfWeek", "Week starts on", ["sunday", "monday"])} />
         </Section>
         <Section title="Expenses">
-          <SettingRow title="Categories" subtitle="Manage your expense categories" onPress={() => void openCategories()} />
           <SettingRow title="Payment methods" subtitle="Manage custom payment methods" onPress={() => void openMethods()} />
           <SettingRow title="Default category" value={settings.preferences.defaultCategoryId || "First available"} onPress={() => void chooseCategory()} />
           <SettingRow title="Default payment" value={methods.find((item) => settings.preferences.defaultPaymentMethod === "custom:" + item.id)?.name ?? value("defaultPaymentMethod")} onPress={chooseDefaultMethod} />
