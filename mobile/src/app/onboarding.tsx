@@ -70,7 +70,7 @@ function useStableInsets() {
       left: liveInsets.left,
       right: liveInsets.right,
     };
-  }, [liveInsets.top, liveInsets.bottom, liveInsets.left, liveInsets.right]);
+  }, [liveInsets]);
 
   useEffect(() => {
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
