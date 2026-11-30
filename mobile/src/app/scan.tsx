@@ -10,12 +10,10 @@ import * as FileSystem from "expo-file-system/legacy";
 import { recognizeText } from "expo-ocr-kit";
 import { parseReceiptText, type ReceiptExtraction, type ReceiptItem } from "@/domain/receipt-ocr";
 import { parseQrExpense } from "@/domain/qr-expense";
-import { findDuplicate } from "@/domain/duplicates";
-import { createTransaction, getAllTransactions, getCategories, getSettings, type NewTransactionInput } from "@/data/repository";
+import { getCategories, getSettings } from "@/data/repository";
 import { findStandardMatch, suggestCategoryKey } from "@/domain/categories";
-import { parseMoney } from "@/domain/money";
-import { manilaToday, isValidDate } from "@/domain/dates";
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { manilaToday } from "@/domain/dates";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
@@ -73,7 +71,6 @@ export default function ScanScreen() {
   const [cameraMode, setCameraMode] = useState<"receipt" | "qr">("receipt");
   const [review, setReview] = useState<ReviewState | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [saving, setSaving] = useState(false);
   const cameraRef = useRef<CameraView>(null);
   const qrLocked = useRef(false);
 
@@ -106,7 +103,7 @@ export default function ScanScreen() {
         setError("Gastador couldn't identify a receipt total. No expense was saved.\n\nOCR text detected:\n" +
           (diagnosticText || "(No text detected)") + (rawText.length > 1400 ? "\n…(text shortened)" : ""));
       }
-      setReview({
+      const nextReview: ReviewState = {
         amount,
         merchant: parsed.merchant ?? "",
         date: parsed.date ?? manilaToday(),
@@ -125,7 +122,9 @@ export default function ScanScreen() {
         address: parsed.address ?? "",
         source: "receipt",
         externalReference: null,
-      });
+      };
+      setReview(nextReview);
+      router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: uri } });
     } catch (ocrError) {
       console.error("Receipt OCR failed:", ocrError);
       const message = ocrError instanceof Error ? ocrError.message : String(ocrError);
@@ -184,7 +183,7 @@ export default function ScanScreen() {
         return;
       }
       setReceiptUri(null);
-      setReview({
+      const nextReview: ReviewState = {
         amount: parsed.amount ?? "",
         merchant: parsed.merchant ?? "",
         date: manilaToday(),
@@ -203,7 +202,9 @@ export default function ScanScreen() {
         address: parsed.city ?? "",
         source: "screenshot",
         externalReference: parsed.externalReference,
-      });
+      };
+      setReview(nextReview);
+      router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: "" } });
     } catch (scanError) {
       setError(scanError instanceof Error ? scanError.message : "Could not prepare QR expense review.");
       qrLocked.current = false;
@@ -212,90 +213,10 @@ export default function ScanScreen() {
     }
   }
 
-  async function saveReceipt(force = false) {
-    if (!review || saving) return;
-    const amountCentavos = parseMoney(review.amount);
-    if (amountCentavos === null || amountCentavos <= 0) {
-      setError("Check the receipt amount and enter a value greater than zero.");
-      return;
-    }
-    if (!isValidDate(review.date) || review.date > manilaToday()) {
-      setError("Choose a valid expense date.");
-      return;
-    }
-    const category = categories.find((item) => item.id === review.categoryId);
-    if (!category) {
-      setError("Choose an active category before saving.");
-      return;
-    }
-    const input: NewTransactionInput = {
-      amountCentavos,
-      date: review.date,
-      merchant: review.merchant,
-      categoryId: review.categoryId,
-      paymentMethod: review.paymentMethod,
-      description: review.description,
-      source: review.source,
-      ocrStatus: review.source === "receipt" ? (review.confidence === "high" ? "succeeded" : "corrected") : "not_applicable",
-      externalReference: review.externalReference,
-      receiptItems: review.items,
-      subtotalCentavos: review.subtotal ? parseMoney(review.subtotal) : null,
-      taxCentavos: review.tax ? parseMoney(review.tax) : null,
-      tipCentavos: review.tip ? parseMoney(review.tip) : null,
-      discountCentavos: review.discount ? parseMoney(review.discount) : null,
-      merchantAddress: review.address || null,
-      ocrRawText: review.source === "receipt" ? review.rawText : null,
-      ocrConfidence: review.source === "receipt" ? review.confidence : null,
-    };
-    setSaving(true);
-    setError("");
-    try {
-      const transactions = await getAllTransactions(db);
-      const duplicate = findDuplicate(transactions, {
-        amountCentavos,
-        date: review.date,
-        merchant: review.merchant.trim() || "Expense",
-        paymentMethod: review.paymentMethod,
-        externalReference: null,
-      });
-      if (duplicate && !force) {
-        Alert.alert(
-          "Possible duplicate",
-          "This looks like one you already added. Do you still want to save it?",
-          [
-            { text: "Cancel", style: "cancel" },
-            { text: "Save anyway", onPress: () => void saveReceipt(true) },
-          ],
-        );
-        return;
-      }
-      if (receiptUri && review.source === "receipt") {
-        if (!FileSystem.documentDirectory) throw new Error("Persistent receipt storage is unavailable on this device.");
-        const directory = FileSystem.documentDirectory + "receipts/";
-        const directoryInfo = await FileSystem.getInfoAsync(directory);
-        if (!directoryInfo.exists) await FileSystem.makeDirectoryAsync(directory, { intermediates: true });
-        const persistentUri = directory + "receipt-" + Date.now().toString(36) + ".jpg";
-        await FileSystem.copyAsync({ from: receiptUri, to: persistentUri });
-        input.receiptImageUri = persistentUri;
-      }
-      await createTransaction(db, input);
-      Alert.alert("Expense saved", `${review.merchant} was added to your expenses.`, [
-        { text: "Done", onPress: () => router.back() },
-      ]);
-      setReview(null);
-    } catch (saveError) {
-      const message = saveError instanceof Error ? saveError.message : String(saveError);
-      setError(message || "The expense could not be saved. Please check the details and try again.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   function continueManualEntry() {
     router.push("/new-expense");
   }
 
-  const fieldStyle = [styles.input, { backgroundColor: theme.surface, borderColor: theme.line, color: theme.text }];
 
   return (
     <ScreenLayout title="Scan Receipt" subtitle="Read receipts or scan a payment QR code on this device." onBack={() => router.back()} stackScreen>
@@ -363,86 +284,6 @@ export default function ScanScreen() {
           </View>
         )}
 
-        {!!receiptUri && (
-          <View style={styles.previewShell}>
-            <Image source={{ uri: receiptUri }} style={styles.receiptPreview} resizeMode="contain" />
-            <Pressable onPress={() => { setReceiptUri(null); setReview(null); setError(""); }} style={[styles.action, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-              <ThemedText style={styles.actionText}>Retake</ThemedText>
-            </Pressable>
-          </View>
-        )}
-
-        {!!review && (
-          <View style={[styles.reviewCard, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <ThemedText style={styles.reviewTitle}>{review.source === "receipt" ? "Review receipt" : "Review QR expense"}</ThemedText>
-            {hasReceiptArithmeticMismatch(review) ? (
-              <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
-                <ThemedText style={{ color: theme.danger }}>Receipt arithmetic does not add up. Check the subtotal, tax, tip, discount, and total before confirming.</ThemedText>
-              </View>
-            ) : null}
-            <View style={[styles.confidence, { backgroundColor: review.confidence === "high" ? theme.primarySoft : theme.dangerSoft }]}>
-              <ThemedText style={{ color: review.confidence === "high" ? theme.primary : theme.danger }}>
-                {review.confidence.toUpperCase()} OCR CONFIDENCE
-              </ThemedText>
-              {review.reasons.map((reason, index) => <ThemedText key={index} type="small" themeColor="muted">{reason}</ThemedText>)}
-            </View>
-            <ThemedText style={styles.fieldLabel}>Amount (₱)</ThemedText>
-            <TextInput value={review.amount} onChangeText={(value) => setReview({ ...review, amount: value.replace(/[^0-9.]/g, "") })} keyboardType="decimal-pad" style={[styles.input, { backgroundColor: theme.surface, borderColor: review.confidence === "high" ? theme.line : theme.danger, color: theme.text }]} placeholder="0.00" />
-            {review.candidates.length > 1 && (
-              <View style={styles.candidateWrap}>
-                <ThemedText type="small" themeColor="muted">Other detected totals</ThemedText>
-                <View style={styles.chips}>
-                  {review.candidates.slice(1).map((candidate, index) => (
-                    <Pressable key={`${candidate.amount}-${index}`} onPress={() => setReview({ ...review, amount: candidate.amount })} style={[styles.chip, { borderColor: theme.primary }]}>
-                      <ThemedText style={{ color: theme.primary }}>₱{candidate.amount}</ThemedText>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            )}
-            <ThemedText style={styles.fieldLabel}>Subtotal (₱)</ThemedText>
-            <TextInput value={review.subtotal} onChangeText={(subtotal) => setReview({ ...review, subtotal })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
-            <ThemedText style={styles.fieldLabel}>Tax (₱)</ThemedText>
-            <TextInput value={review.tax} onChangeText={(tax) => setReview({ ...review, tax })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
-            <ThemedText style={styles.fieldLabel}>Tip (₱)</ThemedText>
-            <TextInput value={review.tip} onChangeText={(tip) => setReview({ ...review, tip })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
-            <ThemedText style={styles.fieldLabel}>Discount (₱)</ThemedText>
-            <TextInput value={review.discount} onChangeText={(discount) => setReview({ ...review, discount })} keyboardType="decimal-pad" style={fieldStyle} placeholder="0.00" />
-            <ThemedText style={styles.fieldLabel}>Merchant address</ThemedText>
-            <TextInput value={review.address} onChangeText={(address) => setReview({ ...review, address })} style={fieldStyle} placeholder="Address" />
-            <ThemedText style={styles.fieldLabel}>Items</ThemedText>
-            {review.items.map((item, index) => (
-              <View key={index} style={styles.itemEditor}>
-                <TextInput value={String(item.quantity)} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, quantity: Math.max(1, Number(value) || 1) } : entry) })} keyboardType="number-pad" style={[styles.itemInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item quantity" />
-                <TextInput value={item.name} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, name: value } : entry) })} style={[styles.itemNameInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item name" />
-                <TextInput value={item.unitPrice} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, unitPrice: value } : entry) })} keyboardType="decimal-pad" style={[styles.itemInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item unit price" />
-                <TextInput value={item.lineTotal} onChangeText={(value) => setReview({ ...review, items: review.items.map((entry, i) => i === index ? { ...entry, lineTotal: value } : entry) })} keyboardType="decimal-pad" style={[styles.itemInput, { color: theme.text, borderColor: theme.line }]} accessibilityLabel="Item line total" />
-              </View>
-            ))}
-            <ThemedText style={styles.fieldLabel}>Merchant</ThemedText>
-            <TextInput value={review.merchant} onChangeText={(merchant) => setReview({ ...review, merchant })} style={fieldStyle} placeholder="Merchant or expense name" />
-            <ThemedText style={styles.fieldLabel}>Date (YYYY-MM-DD)</ThemedText>
-            <TextInput value={review.date} onChangeText={(date) => setReview({ ...review, date })} style={fieldStyle} />
-            <ThemedText style={styles.fieldLabel}>Category</ThemedText>
-            <View style={styles.chips}>
-              {categories.map((category) => (
-                <Pressable key={category.id} onPress={() => setReview({ ...review, categoryId: category.id })} style={[styles.chip, { borderColor: review.categoryId === category.id ? theme.primary : theme.line, backgroundColor: review.categoryId === category.id ? theme.primarySoft : "transparent" }]}>
-                  <ThemedText style={{ color: review.categoryId === category.id ? theme.primary : theme.text }}>{category.name}</ThemedText>
-                </Pressable>
-              ))}
-            </View>
-            <ThemedText style={styles.fieldLabel}>Description</ThemedText>
-            <TextInput value={review.description} onChangeText={(description) => setReview({ ...review, description })} style={[...fieldStyle, styles.descriptionInput]} multiline placeholder="Optional note" />
-            <Pressable onPress={() => void saveReceipt()} disabled={saving} style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving ? 0.6 : 1 }]}>
-              <ThemedText style={styles.primaryText}>{saving ? "Saving…" : "Confirm and save expense"}</ThemedText>
-            </Pressable>
-            <Pressable onPress={() => { setReview(null); setReceiptUri(null); qrLocked.current = false; setError(""); }} style={styles.cancelButton}>
-              <ThemedText style={{ color: theme.muted }}>Cancel</ThemedText>
-            </Pressable>
-            {review.source === "receipt" && !!review.rawText && <ThemedText type="small" themeColor="muted">Raw OCR text is stored with this receipt for diagnostics.</ThemedText>}
-          </View>
-        )}
-
         {!!error && (
           <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
             <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>
@@ -474,22 +315,6 @@ const styles = StyleSheet.create({
   captureButtonInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF" },
   qrHint: { position: "absolute", left: 18, right: 18, bottom: 18, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 10, padding: 12 },
   qrHintText: { color: "#FFFFFF", textAlign: "center", fontSize: 12 },
-  previewShell: { borderRadius: 16, overflow: "hidden", backgroundColor: "#111827", padding: 12, gap: 12 },
-  receiptPreview: { width: "100%", height: 300, backgroundColor: "#111827" },
-  reviewCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
-  reviewTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 18 },
-  confidence: { padding: 11, borderRadius: 9, gap: 4 },
-  itemEditor: { flexDirection: "row", gap: 5, marginBottom: 7 },
-  itemInput: { width: 64, minHeight: 42, borderWidth: 1, borderRadius: 8, paddingHorizontal: 6, fontSize: 12 },
-  itemNameInput: { flex: 1, minHeight: 42, borderWidth: 1, borderRadius: 8, paddingHorizontal: 7, fontSize: 12 },
-  fieldLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, marginTop: 3 },
-  input: { minHeight: 46, borderWidth: 1, borderRadius: 9, paddingHorizontal: 12, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
-  candidateWrap: { gap: 7 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  chip: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 8 },
-  descriptionInput: { minHeight: 70, textAlignVertical: "top", paddingTop: 10 },
-  saveButton: { minHeight: 50, borderRadius: 11, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  cancelButton: { alignItems: "center", padding: 9 },
   primaryButton: { minHeight: 48, paddingHorizontal: 16, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   permissionPanel: { borderWidth: 1, borderRadius: 8, padding: 24, alignItems: "center", gap: 12 },
