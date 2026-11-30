@@ -35,7 +35,7 @@ import Reanimated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Circle, G, Path } from "react-native-svg";
 
 import { ThemedText } from "@/components/themed-text";
 import {
@@ -408,6 +408,15 @@ export default function HomeScreen() {
 
 
 
+  const [previousPanel, setPreviousPanel] = useState(routeParams.panel);
+  if (routeParams.panel !== previousPanel) {
+    setPreviousPanel(routeParams.panel);
+    if (routeParams.panel === "insight" && sheetTab !== "insight") {
+      setContentDirection(1);
+      setSheetTab("insight");
+    }
+  }
+
   const switchSheetTab = useCallback(
     (next: "activity" | "insight") => {
       if (next === sheetTab) return;
@@ -423,8 +432,13 @@ export default function HomeScreen() {
   );
 
   useEffect(() => {
-    if (routeParams.panel === "insight") switchSheetTab("insight");
-  }, [routeParams.panel, switchSheetTab]);
+    if (routeParams.panel === "insight") {
+      progress.set(withTiming(1, {
+        duration: 400,
+        easing: Easing.bezier(0.4, 0, 0.2, 1),
+      }));
+    }
+  }, [routeParams.panel, progress]);
 
   const displayPercent =
     spentPercent === 0
@@ -434,7 +448,6 @@ export default function HomeScreen() {
         : spentPercent >= 1
           ? `${spentPercent.toFixed(1)}%`
           : `${spentPercent.toFixed(2)}%`;
-  const ringColor = "#FACC15";
 
   return (
     <>
