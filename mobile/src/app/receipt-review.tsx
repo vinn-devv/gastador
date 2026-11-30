@@ -34,7 +34,6 @@ export default function ReceiptReviewScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const receiptUri = typeof params.receiptUri === "string" && params.receiptUri ? params.receiptUri : null;
-  const fieldStyle = [styles.input, { color: "#222222", borderColor: "#D9D9D9" }];
 
   function updateItem(index: number, patch: Partial<ReceiptItem>) {
     if (!review) return;
@@ -122,7 +121,6 @@ export default function ReceiptReviewScreen() {
           {receiptUri ? <Image source={{ uri: receiptUri }} style={styles.photo} resizeMode="contain" /> : null}
           <ThemedText style={styles.paperKicker}>RECEIPT</ThemedText>
           <TextInput value={review.merchant} onChangeText={(merchant) => setReview({ ...review, merchant })} placeholder="Merchant name" placeholderTextColor="#888888" style={styles.merchant} />
-          <ThemedText style={styles.date}>{review.date}</ThemedText>
           <View style={styles.dash} />
           <View style={styles.columnHead}><ThemedText style={styles.columnText}>ITEM</ThemedText><ThemedText style={styles.columnText}>AMOUNT</ThemedText></View>
           {review.items.length ? review.items.map((item, index) => (
@@ -163,7 +161,6 @@ const styles = StyleSheet.create({
   photo: { width: "100%", height: 150, marginBottom: 14, backgroundColor: "#F7F7F7" },
   paperKicker: { color: "#555555", fontSize: 12, letterSpacing: 3, textAlign: "center", fontFamily: "IBMPlexSans_700Bold" },
   merchant: { color: "#171717", fontSize: 22, fontFamily: "IBMPlexSans_700Bold", textAlign: "center", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EEEEEE" },
-  date: { color: "#666666", fontSize: 12, textAlign: "center", marginTop: 8, marginBottom: 16 },
   dash: { borderTopWidth: 1, borderStyle: "dashed", borderColor: "#A8A8A8", marginVertical: 13 },
   columnHead: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
   columnText: { color: "#666666", fontSize: 10, letterSpacing: 1, fontFamily: "IBMPlexSans_700Bold" },
