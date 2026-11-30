@@ -393,7 +393,7 @@ function isValidIsoDate(value: string): boolean {
 }
 
 function parseMerchant(lines: string[]): string | null {
-  const ignored = /\b(supermarket|receipt|invoice|official receipt|vat reg|tin|cashier|manager|terminal|date|time|store no|tel\.?|phone|city index|thank you|mediamodifier|modif\.ai)\b/i;
+  const ignored = /\b(receipt|invoice|official receipt|vat reg|tin|cashier|manager|terminal|date|time|store no|tel\.?|phone|city index|thank you|mediamodifier|modif\.ai)\b/i;
   const candidate = lines.slice(0, 8).find((line) =>
     line.length >= 3 && line.length <= 48 && !/\d/.test(line) && !ignored.test(line) && /[a-z]{3}/i.test(line),
   );
