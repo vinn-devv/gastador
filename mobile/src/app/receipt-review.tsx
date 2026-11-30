@@ -17,7 +17,8 @@ type ReviewState = {
   paymentMethod: PaymentMethod; confidence: "high" | "medium" | "low"; reasons: string[];
   candidates: { amount: string }[]; rawText: string; subtotal: string; tax: string; tip: string;
   discount: string; items: ReceiptItem[]; address: string; source: "receipt" | "screenshot";
-  externalReference: string | null;
+  externalReference: string | null; extractionStatus?: "ok" | "partial" | "unreadable";
+  extractionIssues?: string[]; retakeTip?: string | null; needsReview?: boolean;
 };
 
 export default function ReceiptReviewScreen() {
@@ -139,6 +140,17 @@ export default function ReceiptReviewScreen() {
           </View>
           <ThemedText style={styles.paperFoot}>PLEASE KEEP THIS RECEIPT</ThemedText>
         </View>
+        {review.needsReview && (
+          <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
+            <ThemedText style={{ color: theme.danger, fontFamily: "IBMPlexSans_700Bold" }}>
+              {review.extractionStatus === "unreadable" ? "Receipt could not be fully read" : "Please check this receipt"}
+            </ThemedText>
+            {(review.extractionIssues ?? []).map((issue, index) => (
+              <ThemedText key={index} style={{ color: theme.danger }}>{issue}</ThemedText>
+            ))}
+            {!!review.retakeTip && <ThemedText style={{ color: theme.danger, fontFamily: "IBMPlexSans_600SemiBold" }}>{review.retakeTip}</ThemedText>}
+          </View>
+        )}
         {!!error && <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}><ThemedText style={{ color: theme.danger }}>{error}</ThemedText></View>}
         <View style={styles.decision}>
           <ThemedText style={styles.decisionTitle}>Should this be deducted from your allowance?</ThemedText>
