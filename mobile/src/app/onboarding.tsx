@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
   BackHandler,
   Keyboard,
@@ -64,7 +64,12 @@ function useStableInsets() {
   const insetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    latestInsets.current = liveInsets;
+    latestInsets.current = {
+      top: liveInsets.top,
+      bottom: liveInsets.bottom,
+      left: liveInsets.left,
+      right: liveInsets.right,
+    };
   }, [liveInsets.top, liveInsets.bottom, liveInsets.left, liveInsets.right]);
 
   useEffect(() => {
@@ -112,7 +117,13 @@ function useStableInsets() {
     }));
   }, [liveInsets.top, liveInsets.bottom, liveInsets.left, liveInsets.right]);
 
-  return { ...stableInsets, keyboardHideCount };
+  return useMemo(() => ({ ...stableInsets, keyboardHideCount }), [
+    stableInsets.top,
+    stableInsets.bottom,
+    stableInsets.left,
+    stableInsets.right,
+    keyboardHideCount,
+  ]);
 }
 
 function ProgressSegment({ index, progress, active, onPress }: { index: number; progress: SharedValue<number>; active: boolean; onPress: () => void }) {
@@ -159,7 +170,6 @@ export default function OnboardingScreen() {
   const confettiPlayed = useRef(false);
   const buttonScale = useSharedValue(1);
   const [page, setPage] = useState(0);
-  const [keyboardLayoutVersion, setKeyboardLayoutVersion] = useState(0);
   const [amountFocused, setAmountFocused] = useState(false);
   const [skippedAllowance, setSkippedAllowance] = useState(false);
   const [savedCycle, setSavedCycle] = useState<Cycle | null>(null);
@@ -173,12 +183,7 @@ export default function OnboardingScreen() {
 
   useEffect(() => {
     coinSlots.set(getCoinSlots(width, height, stableInsets));
-  }, [coinSlots, width, height, stableInsets.top, stableInsets.bottom]);
-  useEffect(() => {
-    if (stableInsets.keyboardHideCount > 0) {
-      setKeyboardLayoutVersion((version) => version + 1);
-    }
-  }, [stableInsets.keyboardHideCount]);
+  }, [coinSlots, width, height, stableInsets]);
 
   const periodIndex = period === "weekly" ? 0 : period === "biweekly" ? 1 : 2;
   const [startDate, setStartDate] = useState(manilaToday());
@@ -442,7 +447,7 @@ export default function OnboardingScreen() {
             <View style={styles.pageOneCoinSlot} />
           </View>
 
-          <View key={keyboardLayoutVersion} style={[styles.page, styles.allowancePage, { width, paddingBottom: Math.max(stableInsets.bottom, 16) + 24 }]}>
+          <View key={stableInsets.keyboardHideCount} style={[styles.page, styles.allowancePage, { width, paddingBottom: Math.max(stableInsets.bottom, 16) + 24 }]}>
             <Pressable pointerEvents="box-only" onPress={Keyboard.dismiss} style={StyleSheet.absoluteFill} />
             <View style={styles.allowanceHeading}>
               <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={[styles.allowanceHeadline, { maxWidth: width - 64 - 48 }]}>Set Your Allowance</Text>
