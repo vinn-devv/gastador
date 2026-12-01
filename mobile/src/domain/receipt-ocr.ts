@@ -52,18 +52,22 @@ export interface ReceiptExtraction {
 }
 
 const LABELS = [
-  { value: "GRAND TOTAL", strength: 6 },
+  { value: "GRAND TOTAL", strength: 7 },
+  { value: "TOTAL PAYABLE", strength: 7 },
   { value: "TOTAL AMOUNT", strength: 6 },
+  { value: "AMOUNT PAID", strength: 6 },
   { value: "AMOUNT DUE", strength: 6 },
   { value: "BALANCE DUE", strength: 6 },
+  { value: "BALANCE TO PAY", strength: 6 },
+  { value: "INVOICE TOTAL", strength: 6 },
   { value: "NET AMOUNT", strength: 5 },
   { value: "TOTAL SALES", strength: 5 },
   { value: "AMT DUE", strength: 5 },
   { value: "TOTAL", strength: 4 },
 ];
-const TOTAL_EXCLUSION = /\b(change|cash|tender|tax|vat|discount|subtotal|sub\s*total)\b/i;
-const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|amount\s*due|amt\s*due|balance\s*due|net\s*amount|total\s*sales|tax|vat|tip|service\s*charge|gratuity|address|street|road|avenue|boulevard|san francisco|postal|zip|change|cash|tender|discount|savings|qty|quantity|price|receipt|invoice|cashier|manager|terminal|thank you|tel\.?|phone|city index|zip|barcode|mediamodifier|modif\.ai)\b/i;
-const MONEY_PATTERN = /(?<![A-Za-z0-9])(?:[$₱P]\s*)?(?:[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?)/gi;
+const TOTAL_EXCLUSION = /\b(change|cash|tender|tax|vat|gst|discount|subtotal|sub\s*total)\b/i;
+const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|total\s*payable|amount\s*paid|amount\s*due|amt\s*due|balance\s*(?:due|to pay)|invoice\s*total|net\s*amount|total\s*sales|sales\s*tax|tax|vat|gst|tip|service\s*charge|gratuity|address|street|road|avenue|boulevard|san francisco|postal|zip|change|cash|tender|discount|savings|qty|quantity|price|receipt|invoice|cashier|manager|terminal|thank you|tel\.?|phone|city index|zip|barcode|mediamodifier|modif\.ai)\b/i;
+const MONEY_PATTERN = /(?<![A-Za-z0-9])(?:(?:US\$|CA\$|A\$|S\$|RM|PHP|USD|[$₱€£¥₹₩฿₫P])\s*)?(?:[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?)/gi;
 
 function normalizeNumberToken(token: string): string {
   return token.replace(/[0-9OIlS]+/g, (part) => {
@@ -73,7 +77,7 @@ function normalizeNumberToken(token: string): string {
 }
 
 function parseAmountToken(raw: string, allowDroppedDecimal = false): string | null {
-  let token = normalizeNumberToken(raw).replace(/[$₱P]/gi, "").trim();
+  let token = normalizeNumberToken(raw).replace(/US\$|CA\$|A\$|S\$|RM|PHP|USD|[$₱€£¥₹₩฿₫P]/gi, "").trim();
   if (!token) return null;
   if (/^\d{1,3}(?:,\d{3})+ \d{2}$/.test(token)) token = token.replace(/ /g, "").replace(/(\d{2})$/, ".$1");
   else if (/^\d{1,3}(?:,\d{3})+$/.test(token)) token = token.replace(/,/g, "");
@@ -255,10 +259,10 @@ function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discou
     .replace(/\s+/g, " ")
     .trim();
   if (/\bsub\s*total\b/i.test(labelText) || fuzzyLabel(labelText, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
-  if (/\b(tax|vat)\b/i.test(labelText)) return { field: "tax", label: "TAX", strength: 0 };
+  if (/\b(sales\s*tax|tax|vat|gst)\b/i.test(labelText)) return { field: "tax", label: "TAX", strength: 0 };
   if (/\b(tip|service\s*charge|gratuity)\b/i.test(labelText)) return { field: "tip", label: "TIP", strength: 0 };
   if (/\bdiscount\b/i.test(labelText)) return { field: "discount", label: "DISCOUNT", strength: 0 };
-  for (const label of ["GRANDTOTAL", "TOTALAMOUNT", "AMOUNTDUE", "TOTALSALES", "BALANCEDUE", "NETAMOUNT", "AMTDUE", "TOTAL"]) {
+  for (const label of ["GRANDTOTAL", "TOTALPAYABLE", "TOTALAMOUNT", "AMOUNTPAID", "AMOUNTDUE", "BALANCEDUE", "BALANCETOPAY", "INVOICETOTAL", "TOTALSALES", "NETAMOUNT", "AMTDUE", "TOTAL"]) {
     if (label === "TOTAL" && /\bsub\s*total\b/i.test(labelText)) continue;
     if (fuzzyLabel(labelText, label)) return { field: "total", label, strength: label === "TOTAL" ? 8 : 10 };
   }
@@ -302,17 +306,39 @@ function parseAmount(lines: string[]): {
     if (DESCRIPTION_IGNORE_LINE.test(line) || fieldLabel(line)) continue;
     const tokens = line.match(MONEY_PATTERN) ?? [];
     if (!tokens.length) continue;
-    const amount = normalizedMoney(line).at(-1);
+    const amounts = normalizedMoney(line);
+    const amount = amounts.at(-1);
     if (!amount) continue;
     const before = line.slice(0, line.lastIndexOf(tokens[tokens.length - 1])).trim();
-    const quantityMatch = before.match(/^\s*(\d{1,2})(?:\s*[x×]\s*|\s+)(.+)$/i);
-    const hasQuantity = !!quantityMatch && quantityMatch[2].trim().length >= 3;
-    const quantity = hasQuantity ? Number(quantityMatch[1]) : 1;
-    const name = (hasQuantity ? quantityMatch[2] : before)
-      .replace(/^[\s:*-]+|[\s:*-]+$/g, "").trim();
-    if (name.length < 2 || !/[A-Za-z]/.test(name)) continue;
+    const prefixQuantity = before.match(/^\s*(\d{1,3})(?:\s*[x×]\s*|\s+)(.+)$/i);
+    const suffixQuantity = before.match(/^(.+?)\s+(?:x\s*)?(\d{1,3})\s*(?:x)?$/i);
+    const labeledQuantity = before.match(/^(.+?)\s+(?:qty|quantity)\s*[:x]?\s*(\d{1,3})$/i);
+    let quantity = 1;
+    let name = before;
+    if (prefixQuantity && prefixQuantity[2].trim().length >= 2) {
+      quantity = Number(prefixQuantity[1]);
+      name = prefixQuantity[2];
+    } else if (labeledQuantity && labeledQuantity[1].trim().length >= 2) {
+      quantity = Number(labeledQuantity[2]);
+      name = labeledQuantity[1];
+    } else if (suffixQuantity && suffixQuantity[1].trim().length >= 2) {
+      quantity = Number(suffixQuantity[2]);
+      name = suffixQuantity[1];
+    }
+    name = name.replace(/^[\s:*-]+|[\s:*-]+$/g, "").trim();
+    if (name.length < 2 || !/[A-Za-z]/.test(name) || quantity < 1 || quantity > 999) continue;
     const cents = parseMoney(amount);
-    if (cents !== null) items.push({ quantity, name, lineTotal: amount, unitPrice: toDecimalString(Math.round(cents / quantity)) });
+    const firstAmount = amounts.length > 1 ? parseMoney(amounts[0]) : null;
+    const lineCents = cents;
+    const unitCents = quantity > 1 && firstAmount !== null && Math.abs(firstAmount * quantity - cents) <= 2
+      ? firstAmount
+      : quantity > 0 ? Math.round(cents / quantity) : cents;
+    if (lineCents !== null) items.push({
+      quantity,
+      name,
+      lineTotal: toDecimalString(lineCents),
+      unitPrice: toDecimalString(unitCents),
+    });
   }
   const itemSum = items.length ? items.reduce((total, item) => total + (parseMoney(item.lineTotal) ?? 0), 0) : null;
   const subCents = subtotal ? parseMoney(subtotal) : null;
@@ -362,11 +388,20 @@ function parseItemCategory(name: string): ReceiptSchemaItem["category"] {
 }
 
 function detectCurrency(text: string): string | null {
-  if (/₱|\bPHP\b|\bP[0-9][0-9,]*\.\d{2}/i.test(text)) return "PHP";
-  if (/€/.test(text)) return "EUR";
-  if (/£/.test(text)) return "GBP";
-  if (/¥/.test(text)) return "JPY";
-  if (/\$/.test(text)) return null;
+  if (/₱|\bPHP\b|\bP\s*\d[0-9,]*\.\d{2}/i.test(text)) return "PHP";
+  if (/\bUSD\b|US\$/.test(text)) return "USD";
+  if (/\bCAD\b|CA\$/.test(text)) return "CAD";
+  if (/\bAUD\b|A\$/.test(text)) return "AUD";
+  if (/\bSGD\b|S\$/.test(text)) return "SGD";
+  if (/\bMYR\b|\bRM\s*\d/.test(text)) return "MYR";
+  if (/€|\bEUR\b/.test(text)) return "EUR";
+  if (/£|\bGBP\b/.test(text)) return "GBP";
+  if (/₹|\bINR\b/.test(text)) return "INR";
+  if (/₩|\bKRW\b/.test(text)) return "KRW";
+  if (/฿|\bTHB\b/.test(text)) return "THB";
+  if (/₫|\bVND\b/.test(text)) return "VND";
+  if (/¥|\bJPY\b/.test(text)) return "JPY";
+  if (/\bCNY\b|元/.test(text)) return "CNY";
   return null;
 }
 
