@@ -155,11 +155,23 @@ function medianValue(values: number[]): number {
 }
 
 function visualRows(blocks: ReceiptOcrBlock[]): string[] {
-  const valid = blocks.filter((item) => item.text.trim());
+  const valid = blocks.flatMap((item) => {
+    const textLines = item.text.split(/\r?\n/).map((text) => text.trim()).filter(Boolean);
+    if (textLines.length <= 1) return textLines.length ? [{ ...item, text: textLines[0] }] : [];
+    const lineHeight = item.boundingBox.height / textLines.length;
+    return textLines.map((text, index) => ({
+      text,
+      boundingBox: {
+        ...item.boundingBox,
+        y: item.boundingBox.y + lineHeight * index,
+        height: lineHeight,
+      },
+    }));
+  });
   if (!valid.length) return [];
   const heights = valid.map((item) => Math.max(item.boundingBox.height, 0.001));
-  // Keep adjacent receipt rows separate after the tilt correction above.
-  const tolerance = medianValue(heights) * 0.75;
+  // Use a narrow row tolerance so adjacent item names cannot collapse into one row.
+  const tolerance = medianValue(heights) * 0.4;
   const slopes: number[] = [];
   const middleX = (Math.min(...valid.map((item) => item.boundingBox.x)) + Math.max(...valid.map((item) => item.boundingBox.x))) / 2;
   const leftRows = valid.filter((item) =>
