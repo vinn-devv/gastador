@@ -424,13 +424,15 @@ function detectCurrency(text: string): string | null {
 }
 
 function parseReceiptDate(text: string): string | null {
-  const iso = text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+  const source = text.normalize("NFKC");
+  const iso = source.match(/\\b(20\\d{2})[-/.](\\d{1,2})[-/.](\\d{1,2})\\b/);
   if (iso) {
     const [, year, month, day] = iso;
     const value = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
-  const numeric = text.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);
+
+  const numeric = source.match(/\\b(\\d{1,2})[/-](\\d{1,2})[/-](20\\d{2})\\b/);
   if (numeric) {
     const [, first, second, year] = numeric;
     const a = Number(first);
@@ -441,22 +443,22 @@ function parseReceiptDate(text: string): string | null {
     const value = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
+
   const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-  const named = text.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(20\d{2})\b/i);
-  if (named) {
-    const month = months.indexOf(named[1].slice(0, 3).toLowerCase()) + 1;
-    const value = `${named[3]}-${String(month).padStart(2, "0")}-${named[2].padStart(2, "0")}`;
-    return isValidIsoDate(value) ? value : null;
-  }
-  const dayNamed = text.match(/\b(\d{1,2})[\s,./-]+([A-Za-z]{3,9})[\s,./-]+(20\d{2})\b/i);
-  if (dayNamed) {
-    const monthToken = dayNamed[2].slice(0, 3).toLowerCase();
-    const month = months.indexOf(monthToken) + 1;
-    if (month === 0) return null;
-    const value = `${dayNamed[3]}-${String(month).padStart(2, "0")}-${dayNamed[1].padStart(2, "0")}`;
-    return isValidIsoDate(value) ? value : null;
-  }
-  return null;
+  const monthPattern = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+  const monthFirst = source.match(new RegExp("\\b" + monthPattern + "\\s+(\\d{1,2}),?\\s+(20\\d{2})\\b", "i"));
+  const dayFirst = source.match(new RegExp("\\b(\\d{1,2})[\\s,./-]+" + monthPattern + "[\\s,./-]+(20\\d{2})\\b", "i"));
+  const named = monthFirst
+    ? { month: monthFirst[1], day: monthFirst[2], year: monthFirst[3] }
+    : dayFirst
+      ? { month: dayFirst[2], day: dayFirst[1], year: dayFirst[3] }
+      : null;
+  if (!named) return null;
+
+  const month = months.indexOf(named.month.slice(0, 3).toLowerCase()) + 1;
+  if (month === 0) return null;
+  const value = `${named.year}-${String(month).padStart(2, "0")}-${named.day.padStart(2, "0")}`;
+  return isValidIsoDate(value) ? value : null;
 }
 
 function isValidIsoDate(value: string): boolean {
