@@ -35,12 +35,18 @@ export default function ReceiptReviewScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const receiptUri = typeof params.receiptUri === "string" && params.receiptUri ? params.receiptUri : null;
+  const receiptUsesDollar = !!review && /\$/.test(review.rawText) && !/₱|\bPHP\b/i.test(review.rawText);
+  const currencySymbol = receiptUsesDollar ? "$" : "₱";
 
   async function addToAllowance(force = false) {
     if (!review || saving) return;
     const amountCentavos = parseMoney(review.amount);
     if (amountCentavos === null || amountCentavos <= 0) {
       setError("Check the receipt total. Enter an amount greater than zero.");
+      return;
+    }
+    if (review.source === "receipt" && receiptUsesDollar) {
+      setError("This receipt appears to use dollars. Gastador records allowance expenses in Philippine pesos, so convert the amount to PHP and add it manually. Nothing has been deducted.");
       return;
     }    const arithmeticMismatch = review.extractionIssues?.some((issue) =>
       issue.includes("sum of item amounts does not match") ||
@@ -132,13 +138,13 @@ export default function ReceiptReviewScreen() {
                 <ThemedText style={styles.itemName}>{item.name || "Unnamed item"}</ThemedText>
                 <ThemedText style={styles.quantity}>Qty {item.quantity}</ThemedText>
               </View>
-              <ThemedText style={styles.itemAmount}>₱{item.lineTotal}</ThemedText>
+              <ThemedText style={styles.itemAmount}>{currencySymbol}{item.lineTotal}</ThemedText>
             </View>
           )) : <ThemedText style={styles.noItems}>No individual items detected</ThemedText>}
           <View style={styles.dash} />
           <View style={styles.totalRow}>
             <ThemedText style={styles.totalLabel}>TOTAL</ThemedText>
-            <View style={styles.totalInputWrap}><ThemedText style={styles.currency}>₱</ThemedText><ThemedText style={styles.totalInput}>{review.amount}</ThemedText></View>
+            <View style={styles.totalInputWrap}><ThemedText style={styles.currency}>{currencySymbol}</ThemedText><ThemedText style={styles.totalInput}>{review.amount}</ThemedText></View>
           </View>
         </View>
         <View style={styles.scannerNote}>
