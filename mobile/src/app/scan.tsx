@@ -4,11 +4,10 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
 import { SHEET_GAP } from "@/constants/layout";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { recognizeText } from "expo-ocr-kit";
 import { parseReceiptText, type ReceiptExtraction, type ReceiptItem } from "@/domain/receipt-ocr";
-import { parseQrExpense } from "@/domain/qr-expense";
 import { getCategories, getSettings } from "@/data/repository";
 import { findStandardMatch, suggestCategoryKey } from "@/domain/categories";
 import { manilaToday } from "@/domain/dates";
@@ -53,9 +52,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [cameraMode, setCameraMode] = useState<"receipt" | "qr">("receipt");
   const cameraRef = useRef<CameraView>(null);
-  const qrLocked = useRef(false);
 
   useEffect(() => {
     if (focused && permission && !permission.granted && permission.canAskAgain) void requestPermission();
@@ -148,61 +145,13 @@ export default function ScanScreen() {
     }
   }
 
-  async function onQrScanned(result: BarcodeScanningResult) {
-    if (cameraMode !== "qr" || qrLocked.current || busy) return;
-    const parsed = parseQrExpense(result.data);
-    if (!parsed) return;
-    qrLocked.current = true;
-    setBusy(true);
-    try {
-      const [allCategories, settings] = await Promise.all([getCategories(db), getSettings(db)]);
-      const activeCategories = allCategories.filter((item) => !item.archivedAt);
-      const selected = findStandardMatch(activeCategories, "others") ?? activeCategories[0];
-      if (!selected) {
-        setError("Add an active category before reviewing this QR expense.");
-        qrLocked.current = false;
-        return;
-      }
-      const nextReview: ReviewState = {
-        amount: parsed.amount ?? "",
-        merchant: parsed.merchant ?? "",
-        date: manilaToday(),
-        categoryId: selected.id,
-        description: "QR payment",
-        paymentMethod: settings.preferences.defaultPaymentMethod,
-        confidence: "high",
-        reasons: ["QR payload passed validation. Review the merchant and amount before saving."],
-        candidates: [],
-        rawText: result.data,
-        subtotal: "",
-        tax: "",
-        tip: "",
-        discount: "",
-        items: [],
-        address: parsed.city ?? "",
-        source: "screenshot",
-        externalReference: parsed.externalReference,
-        extractionStatus: "ok",
-        extractionIssues: [],
-        retakeTip: null,
-        needsReview: false,
-      };
-      router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: "" } });
-    } catch (scanError) {
-      setError(scanError instanceof Error ? scanError.message : "Could not prepare QR expense review.");
-      qrLocked.current = false;
-    } finally {
-      setBusy(false);
-    }
-  }
-
   function continueManualEntry() {
     router.push("/new-expense");
   }
 
 
   return (
-    <ScreenLayout title="Scan Receipt" subtitle="Read receipts or scan a payment QR code on this device." onBack={() => router.back()} stackScreen>
+    <ScreenLayout title="Scan Receipt" subtitle="Capture a receipt to review its items and total." onBack={() => router.back()} stackScreen>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled">
         <View style={styles.actions}>
           <Pressable onPress={continueManualEntry} style={[styles.action, { backgroundColor: theme.primarySoft, borderColor: theme.primary }]}>
@@ -217,22 +166,13 @@ export default function ScanScreen() {
 
         {permission?.granted && focused && (
           <>
-            <View style={styles.modeSwitch}>
-              <Pressable onPress={() => { setCameraMode("receipt"); qrLocked.current = false; }} style={[styles.modeButton, { backgroundColor: cameraMode === "receipt" ? theme.primary : theme.surface, borderColor: theme.line }]}>
-                <ThemedText style={{ color: cameraMode === "receipt" ? "#FFFFFF" : theme.text }}>Receipt</ThemedText>
-              </Pressable>
-              <Pressable onPress={() => { setCameraMode("qr"); qrLocked.current = false; }} style={[styles.modeButton, { backgroundColor: cameraMode === "qr" ? theme.primary : theme.surface, borderColor: theme.line }]}>
-                <ThemedText style={{ color: cameraMode === "qr" ? "#FFFFFF" : theme.text }}>Payment QR</ThemedText>
-              </Pressable>
-            </View>
+            <ThemedText style={styles.receiptLabel}>RECEIPT</ThemedText>
             <View style={styles.cameraShell}>
               <CameraView
                 ref={cameraRef}
                 style={styles.camera}
                 facing="back"
                 active={focused}
-                barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-                onBarcodeScanned={cameraMode === "qr" ? onQrScanned : undefined}
                 onMountError={() => setError("The camera couldn't start. Check camera access in your phone settings and try again.")}
               />
               <View pointerEvents="none" style={styles.frame}>
@@ -241,15 +181,11 @@ export default function ScanScreen() {
                 <View style={[styles.corner, styles.bottomLeft]} />
                 <View style={[styles.corner, styles.bottomRight]} />
               </View>
-              {cameraMode === "receipt" ? (
-                <View style={styles.cameraControls}>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Take receipt photo" onPress={() => void captureReceipt()} disabled={busy} style={[styles.captureButton, { opacity: busy ? 0.6 : 1 }]}>
-                    <View style={styles.captureButtonInner} />
-                  </Pressable>
-                </View>
-              ) : (
-                <View style={styles.qrHint}><ThemedText style={styles.qrHintText}>Align a Philippine QR Ph, GCash, or Maya QR code inside the frame</ThemedText></View>
-              )}
+              <View style={styles.cameraControls}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Take receipt photo" onPress={() => void captureReceipt()} disabled={busy} style={[styles.captureButton, { opacity: busy ? 0.6 : 1 }]}>
+                  <View style={styles.captureButtonInner} />
+                </Pressable>
+              </View>
             </View>
           </>
         )}
@@ -258,7 +194,7 @@ export default function ScanScreen() {
           <View style={[styles.permissionPanel, { backgroundColor: theme.surface, borderColor: theme.line }]}>
             <SymbolView name={{ ios: "camera.fill", android: "photo_camera", web: "photo_camera" }} tintColor={theme.primary} size={30} />
             <ThemedText style={styles.permissionTitle}>{permission?.canAskAgain === false ? "Camera access is off" : "Allow camera access"}</ThemedText>
-            <ThemedText type="small" themeColor="muted">{permission?.canAskAgain === false ? "Enable camera permission in your phone settings to scan receipts and QR codes." : "Gastador uses the camera only when you open Scan. Photos stay on this device."}</ThemedText>
+            <ThemedText type="small" themeColor="muted">{permission?.canAskAgain === false ? "Enable camera permission in your phone settings to scan receipts." : "Gastador uses the camera only when you open Scan. Receipt photos stay on this device."}</ThemedText>
             {permission?.canAskAgain === false ? (
               <Pressable onPress={() => void Linking.openSettings()} style={[styles.primaryButton, { backgroundColor: theme.primary }]}><ThemedText style={styles.primaryText}>Open settings</ThemedText></Pressable>
             ) : (
@@ -272,7 +208,7 @@ export default function ScanScreen() {
             <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>
           </View>
         )}
-        <ThemedText type="small" themeColor="muted" style={styles.privacy}>Receipt photos and QR data are processed on this device. No payment is sent.</ThemedText>
+        <ThemedText type="small" themeColor="muted" style={styles.privacy}>Receipt photos are processed on this device.</ThemedText>
       </ScrollView>
     </ScreenLayout>
   );
@@ -283,8 +219,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: 10 },
   action: { flex: 1, minHeight: 48, borderWidth: 1, borderRadius: 6, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 8 },
   actionText: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12 },
-  modeSwitch: { flexDirection: "row", gap: 8 },
-  modeButton: { flex: 1, minHeight: 42, borderWidth: 1, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+  receiptLabel: { textAlign: "center", color: "#64748B", fontSize: 11, letterSpacing: 2, fontFamily: "IBMPlexSans_700Bold" },
   cameraShell: { height: 430, borderRadius: 16, overflow: "hidden", backgroundColor: "#233E59", justifyContent: "center" },
   camera: { ...StyleSheet.absoluteFill },
   frame: { ...StyleSheet.absoluteFill, margin: 28 },
@@ -296,8 +231,6 @@ const styles = StyleSheet.create({
   cameraControls: { position: "absolute", left: 0, right: 0, bottom: 18, flexDirection: "row", alignItems: "center", justifyContent: "center" },
   captureButton: { width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.32)", borderWidth: 3, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   captureButtonInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: "#FFFFFF" },
-  qrHint: { position: "absolute", left: 18, right: 18, bottom: 18, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 10, padding: 12 },
-  qrHintText: { color: "#FFFFFF", textAlign: "center", fontSize: 12 },
   primaryButton: { minHeight: 48, paddingHorizontal: 16, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   permissionPanel: { borderWidth: 1, borderRadius: 8, padding: 24, alignItems: "center", gap: 12 },
