@@ -228,17 +228,23 @@ function normalizedMoney(line: string): string[] {
 }
 
 function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discount" | "total"; label: string; strength: number } | null {
-  if (/\bsub\s*total\b/i.test(line) || fuzzyLabel(line, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
-  if (/\b(tax|vat)\b/i.test(line)) return { field: "tax", label: "TAX", strength: 0 };
-  if (/\b(tip|service\s*charge|gratuity)\b/i.test(line)) return { field: "tip", label: "TIP", strength: 0 };
-  if (/\bdiscount\b/i.test(line)) return { field: "discount", label: "DISCOUNT", strength: 0 };
+  // Match the printed label independently from its currency and amount. Including
+  // the amount in fuzzy matching can make short labels fail on zero-value fields.
+  const labelText = line
+    .replace(MONEY_PATTERN, " ")
+    .replace(/[$₱P]/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/\bsub\s*total\b/i.test(labelText) || fuzzyLabel(labelText, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
+  if (/\b(tax|vat)\b/i.test(labelText)) return { field: "tax", label: "TAX", strength: 0 };
+  if (/\b(tip|service\s*charge|gratuity)\b/i.test(labelText)) return { field: "tip", label: "TIP", strength: 0 };
+  if (/\bdiscount\b/i.test(labelText)) return { field: "discount", label: "DISCOUNT", strength: 0 };
   for (const label of ["GRANDTOTAL", "TOTALAMOUNT", "AMOUNTDUE", "TOTALSALES", "BALANCEDUE", "NETAMOUNT", "AMTDUE", "TOTAL"]) {
-    if (label === "TOTAL" && /\bsub\s*total\b/i.test(line)) continue;
-    if (fuzzyLabel(line, label)) return { field: "total", label, strength: label === "TOTAL" ? 8 : 10 };
+    if (label === "TOTAL" && /\bsub\s*total\b/i.test(labelText)) continue;
+    if (fuzzyLabel(labelText, label)) return { field: "total", label, strength: label === "TOTAL" ? 8 : 10 };
   }
   return null;
 }
-
 function parseAmount(lines: string[]): {
   amount: string | null;
   subtotal: string | null;
