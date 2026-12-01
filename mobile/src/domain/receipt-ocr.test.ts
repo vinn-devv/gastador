@@ -90,6 +90,20 @@ test("pairs tilted visual OCR blocks into rows", () => {
   assert.equal(result.confidence, "high");
 });
 
+test("keeps closely spaced receipt item rows separate", () => {
+  const labels = ["EPIC STEAKHOUSE", "2 FILET MIGNON", "1 RIB EYE", "1 CAESAR SALAD", "1 CREAMED SPINACH", "1 BAKED POTATO", "SUBTOTAL", "TAX", "TIP", "TOTAL"];
+  const amounts = ["$98.00", "$52.00", "$14.50", "$11.00", "$9.50", "$185.00", "17.02", "$75.00", "$277.02"];
+  const blocks: ReceiptOcrBlock[] = [
+    { text: labels[0], boundingBox: { x: 0.1, y: 0.05, width: 0.4, height: 0.03 } },
+    ...labels.slice(1).map((text, index) => ({ text, boundingBox: { x: 0.1, y: 0.3 + index * 0.04, width: 0.4, height: 0.03 } })),
+    ...amounts.map((text, index) => ({ text, boundingBox: { x: 0.72, y: 0.305 + index * 0.04, width: 0.15, height: 0.03 } })),
+  ];
+  const result = parseReceiptText(epicText, blocks);
+  assert.equal(result.items.length, 5);
+  assert.deepEqual(result.items.map((item) => item.name), ["FILET MIGNON", "RIB EYE", "CAESAR SALAD", "CREAMED SPINACH", "BAKED POTATO"]);
+  assert.equal(result.amount, "277.02");
+});
+
 test("recognizes noisy total labels T0TAL and TOTA L", () => {
   assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "T0TAL $277.02")).amount, "277.02");
   assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "TOTA L $277.02")).amount, "277.02");
