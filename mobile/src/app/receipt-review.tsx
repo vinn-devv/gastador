@@ -131,16 +131,31 @@ export default function ReceiptReviewScreen() {
           <ThemedText style={styles.paperKicker}>RECEIPT</ThemedText>
           <ThemedText style={styles.merchant}>{review.merchant || "Unknown merchant"}</ThemedText>
           <View style={styles.dash} />
-          <View style={styles.columnHead}><ThemedText style={styles.columnText}>ITEM</ThemedText><ThemedText style={styles.columnText}>AMOUNT</ThemedText></View>
+          <View style={styles.columnHead}>
+            <ThemedText style={[styles.columnText, styles.itemColumn]}>ITEM</ThemedText>
+            <ThemedText style={[styles.columnText, styles.quantityColumn]}>QUANTITY</ThemedText>
+            <ThemedText style={[styles.columnText, styles.amountColumn]}>AMOUNT</ThemedText>
+          </View>
           {review.items.length ? review.items.map((item, index) => (
             <View key={index} style={styles.itemLine}>
-              <View style={styles.itemDescription}>
-                <ThemedText style={styles.itemName}>{item.name || "Unnamed item"}</ThemedText>
-                <ThemedText style={styles.quantity}>Qty {item.quantity}</ThemedText>
-              </View>
-              <ThemedText style={styles.itemAmount}>{currencySymbol}{item.lineTotal}</ThemedText>
+              <ThemedText style={[styles.itemName, styles.itemColumn]}>{item.name || "Unnamed item"}</ThemedText>
+              <ThemedText style={[styles.quantity, styles.quantityColumn]}>{item.quantity}</ThemedText>
+              <ThemedText style={[styles.itemAmount, styles.amountColumn]}>{currencySymbol}{Number(item.lineTotal).toFixed(2)}</ThemedText>
             </View>
           )) : <ThemedText style={styles.noItems}>No individual items detected</ThemedText>}
+          <View style={styles.dash} />
+          <View style={styles.summaryRow}>
+            <ThemedText style={styles.summaryLabel}>SUBTOTAL</ThemedText>
+            <ThemedText style={styles.summaryAmount}>{review.subtotal ? currencySymbol + Number(review.subtotal).toFixed(2) : "--"}</ThemedText>
+          </View>
+          <View style={styles.summaryRow}>
+            <ThemedText style={styles.summaryLabel}>TAX</ThemedText>
+            <ThemedText style={styles.summaryAmount}>{review.tax ? currencySymbol + Number(review.tax).toFixed(2) : "--"}</ThemedText>
+          </View>
+          <View style={styles.summaryRow}>
+            <ThemedText style={styles.summaryLabel}>TIP</ThemedText>
+            <ThemedText style={styles.summaryAmount}>{review.tip ? currencySymbol + Number(review.tip).toFixed(2) : "--"}</ThemedText>
+          </View>
           <View style={styles.dash} />
           <View style={styles.totalRow}>
             <ThemedText style={styles.totalLabel}>TOTAL</ThemedText>
@@ -173,13 +188,18 @@ const styles = StyleSheet.create({
   paperKicker: { color: "#555555", fontSize: 12, letterSpacing: 3, textAlign: "center", fontFamily: "IBMPlexSans_700Bold" },
   merchant: { color: "#171717", fontSize: 22, fontFamily: "IBMPlexSans_700Bold", textAlign: "center", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EEEEEE" },
   dash: { borderTopWidth: 1, borderStyle: "dashed", borderColor: "#A8A8A8", marginVertical: 13 },
-  columnHead: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-  columnText: { color: "#666666", fontSize: 10, letterSpacing: 1, fontFamily: "IBMPlexSans_700Bold" },
-  itemLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, paddingVertical: 6 },
-  itemDescription: { flex: 1 },
-  itemName: { color: "#222222", fontSize: 15, lineHeight: 21, paddingVertical: 3, minWidth: 80, fontFamily: "IBMPlexSans_600SemiBold" },
-  quantity: { color: "#777777", fontSize: 10 },
-  itemAmount: { width: 104, textAlign: "right", color: "#222222", fontSize: 15, lineHeight: 21, paddingVertical: 3, fontFamily: "IBMPlexSans_600SemiBold" },
+  columnHead: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
+  columnText: { color: "#666666", fontSize: 9, letterSpacing: 0.7, fontFamily: "IBMPlexSans_700Bold" },
+  itemLine: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#F1F1F1" },
+  itemColumn: { flex: 1, minWidth: 0 },
+  quantityColumn: { width: 66, textAlign: "center" },
+  amountColumn: { width: 92, textAlign: "right" },
+  itemName: { color: "#222222", fontSize: 14, lineHeight: 20, paddingVertical: 2, fontFamily: "IBMPlexSans_600SemiBold" },
+  quantity: { color: "#444444", fontSize: 13, fontFamily: "IBMPlexSans_600SemiBold" },
+  itemAmount: { color: "#222222", fontSize: 14, lineHeight: 20, paddingVertical: 2, fontFamily: "IBMPlexSans_600SemiBold" },
+  summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 5 },
+  summaryLabel: { color: "#555555", fontSize: 13, fontFamily: "IBMPlexSans_600SemiBold" },
+  summaryAmount: { minWidth: 92, textAlign: "right", color: "#555555", fontSize: 13, fontFamily: "IBMPlexSans_600SemiBold" },
   noItems: { color: "#777777", fontSize: 12, textAlign: "center", paddingVertical: 12 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 6 },
   totalLabel: { color: "#111111", fontSize: 18, fontFamily: "IBMPlexSans_800ExtraBold" },
