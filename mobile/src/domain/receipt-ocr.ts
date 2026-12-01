@@ -181,15 +181,23 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   const rightAmounts = valid.filter((item) =>
     item.boundingBox.x >= middleX && moneyTokens(item.text, true).length > 0,
   ).sort((a, b) => a.boundingBox.y - b.boundingBox.y);
-  // Estimate receipt tilt only when both columns have matching row counts.
-  // Partial columns (for example, multiline item names with combined totals below)
-  // cannot be paired safely and would shift prices onto the wrong products.
-  if (leftRows.length > 1 && leftRows.length === rightAmounts.length) {
-    for (let index = 0; index < leftRows.length; index += 1) {
-      const left = leftRows[index];
-      const right = rightAmounts[index];
+  // Estimate tilt by pairing each left-column row with its nearest right-column
+  // amount. Do not pair by array index: OCR may return different row counts when
+  // one text block contains several item names or summary labels are combined.
+  if (leftRows.length && rightAmounts.length) {
+    const offsets = leftRows.flatMap((left) => {
+      const right = rightAmounts.reduce((nearest, candidate) =>
+        Math.abs(candidate.boundingBox.y - left.boundingBox.y) <
+        Math.abs(nearest.boundingBox.y - left.boundingBox.y) ? candidate : nearest,
+      );
       const dx = right.boundingBox.x - left.boundingBox.x;
-      if (Math.abs(dx) > 0.2) slopes.push((right.boundingBox.y - left.boundingBox.y) / dx);
+      return Math.abs(dx) > 0.2
+        ? [(right.boundingBox.y - left.boundingBox.y) / dx]
+        : [];
+    });
+    if (offsets.length) {
+      const center = medianValue(offsets);
+      slopes.push(...offsets.filter((value) => Math.abs(value - center) <= 0.08));
     }
   }
   const slope = Math.max(-0.35, Math.min(0.35, medianValue(slopes)));
