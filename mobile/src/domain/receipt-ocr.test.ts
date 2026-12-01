@@ -88,6 +88,13 @@ test("pairs tilted visual OCR blocks into rows", () => {
   assert.equal(result.tax, "17.02");
   assert.equal(result.tip, "75.00");
   assert.equal(result.confidence, "high");
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.lineTotal]), [
+    ["FILET MIGNON", 2, "98.00"],
+    ["RIB EYE", 1, "52.00"],
+    ["CAESAR SALAD", 1, "14.50"],
+    ["CREAMED SPINACH", 1, "11.00"],
+    ["BAKED POTATO", 1, "9.50"],
+  ]);
 });
 
 test("splits multiline OCR item blocks and matches each item to its own amount", () => {
