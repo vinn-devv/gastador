@@ -145,7 +145,7 @@ function isDateOnlyLine(line: string): boolean {
 function sumItemAmounts(lines: string[]): number | null {
   const values: number[] = [];
   for (const line of lines) {
-    if (isDateOnlyLine(line) || matchTotalLabel(line) || DESCRIPTION_IGNORE_LINE.test(line)) continue;
+    if (isDateOnlyLine(line) || isAddressLikeLine(line) || matchTotalLabel(line) || DESCRIPTION_IGNORE_LINE.test(line)) continue;
     const tokens = moneyTokens(line);
     if (tokens.length) values.push(parseMoney(tokens[tokens.length - 1]) ?? 0);
   }
@@ -458,7 +458,7 @@ function parseMerchant(lines: string[]): string | null {
 
 function parseDescription(lines: string[]): string | null {
   const items = lines
-    .filter((line) => !DESCRIPTION_IGNORE_LINE.test(line) && moneyTokens(line).length > 0)
+    .filter((line) => !isAddressLikeLine(line) && !DESCRIPTION_IGNORE_LINE.test(line) && moneyTokens(line).length > 0)
     .map((line) => line.replace(MONEY_PATTERN, "").replace(/\s+/g, " ").trim())
     .filter((line) => line.length >= 3 && !/^\d+$/.test(line) && !/mediamodifier|modif\.ai/i.test(line));
   return items.length ? [...new Set(items)].slice(0, 5).join(", ") : null;
