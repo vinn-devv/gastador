@@ -181,13 +181,13 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   const rightAmounts = valid.filter((item) =>
     item.boundingBox.x >= middleX && moneyTokens(item.text, true).length > 0,
   ).sort((a, b) => a.boundingBox.y - b.boundingBox.y);
-  if (leftRows.length && rightAmounts.length) {
+  // Estimate receipt tilt only when both columns have matching row counts.
+  // Partial columns (for example, multiline item names with combined totals below)
+  // cannot be paired safely and would shift prices onto the wrong products.
+  if (leftRows.length > 1 && leftRows.length === rightAmounts.length) {
     for (let index = 0; index < leftRows.length; index += 1) {
-      const pairedIndex = leftRows.length === 1
-        ? 0
-        : Math.round(index * (rightAmounts.length - 1) / (leftRows.length - 1));
       const left = leftRows[index];
-      const right = rightAmounts[pairedIndex];
+      const right = rightAmounts[index];
       const dx = right.boundingBox.x - left.boundingBox.x;
       if (Math.abs(dx) > 0.2) slopes.push((right.boundingBox.y - left.boundingBox.y) / dx);
     }
