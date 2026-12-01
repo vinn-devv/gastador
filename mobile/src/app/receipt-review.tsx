@@ -42,6 +42,13 @@ export default function ReceiptReviewScreen() {
     if (amountCentavos === null || amountCentavos <= 0) {
       setError("Check the receipt total. Enter an amount greater than zero.");
       return;
+    }    const arithmeticMismatch = review.extractionIssues?.some((issue) =>
+      issue.includes("sum of item amounts does not match") ||
+      issue.includes("do not reconcile with the final total"),
+    );
+    if (review.source === "receipt" && arithmeticMismatch) {
+      setError("The scanner could not verify the receipt amounts. Please scan it again or add the expense manually. Nothing has been deducted.");
+      return;
     }
     if (!isValidDate(review.date) || review.date > manilaToday()) {
       setError("The receipt date is invalid. Scan the receipt again.");
