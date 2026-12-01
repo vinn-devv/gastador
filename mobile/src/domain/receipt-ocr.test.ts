@@ -90,6 +90,23 @@ test("pairs tilted visual OCR blocks into rows", () => {
   assert.equal(result.confidence, "high");
 });
 
+test("extracts quantities without leaving them in distinct item names", () => {
+  const text = [
+    "EPIC STEAKHOUSE",
+    "2x FILET MIGNON $98.00",
+    "1x RIB EYE $52.00",
+    "SUBTOTAL $150.00",
+    "TAX $0.00",
+    "TIP $0.00",
+    "TOTAL $150.00",
+  ].join("\n");
+  const result = parseReceiptText(text);
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.lineTotal]), [
+    ["FILET MIGNON", 2, "98.00"],
+    ["RIB EYE", 1, "52.00"],
+  ]);
+});
+
 test("keeps closely spaced receipt item rows separate", () => {
   const labels = ["EPIC STEAKHOUSE", "2 FILET MIGNON", "1 RIB EYE", "1 CAESAR SALAD", "1 CREAMED SPINACH", "1 BAKED POTATO", "SUBTOTAL", "TAX", "TIP", "TOTAL"];
   const amounts = ["$98.00", "$52.00", "$14.50", "$11.00", "$9.50", "$185.00", "17.02", "$75.00", "$277.02"];
