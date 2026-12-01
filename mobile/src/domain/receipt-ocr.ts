@@ -448,9 +448,11 @@ function parseReceiptDate(text: string): string | null {
     const value = `${named[3]}-${String(month).padStart(2, "0")}-${named[2].padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
-  const dayNamed = text.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i);
+  const dayNamed = text.match(/\b(\d{1,2})[\s,./-]+([A-Za-z]{3,9})[\s,./-]+(20\d{2})\b/i);
   if (dayNamed) {
-    const month = months.indexOf(dayNamed[2].slice(0, 3).toLowerCase()) + 1;
+    const monthToken = dayNamed[2].slice(0, 3).toLowerCase();
+    const month = months.indexOf(monthToken) + 1;
+    if (month === 0) return null;
     const value = `${dayNamed[3]}-${String(month).padStart(2, "0")}-${dayNamed[1].padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
