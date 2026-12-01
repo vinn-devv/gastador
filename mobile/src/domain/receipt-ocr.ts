@@ -233,7 +233,7 @@ function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discou
   const labelText = line
     .replace(MONEY_PATTERN, " ")
     .replace(/[$₱]/g, " ")
-    .replace(/(?<![A-Za-z0-9])P(?=\\s*\\d)/gi, " ")
+    .replace(/(?<![A-Za-z0-9])P(?=\s*\d)/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (/\bsub\s*total\b/i.test(labelText) || fuzzyLabel(labelText, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
