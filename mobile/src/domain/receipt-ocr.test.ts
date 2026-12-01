@@ -391,7 +391,7 @@ test("rejects impossible month-name receipt dates", () => {
     "BREAD P 50.00",
     "SUBTOTAL P 50.00",
     "TOTAL P 50.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.equal(result.date, null);
 });
 
