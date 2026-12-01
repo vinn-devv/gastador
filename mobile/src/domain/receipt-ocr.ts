@@ -154,7 +154,8 @@ function visualRows(blocks: ReceiptOcrBlock[]): string[] {
   const valid = blocks.filter((item) => item.text.trim());
   if (!valid.length) return [];
   const heights = valid.map((item) => Math.max(item.boundingBox.height, 0.001));
-  const tolerance = medianValue(heights) * 1.5;
+  // Keep adjacent receipt rows separate after the tilt correction above.
+  const tolerance = medianValue(heights) * 0.75;
   const slopes: number[] = [];
   const middleX = (Math.min(...valid.map((item) => item.boundingBox.x)) + Math.max(...valid.map((item) => item.boundingBox.x))) / 2;
   const leftRows = valid.filter((item) =>
