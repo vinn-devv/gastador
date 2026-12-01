@@ -66,7 +66,7 @@ const LABELS = [
   { value: "TOTAL", strength: 4 },
 ];
 const TOTAL_EXCLUSION = /\b(change|cash|tender|tax|vat|gst|discount|subtotal|sub\s*total)\b/i;
-const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|total\s*payable|amount\s*paid|amount\s*due|amt\s*due|balance\s*(?:due|to pay)|invoice\s*total|net\s*amount|total\s*sales|sales\s*tax|tax|vat|gst|tip|service\s*charge|gratuity|address|street|road|avenue|boulevard|san francisco|postal|zip|change|cash|tender|discount|savings|qty|quantity|price|receipt|invoice|cashier|manager|terminal|thank you|tel\.?|phone|city index|zip|barcode|mediamodifier|modif\.ai)\b/i;
+const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|total\s*payable|amount\s*paid|amount\s*due|amt\s*due|balance\s*(?:due|to pay)|invoice\s*total|net\s*amount|total\s*sales|sales\s*tax|vatable\s*sales|vat\s*exempt(?:\s*sales)?|zero\s*rated(?:\s*sales)?|vat\s*sales|vat\s*(?:amount|able)|tax|vat|gst|tip|service\s*charge|service\s*fee|gratuity|senior\s*citizen|pwd|discount|sc\s*discount|address|street|road|avenue|boulevard|postal|zip|change|cash|tender|savings|qty|quantity|price|receipt|invoice|official\s*receipt|sales\s*invoice|or\s*(?:no|number)|si\s*(?:no|number)|tin|bir|cashier|manager|terminal|thank you|tel\.?|phone|barcode)\b/i;
 const MONEY_PATTERN = /(?<![A-Za-z0-9])(?:(?:US\$|CA\$|A\$|S\$|RM|PHP|USD|[$₱€£¥₹₩฿₫P])\s*)?(?:[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?)/gi;
 
 function normalizeNumberToken(token: string): string {
@@ -259,9 +259,11 @@ function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discou
     .replace(/\s+/g, " ")
     .trim();
   if (/\bsub\s*total\b/i.test(labelText) || fuzzyLabel(labelText, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
-  if (/\b(sales\s*tax|tax|vat|gst)\b/i.test(labelText)) return { field: "tax", label: "TAX", strength: 0 };
+  // Philippine VAT breakdown lines are informational bases, not the VAT amount.
+  if (/\b(vatable\s*sales|vat\s*exempt(?:\s*sales)?|zero\s*rated(?:\s*sales)?|vat\s*sales)\b/i.test(labelText)) return null;
+  if (/\b(vat\s*(?:amount|payable)|sales\s*tax|tax|vat|gst)\b/i.test(labelText)) return { field: "tax", label: "TAX", strength: 0 };
   if (/\b(tip|service\s*charge|gratuity)\b/i.test(labelText)) return { field: "tip", label: "TIP", strength: 0 };
-  if (/\bdiscount\b/i.test(labelText)) return { field: "discount", label: "DISCOUNT", strength: 0 };
+  if (/\b(discount|senior\s*citizen|pwd)\b/i.test(labelText)) return { field: "discount", label: "DISCOUNT", strength: 0 };
   for (const label of ["GRANDTOTAL", "TOTALPAYABLE", "TOTALAMOUNT", "AMOUNTPAID", "AMOUNTDUE", "BALANCEDUE", "BALANCETOPAY", "INVOICETOTAL", "TOTALSALES", "NETAMOUNT", "AMTDUE", "TOTAL"]) {
     if (label === "TOTAL" && /\bsub\s*total\b/i.test(labelText)) continue;
     if (fuzzyLabel(labelText, label)) return { field: "total", label, strength: label === "TOTAL" ? 8 : 10 };
@@ -388,7 +390,7 @@ function parseItemCategory(name: string): ReceiptSchemaItem["category"] {
 }
 
 function detectCurrency(text: string): string | null {
-  if (/₱|\bPHP\b|\bP\s*\d[0-9,]*\.\d{2}/i.test(text)) return "PHP";
+  if (/₱|\bPHP\b|(?<![A-Za-z])P\s*\d[0-9,]*\.\d{2}/i.test(text)) return "PHP";
   if (/\bUSD\b|US\$/.test(text)) return "USD";
   if (/\bCAD\b|CA\$/.test(text)) return "CAD";
   if (/\bAUD\b|A\$/.test(text)) return "AUD";
