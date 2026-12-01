@@ -232,7 +232,8 @@ function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discou
   // the amount in fuzzy matching can make short labels fail on zero-value fields.
   const labelText = line
     .replace(MONEY_PATTERN, " ")
-    .replace(/[$₱P]/gi, " ")
+    .replace(/[$₱]/g, " ")
+    .replace(/(?<![A-Za-z0-9])P(?=\\s*\\d)/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (/\bsub\s*total\b/i.test(labelText) || fuzzyLabel(labelText, "SUBTOTAL")) return { field: "subtotal", label: "SUBTOTAL", strength: 0 };
