@@ -422,8 +422,19 @@ function parseDescription(lines: string[]): string | null {
 export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
   const textLines = rawText.split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
   const blockLines = blocks.length ? visualRows(blocks) : [];
-  const lines = blockLines.length ? blockLines : textLines;
-  const parsed = parseAmount(lines);
+  const blockParsed = blockLines.length ? parseAmount(blockLines) : null;
+  const textParsed = blocks.length ? parseAmount(textLines) : null;
+  // Visual boxes can be incomplete or grouped incorrectly by on-device OCR.
+  // Prefer their result only when it is at least as reliable as the complete
+  // recognized text; otherwise retain the complete text's item rows and totals.
+  const useTextFallback = !!textParsed && (
+    !blockParsed ||
+    (textParsed.confidence === "high" && blockParsed.confidence !== "high") ||
+    (textParsed.confidence === blockParsed.confidence &&
+      textParsed.items.length > blockParsed.items.length)
+  );
+  const parsed = useTextFallback ? textParsed! : blockParsed ?? parseAmount(textLines);
+  const lines = useTextFallback || !blockLines.length ? textLines : blockLines;
   if (blocks.length) {
     const top = Math.min(...blocks.map((item) => item.boundingBox.y));
     const bottom = Math.max(...blocks.map((item) => item.boundingBox.y + item.boundingBox.height));
