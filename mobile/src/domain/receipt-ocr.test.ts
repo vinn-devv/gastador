@@ -90,6 +90,29 @@ test("pairs tilted visual OCR blocks into rows", () => {
   assert.equal(result.confidence, "high");
 });
 
+test("splits multiline OCR item blocks and matches each item to its own amount", () => {
+  const blocks: ReceiptOcrBlock[] = [
+    { text: "EPIC STEAKHOUSE", boundingBox: { x: 0.1, y: 0.05, width: 0.4, height: 0.03 } },
+    { text: "2 FILET MIGNON\\n1 RIB EYE\\n1 CAESAR SALAD\\n1 CREAMED SPINACH\\n1 BAKED POTATO", boundingBox: { x: 0.1, y: 0.29, width: 0.4, height: 0.2 } },
+    ...["$98.00", "$52.00", "$14.50", "$11.00", "$9.50"].map((text, index) => ({
+      text,
+      boundingBox: { x: 0.72, y: 0.30 + index * 0.04, width: 0.15, height: 0.02 },
+    })),
+    { text: "SUBTOTAL $185.00", boundingBox: { x: 0.1, y: 0.55, width: 0.8, height: 0.03 } },
+    { text: "TAX $17.02", boundingBox: { x: 0.1, y: 0.60, width: 0.8, height: 0.03 } },
+    { text: "TIP $75.00", boundingBox: { x: 0.1, y: 0.65, width: 0.8, height: 0.03 } },
+    { text: "TOTAL $277.02", boundingBox: { x: 0.1, y: 0.70, width: 0.8, height: 0.03 } },
+  ];
+  const result = parseReceiptText(epicText, blocks);
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.lineTotal]), [
+    ["FILET MIGNON", 2, "98.00"],
+    ["RIB EYE", 1, "52.00"],
+    ["CAESAR SALAD", 1, "14.50"],
+    ["CREAMED SPINACH", 1, "11.00"],
+    ["BAKED POTATO", 1, "9.50"],
+  ]);
+});
+
 test("extracts quantities without leaving them in distinct item names", () => {
   const text = [
     "EPIC STEAKHOUSE",
