@@ -425,14 +425,14 @@ function detectCurrency(text: string): string | null {
 
 function parseReceiptDate(text: string): string | null {
   const source = text.normalize("NFKC");
-  const iso = source.match(/\\b(20\\d{2})[-/.](\\d{1,2})[-/.](\\d{1,2})\\b/);
+  const iso = source.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
   if (iso) {
     const [, year, month, day] = iso;
     const value = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
 
-  const numeric = source.match(/\\b(\\d{1,2})[/-](\\d{1,2})[/-](20\\d{2})\\b/);
+  const numeric = source.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);
   if (numeric) {
     const [, first, second, year] = numeric;
     const a = Number(first);
