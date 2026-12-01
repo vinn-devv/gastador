@@ -151,6 +151,42 @@ test("keeps closely spaced receipt item rows separate", () => {
   assert.equal(result.amount, "277.02");
 });
 
+test("supports alternate receipt total labels and GST/VAT tax labels", () => {
+  const result = parseReceiptText([
+    "NORTHSIDE MARKET",
+    "COFFEE 4.50",
+    "BREAD 3.50",
+    "SUB TOTAL 8.00",
+    "GST 0.80",
+    "AMOUNT PAID 8.80",
+  ].join("\n"));
+  assert.equal(result.subtotal, "8.00");
+  assert.equal(result.tax, "0.80");
+  assert.equal(result.amount, "8.80");
+  assert.equal(result.confidence, "high");
+});
+
+test("recognizes quantity at the end of an item description", () => {
+  const result = parseReceiptText([
+    "LOCAL STORE",
+    "BOTTLED WATER x 2 50.00",
+    "BREAD QTY 3 90.00",
+    "SUBTOTAL 140.00",
+    "TAX 0.00",
+    "TOTAL PAYABLE 140.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.lineTotal]), [
+    ["BOTTLED WATER", 2, "50.00"],
+    ["BREAD", 3, "90.00"],
+  ]);
+});
+
+test("recognizes explicit international currency markers without guessing dollar currency", () => {
+  assert.equal(parseReceiptText("STORE\nWATER US$2.50\nSUBTOTAL US$2.50\nTOTAL US$2.50").currency, "USD");
+  assert.equal(parseReceiptText("STORE\nWATER RM 2.50\nSUBTOTAL RM 2.50\nTOTAL RM 2.50").currency, "MYR");
+  assert.equal(parseReceiptText("STORE\nWATER $2.50\nSUBTOTAL $2.50\nTOTAL $2.50").currency, null);
+});
+
 test("recognizes noisy total labels T0TAL and TOTA L", () => {
   assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "T0TAL $277.02")).amount, "277.02");
   assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "TOTA L $277.02")).amount, "277.02");
