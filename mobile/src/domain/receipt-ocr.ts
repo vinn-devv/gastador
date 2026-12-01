@@ -134,10 +134,14 @@ function matchTotalLabel(line: string): { label: string; strength: number } | nu
   return best;
 }
 
+function isDateOnlyLine(line: string): boolean {
+  return /^\s*(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2})\s*$/i.test(line);
+}
+
 function sumItemAmounts(lines: string[]): number | null {
   const values: number[] = [];
   for (const line of lines) {
-    if (matchTotalLabel(line) || DESCRIPTION_IGNORE_LINE.test(line)) continue;
+    if (isDateOnlyLine(line) || matchTotalLabel(line) || DESCRIPTION_IGNORE_LINE.test(line)) continue;
     const tokens = moneyTokens(line);
     if (tokens.length) values.push(parseMoney(tokens[tokens.length - 1]) ?? 0);
   }
