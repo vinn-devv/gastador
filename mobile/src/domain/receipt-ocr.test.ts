@@ -329,3 +329,57 @@ test("does not guess ambiguous numeric receipt dates", () => {
   const result = parseReceiptText("STORE\n01/02/2026\n1 BREAD ₱45.00\nSUBTOTAL ₱45.00\nTAX ₱0.00\nTIP ₱0.00\nTOTAL ₱45.00");
   assert.equal(result.date, null);
 });
+
+test("accepts receipts that do not print separate tax or tip lines", () => {
+  const result = parseReceiptText([
+    "LOCAL MINI MART",
+    "BOTTLED WATER 50.00",
+    "BREAD 90.00",
+    "SUBTOTAL 140.00",
+    "TOTAL 140.00",
+  ].join("\n"));
+  assert.equal(result.status, "ok");
+  assert.equal(result.tax, null);
+  assert.equal(result.tip, null);
+  assert.equal(result.amount, "140.00");
+  assert.equal(result.needsReview, false);
+});
+
+test("extracts quantity and unit price when both unit and extended amounts are printed", () => {
+  const result = parseReceiptText([
+    "LOCAL RESTAURANT",
+    "CHICKEN MEAL 2 x 150.00 300.00",
+    "RICE 1 x 25.00 25.00",
+    "SUBTOTAL 325.00",
+    "TOTAL 325.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => [
+    item.name, item.quantity, item.unitPrice, item.lineTotal,
+  ]), [
+    ["CHICKEN MEAL", 2, "150.00", "300.00"],
+    ["RICE", 1, "25.00", "25.00"],
+  ]);
+  assert.equal(result.status, "ok");
+});
+
+test("recognizes Philippine peso prefix even when the receipt omits decimal cents", () => {
+  const result = parseReceiptText([
+    "LOCAL STORE",
+    "BREAD P 50",
+    "SUBTOTAL P 50",
+    "TOTAL P 50",
+  ].join("\n"));
+  assert.equal(result.currency, "PHP");
+  assert.equal(result.amount, "50.00");
+});
+
+test("parses day-month-name dates commonly printed on receipts", () => {
+  const result = parseReceiptText([
+    "LOCAL STORE",
+    "30 NOV 2026",
+    "BREAD P 50.00",
+    "SUBTOTAL P 50.00",
+    "TOTAL P 50.00",
+  ].join("\n"));
+  assert.equal(result.date, "2026-11-30");
+});
