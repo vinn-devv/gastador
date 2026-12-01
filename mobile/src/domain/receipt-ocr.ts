@@ -67,7 +67,7 @@ const LABELS = [
 ];
 const TOTAL_EXCLUSION = /\b(change|cash|tender|tax|vat|gst|discount|subtotal|sub\s*total)\b/i;
 const DESCRIPTION_IGNORE_LINE = /\b(sub\s?total|grand\s*total|total\s*due|total\s*payable|amount\s*paid|amount\s*due|amt\s*due|balance\s*(?:due|to pay)|invoice\s*total|net\s*amount|total\s*sales|sales\s*tax|vatable\s*sales|vat\s*exempt(?:\s*sales)?|zero\s*rated(?:\s*sales)?|vat\s*sales|vat\s*(?:amount|able)|tax|vat|gst|tip|service\s*charge|service\s*fee|gratuity|senior\s*citizen|pwd|discount|sc\s*discount|address|street|road|avenue|boulevard|postal|zip|change|cash|tender|savings|qty|quantity|price|receipt|invoice|official\s*receipt|sales\s*invoice|or\s*(?:no|number)|si\s*(?:no|number)|tin|bir|cashier|manager|terminal|thank you|tel\.?|phone|barcode)\b/i;
-const MONEY_PATTERN = /(?<![A-Za-z0-9])(?:(?:US\$|CA\$|A\$|S\$|RM|PHP|USD|[$₱€£¥₹₩฿₫P])\s*)?(?:[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[., ]\s*[0-9OIlS]{2})?|[0-9OIlS]{4,}(?:[., ]\s*[0-9OIlS]{2})?)/gi;
+const MONEY_PATTERN = /(?<![A-Za-z0-9])(?:(?:US\$|CA\$|A\$|S\$|RM|PHP|USD|[$₱€£¥₹₩฿₫P])\s*)?(?:[0-9OIlS]{1,3}(?:[, ][0-9OIlS]{3})*(?:[.,]\s*[0-9OIlS]{2})?|[0-9OIlS]{4,}(?:[.,]\s*[0-9OIlS]{2})?)/gi;
 
 function normalizeNumberToken(token: string): string {
   return token.replace(/[0-9OIlS]+/g, (part) => {
@@ -250,6 +250,7 @@ function normalizedMoney(line: string): string[] {
 }
 
 function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discount" | "total"; label: string; strength: number } | null {
+  if (/\bservice\s*charge\b/i.test(line)) return { field: "tip", label: "TIP", strength: 0 };
   // Match the printed label independently from its currency and amount. Including
   // the amount in fuzzy matching can make short labels fail on zero-value fields.
   const labelText = line
@@ -270,6 +271,13 @@ function fieldLabel(line: string): { field: "subtotal" | "tax" | "tip" | "discou
   }
   return null;
 }
+function isAddressLikeLine(line: string): boolean {
+  const value = line.trim();
+  if (/^\d{1,6}\s+.+\b(?:st|street|rd|road|ave|avenue|blvd|boulevard|way|drive|dr|lane|ln)\b.*\b\d{4,6}(?:-\d{4})?\s*$/i.test(value)) return true;
+  if (/^\d{1,6}\s+.+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\s*$/i.test(value)) return true;
+  return false;
+}
+
 function parseAmount(lines: string[]): {
   amount: string | null;
   subtotal: string | null;
@@ -305,7 +313,7 @@ function parseAmount(lines: string[]): {
   const discount = get("discount");
   const items: ReceiptItem[] = [];
   for (const line of lines) {
-    if (DESCRIPTION_IGNORE_LINE.test(line) || fieldLabel(line)) continue;
+    if (isAddressLikeLine(line) || DESCRIPTION_IGNORE_LINE.test(line) || fieldLabel(line)) continue;
     const tokens = line.match(MONEY_PATTERN) ?? [];
     if (!tokens.length) continue;
     const amounts = normalizedMoney(line);
