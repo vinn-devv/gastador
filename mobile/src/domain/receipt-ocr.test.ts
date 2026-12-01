@@ -187,6 +187,58 @@ test("recognizes explicit international currency markers without guessing dollar
   assert.equal(parseReceiptText("STORE\nWATER $2.50\nSUBTOTAL $2.50\nTOTAL $2.50").currency, null);
 });
 
+test("prioritizes Philippine receipt VAT breakdowns without mistaking sales bases for tax", () => {
+  const result = parseReceiptText([
+    "SAMPLE PHILIPPINE STORE",
+    "OR No. 12345678",
+    "1 GROCERY ITEMS P 1,000.00",
+    "VATable Sales 1,000.00",
+    "VAT Exempt Sales 0.00",
+    "Zero Rated Sales 0.00",
+    "VAT Amount 120.00",
+    "SC/PWD Discount 0.00",
+    "SUBTOTAL 1,000.00",
+    "TOTAL 1,120.00",
+  ].join("\n"));
+  assert.equal(result.currency, "PHP");
+  assert.equal(result.tax, "120.00");
+  assert.equal(result.discount, "0.00");
+  assert.equal(result.amount, "1,120.00".replace(",", ""));
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].name, "GROCERY ITEMS");
+  assert.equal(result.confidence, "high");
+});
+
+test("recognizes Philippine peso amounts with P prefix and service charge", () => {
+  const result = parseReceiptText([
+    "LOCAL RESTAURANT",
+    "2 CHICKEN MEAL P 300.00",
+    "SUBTOTAL P 300.00",
+    "VAT P 36.00",
+    "SERVICE CHARGE P 15.00",
+    "TOTAL P 351.00",
+  ].join("\n"));
+  assert.equal(result.currency, "PHP");
+  assert.equal(result.subtotal, "300.00");
+  assert.equal(result.tax, "36.00");
+  assert.equal(result.tip, "15.00");
+  assert.equal(result.amount, "351.00");
+  assert.equal(result.items[0].name, "CHICKEN MEAL");
+});
+
+test("recognizes senior citizen and PWD discounts as discounts", () => {
+  const result = parseReceiptText([
+    "PHARMACY",
+    "MEDICINE P 500.00",
+    "SUBTOTAL P 500.00",
+    "VAT P 0.00",
+    "Senior Citizen Discount P 50.00",
+    "TOTAL P 450.00",
+  ].join("\n"));
+  assert.equal(result.discount, "50.00");
+  assert.equal(result.amount, "450.00");
+});
+
 test("recognizes noisy total labels T0TAL and TOTA L", () => {
   assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "T0TAL $277.02")).amount, "277.02");
   assert.equal(parseReceiptText(epicText.replace("TOTAL $277.02", "TOTA L $277.02")).amount, "277.02");
