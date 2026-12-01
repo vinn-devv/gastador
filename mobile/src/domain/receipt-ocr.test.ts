@@ -93,7 +93,7 @@ test("pairs tilted visual OCR blocks into rows", () => {
 test("splits multiline OCR item blocks and matches each item to its own amount", () => {
   const blocks: ReceiptOcrBlock[] = [
     { text: "EPIC STEAKHOUSE", boundingBox: { x: 0.1, y: 0.05, width: 0.4, height: 0.03 } },
-    { text: "2 FILET MIGNON\\n1 RIB EYE\\n1 CAESAR SALAD\\n1 CREAMED SPINACH\\n1 BAKED POTATO", boundingBox: { x: 0.1, y: 0.29, width: 0.4, height: 0.2 } },
+    { text: "2 FILET MIGNON\n1 RIB EYE\n1 CAESAR SALAD\n1 CREAMED SPINACH\n1 BAKED POTATO", boundingBox: { x: 0.1, y: 0.29, width: 0.4, height: 0.2 } },
     ...["$98.00", "$52.00", "$14.50", "$11.00", "$9.50"].map((text, index) => ({
       text,
       boundingBox: { x: 0.72, y: 0.30 + index * 0.04, width: 0.15, height: 0.02 },
