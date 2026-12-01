@@ -292,12 +292,10 @@ function parseAmount(lines: string[]): {
     if (!amount) continue;
     const before = line.slice(0, line.lastIndexOf(tokens[tokens.length - 1])).trim();
     const quantityMatch = before.match(/^\s*(\d{1,2})(?:\s*[x×]\s*|\s+)(.+)$/i);
-    const quantity = quantityMatch && quantityMatch[2].trim().length >= 3
-      ? Number(quantityMatch[1])
-      : 1;
-    const name = (quantityMatch && quantity > 1 || quantityMatch?.[2].trim().length >= 3
-      ? quantityMatch[2]
-      : before).replace(/^[\s:*-]+|[\s:*-]+$/g, "").trim();
+    const hasQuantity = !!quantityMatch && quantityMatch[2].trim().length >= 3;
+    const quantity = hasQuantity ? Number(quantityMatch[1]) : 1;
+    const name = (hasQuantity ? quantityMatch[2] : before)
+      .replace(/^[\s:*-]+|[\s:*-]+$/g, "").trim();
     if (name.length < 2 || !/[A-Za-z]/.test(name)) continue;
     const cents = parseMoney(amount);
     if (cents !== null) items.push({ quantity, name, lineTotal: amount, unitPrice: toDecimalString(Math.round(cents / quantity)) });
