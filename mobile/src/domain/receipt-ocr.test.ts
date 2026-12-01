@@ -383,3 +383,19 @@ test("parses day-month-name dates commonly printed on receipts", () => {
   ].join("\n"));
   assert.equal(result.date, "2026-11-30");
 });
+
+test("accepts VAT-inclusive totals when VAT is printed as a breakdown", () => {
+  const result = parseReceiptText([
+    "PHILIPPINE STORE",
+    "GROCERY ITEMS P 1,000.00",
+    "VATable Sales P 892.86",
+    "VAT Amount P 107.14",
+    "SUBTOTAL P 1,000.00",
+    "TOTAL P 1,000.00",
+  ].join("\n"));
+  assert.equal(result.tax, "107.14");
+  assert.equal(result.subtotal, "1000.00");
+  assert.equal(result.amount, "1000.00");
+  assert.equal(result.status, "ok");
+  assert.equal(result.issues.length, 0);
+});
