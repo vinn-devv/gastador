@@ -384,6 +384,17 @@ test("parses day-month-name dates commonly printed on receipts", () => {
   assert.equal(result.date, "2026-11-30");
 });
 
+test("rejects impossible month-name receipt dates", () => {
+  const result = parseReceiptText([
+    "LOCAL STORE",
+    "31 NOV 2026",
+    "BREAD P 50.00",
+    "SUBTOTAL P 50.00",
+    "TOTAL P 50.00",
+  ].join("\\n"));
+  assert.equal(result.date, null);
+});
+
 test("accepts VAT-inclusive totals when VAT is printed as a breakdown", () => {
   const result = parseReceiptText([
     "PHILIPPINE STORE",
