@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
 import { ThemedText } from "@/components/themed-text";
@@ -31,15 +31,10 @@ export default function ReceiptReviewScreen() {
     try { return params.review ? JSON.parse(params.review) as ReviewState : null; }
     catch { return null; }
   }, [params.review]);
-  const [review, setReview] = useState<ReviewState | null>(parsed);
+  const review = parsed;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const receiptUri = typeof params.receiptUri === "string" && params.receiptUri ? params.receiptUri : null;
-
-  function updateItem(index: number, patch: Partial<ReceiptItem>) {
-    if (!review) return;
-    setReview({ ...review, items: review.items.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item) });
-  }
 
   async function addToAllowance(force = false) {
     if (!review || saving) return;
@@ -121,36 +116,27 @@ export default function ReceiptReviewScreen() {
         <View style={styles.paper}>
           {receiptUri ? <Image source={{ uri: receiptUri }} style={styles.photo} resizeMode="contain" /> : null}
           <ThemedText style={styles.paperKicker}>RECEIPT</ThemedText>
-          <TextInput value={review.merchant} onChangeText={(merchant) => setReview({ ...review, merchant })} placeholder="Merchant name" placeholderTextColor="#888888" style={styles.merchant} />
+          <ThemedText style={styles.merchant}>{review.merchant || "Unknown merchant"}</ThemedText>
           <View style={styles.dash} />
           <View style={styles.columnHead}><ThemedText style={styles.columnText}>ITEM</ThemedText><ThemedText style={styles.columnText}>AMOUNT</ThemedText></View>
           {review.items.length ? review.items.map((item, index) => (
             <View key={index} style={styles.itemLine}>
               <View style={styles.itemDescription}>
-                <TextInput value={item.name} onChangeText={(name) => updateItem(index, { name })} placeholder="Item name" placeholderTextColor="#888888" style={styles.itemName} />
+                <ThemedText style={styles.itemName}>{item.name || "Unnamed item"}</ThemedText>
                 <ThemedText style={styles.quantity}>Qty {item.quantity}</ThemedText>
               </View>
-              <TextInput value={item.lineTotal} onChangeText={(lineTotal) => updateItem(index, { lineTotal })} keyboardType="decimal-pad" style={styles.itemAmount} />
+              <ThemedText style={styles.itemAmount}>₱{item.lineTotal}</ThemedText>
             </View>
           )) : <ThemedText style={styles.noItems}>No individual items detected</ThemedText>}
           <View style={styles.dash} />
           <View style={styles.totalRow}>
             <ThemedText style={styles.totalLabel}>TOTAL</ThemedText>
-            <View style={styles.totalInputWrap}><ThemedText style={styles.currency}>₱</ThemedText><TextInput value={review.amount} onChangeText={(amount) => setReview({ ...review, amount: amount.replace(/[^0-9.]/g, "") })} keyboardType="decimal-pad" style={styles.totalInput} /></View>
+            <View style={styles.totalInputWrap}><ThemedText style={styles.currency}>₱</ThemedText><ThemedText style={styles.totalInput}>{review.amount}</ThemedText></View>
           </View>
-          <ThemedText style={styles.paperFoot}>PLEASE KEEP THIS RECEIPT</ThemedText>
         </View>
-        {review.needsReview && (
-          <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
-            <ThemedText style={{ color: theme.danger, fontFamily: "IBMPlexSans_700Bold" }}>
-              {review.extractionStatus === "unreadable" ? "Receipt could not be fully read" : "Please check this receipt"}
-            </ThemedText>
-            {(review.extractionIssues ?? []).map((issue, index) => (
-              <ThemedText key={index} style={{ color: theme.danger }}>{issue}</ThemedText>
-            ))}
-            {!!review.retakeTip && <ThemedText style={{ color: theme.danger, fontFamily: "IBMPlexSans_600SemiBold" }}>{review.retakeTip}</ThemedText>}
-          </View>
-        )}
+        <View style={styles.scannerNote}>
+          <ThemedText style={styles.scannerNoteText}>The scanner can make mistakes, so please check the details before saving.</ThemedText>
+        </View>
         {!!error && <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}><ThemedText style={{ color: theme.danger }}>{error}</ThemedText></View>}
         <View style={styles.decision}>
           <ThemedText style={styles.decisionTitle}>Should this be deducted from your allowance?</ThemedText>
@@ -178,16 +164,17 @@ const styles = StyleSheet.create({
   columnText: { color: "#666666", fontSize: 10, letterSpacing: 1, fontFamily: "IBMPlexSans_700Bold" },
   itemLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, paddingVertical: 6 },
   itemDescription: { flex: 1 },
-  itemName: { color: "#222222", fontSize: 14, paddingVertical: 2, minWidth: 80 },
+  itemName: { color: "#222222", fontSize: 15, lineHeight: 21, paddingVertical: 3, minWidth: 80, fontFamily: "IBMPlexSans_600SemiBold" },
   quantity: { color: "#777777", fontSize: 10 },
-  itemAmount: { width: 92, textAlign: "right", color: "#222222", fontSize: 14, borderBottomWidth: 1, borderBottomColor: "#EEEEEE", paddingVertical: 4 },
+  itemAmount: { width: 104, textAlign: "right", color: "#222222", fontSize: 15, lineHeight: 21, paddingVertical: 3, fontFamily: "IBMPlexSans_600SemiBold" },
   noItems: { color: "#777777", fontSize: 12, textAlign: "center", paddingVertical: 12 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 6 },
   totalLabel: { color: "#111111", fontSize: 18, fontFamily: "IBMPlexSans_800ExtraBold" },
   totalInputWrap: { flexDirection: "row", alignItems: "center" },
   currency: { color: "#111111", fontSize: 19, fontFamily: "IBMPlexSans_700Bold" },
   totalInput: { minWidth: 90, textAlign: "right", color: "#111111", fontSize: 22, fontFamily: "IBMPlexSans_700Bold", paddingVertical: 2 },
-  paperFoot: { color: "#888888", fontSize: 9, textAlign: "center", letterSpacing: 2, marginTop: 18 },
+  scannerNote: { backgroundColor: "#EFF6FF", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11 },
+  scannerNoteText: { color: "#1E40AF", fontSize: 13, lineHeight: 19, textAlign: "center" },
   decision: { gap: 10 },
   decisionTitle: { fontSize: 16, fontFamily: "IBMPlexSans_700Bold", textAlign: "center" },
   deductButton: { minHeight: 54, borderRadius: 13, justifyContent: "center", alignItems: "center", paddingHorizontal: 16 },
