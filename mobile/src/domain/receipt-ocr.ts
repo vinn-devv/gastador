@@ -351,7 +351,13 @@ function parseAmount(lines: string[]): {
   const taxCents = tax ? parseMoney(tax) ?? 0 : 0;
   const tipCents = tip ? parseMoney(tip) ?? 0 : 0;
   const discountCents = discount ? parseMoney(discount) ?? 0 : 0;
+  // Receipts may print VAT as an informational breakdown while item prices
+  // and subtotal are already VAT-inclusive. Accept both common conventions.
   const expected = subCents === null ? null : subCents + taxCents + tipCents - discountCents;
+  const expectedWithIncludedTax = subCents === null ? null : subCents + tipCents - discountCents;
+  const matchesExpected = (cents: number) =>
+    (expected !== null && Math.abs(cents - expected) <= 2) ||
+    (expectedWithIncludedTax !== null && Math.abs(cents - expectedWithIncludedTax) <= 2);
   const itemsAgree = itemSum !== null && subCents !== null && Math.abs(itemSum - subCents) <= 2;
   const candidates: ReceiptTotalCandidate[] = [];
   for (const field of fields.filter((item) => item.field === "total")) {
@@ -360,20 +366,26 @@ function parseAmount(lines: string[]): {
     const reasons = ["Matched " + field.label + " label"];
     let score = field.strength + 40;
     if (field.index >= Math.floor(lines.length * 0.65)) { score += 12; reasons.push("Located in the lower part of the receipt"); }
-    if (expected !== null && Math.abs(cents - expected) <= 2) { score += 60; reasons.push("Matches subtotal plus tax and tip minus discount"); }
+    if (matchesExpected(cents)) {
+      score += 60;
+      reasons.push("Matches subtotal with either tax-exclusive or tax-inclusive pricing");
+    }
     if (itemsAgree) { score += 20; reasons.push("Subtotal agrees with the item prices"); }
     candidates.push({ amount: field.amount, score, label: field.label, reasons });
   }
-  if (expected !== null && expected > 0 && (tax !== null || tip !== null || discount !== null) && itemsAgree && !candidates.some((item) => Math.abs((parseMoney(item.amount) ?? 0) - expected) <= 2)) {
+  if ((expected !== null || expectedWithIncludedTax !== null) &&
+    (tax !== null || tip !== null || discount !== null) &&
+    itemsAgree &&
+    !candidates.some((item) => matchesExpected(parseMoney(item.amount) ?? -1))) {
     const bottomAmounts = lines.flatMap((line, index) => normalizedMoney(line).map((amount) => ({ amount, index })))
       .filter((item) => item.index >= Math.floor(lines.length * 0.65))
       .sort((a, b) => b.index - a.index);
-    const match = bottomAmounts.find((item) => Math.abs((parseMoney(item.amount) ?? 0) - expected) <= 2);
-    if (match) candidates.push({ amount: match.amount, score: 110, label: null, reasons: ["Bottom amount matches subtotal plus tax and tip minus discount"] });
+    const match = bottomAmounts.find((item) => matchesExpected(parseMoney(item.amount) ?? -1));
+    if (match) candidates.push({ amount: match.amount, score: 110, label: null, reasons: ["Bottom amount matches the subtotal using tax-inclusive or tax-exclusive pricing"] });
   }
   candidates.sort((a, b) => b.score - a.score);
   const selected = candidates[0] ?? null;
-  const agrees = selected !== null && expected !== null && Math.abs((parseMoney(selected.amount) ?? 0) - expected) <= 2;
+  const agrees = selected !== null && matchesExpected(parseMoney(selected.amount) ?? -1);
   const confidence: ReceiptExtraction["confidence"] = selected && agrees && (selected.label !== null || itemsAgree) ? "high" : selected && selected.score >= 50 ? "medium" : "low";
   const reasons = selected?.reasons ?? ["No reliable total amount could be identified"];
   if (!selected && subtotal) reasons.push("Subtotal alone is not treated as the receipt total");
@@ -522,7 +534,11 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
   const taxCents = parsed.tax === null ? 0 : parseMoney(parsed.tax) ?? 0;
   const tipCents = parsed.tip === null ? 0 : parseMoney(parsed.tip) ?? 0;
   const discountCents = parsed.discount === null ? 0 : parseMoney(parsed.discount) ?? 0;
-  if (subtotalCents !== null && totalCents !== null && Math.abs(subtotalCents + taxCents + tipCents - discountCents - totalCents) > 2) {
+  const taxExclusiveTotal = subtotalCents === null ? null : subtotalCents + taxCents + tipCents - discountCents;
+  const taxInclusiveTotal = subtotalCents === null ? null : subtotalCents + tipCents - discountCents;
+  if (subtotalCents !== null && totalCents !== null &&
+    Math.abs(totalCents - (taxExclusiveTotal ?? 0)) > 2 &&
+    Math.abs(totalCents - (taxInclusiveTotal ?? 0)) > 2) {
     issues.push("Subtotal, tax, tip, and discount do not reconcile with the final total.");
   }
   const complete = !!merchant && schemaItems.length > 0 && totalCents !== null;
