@@ -462,7 +462,7 @@ function parseReceiptDate(text: string): string | null {
 }
 
 function isValidIsoDate(value: string): boolean {
-  const match = value.match(/^(20\\d{2})-(\\d{2})-(\\d{2})$/);
+  const match = value.match(/^(20\d{2})-(\d{2})-(\d{2})$/);
   if (!match) return false;
   const year = Number(match[1]);
   const month = Number(match[2]);
