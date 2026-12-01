@@ -142,17 +142,6 @@ function isDateOnlyLine(line: string): boolean {
   return /^\s*(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2})\s*$/i.test(line);
 }
 
-function sumItemAmounts(lines: string[]): number | null {
-  const values: number[] = [];
-  for (const line of lines) {
-    if (isDateOnlyLine(line) || isAddressLikeLine(line) || matchTotalLabel(line) || DESCRIPTION_IGNORE_LINE.test(line)) continue;
-    const tokens = moneyTokens(line);
-    if (tokens.length) values.push(parseMoney(tokens[tokens.length - 1]) ?? 0);
-  }
-  if (values.length < 2) return null;
-  return values.reduce((sum, value) => sum + value, 0);
-}
-
 function medianValue(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
@@ -320,14 +309,21 @@ function parseAmount(lines: string[]): {
     const amount = amounts.at(-1);
     if (!amount) continue;
     const before = line.slice(0, line.lastIndexOf(tokens[tokens.length - 1])).trim();
+    const pricedQuantity = before.match(/^(.+?)\s+(\d{1,3})\s*(?:x|×|@)\s*([0-9][0-9,]*(?:\.\d{2})?)$/i);
     const prefixQuantity = before.match(/^\s*(\d{1,3})(?:\s*[x×]\s*|\s+)(.+)$/i);
     const suffixQuantity = before.match(/^(.+?)\s+(?:x\s*)?(\d{1,3})\s*(?:x)?$/i);
     const labeledQuantity = before.match(/^(.+?)\s+(?:qty|quantity)\s*[:x]?\s*(\d{1,3})$/i);
     let quantity = 1;
     let name = before;
-    if (prefixQuantity && prefixQuantity[2].trim().length >= 2) {
+    if (pricedQuantity && pricedQuantity[1].trim().length >= 2) {
+      quantity = Number(pricedQuantity[2]);
+      name = pricedQuantity[1];
+    } else if (prefixQuantity && prefixQuantity[2].trim().length >= 2) {
       quantity = Number(prefixQuantity[1]);
       name = prefixQuantity[2];
+      if (amounts.length > 1) {
+        name = name.replace(/\s+[@x×]?\s*[₱$€£]?\s*[0-9][0-9,]*(?:\.\d{2})?$/i, "");
+      }
     } else if (labeledQuantity && labeledQuantity[1].trim().length >= 2) {
       quantity = Number(labeledQuantity[2]);
       name = labeledQuantity[1];
@@ -398,7 +394,7 @@ function parseItemCategory(name: string): ReceiptSchemaItem["category"] {
 }
 
 function detectCurrency(text: string): string | null {
-  if (/₱|\bPHP\b|(?<![A-Za-z])P\s*\d[0-9,]*\.\d{2}/i.test(text)) return "PHP";
+  if (/₱|\bPHP\b|(?<![A-Za-z])P\s*\d[0-9,]*(?:\.\d{2})?/i.test(text)) return "PHP";
   if (/\bUSD\b|US\$/.test(text)) return "USD";
   if (/\bCAD\b|CA\$/.test(text)) return "CAD";
   if (/\bAUD\b|A\$/.test(text)) return "AUD";
@@ -433,11 +429,17 @@ function parseReceiptDate(text: string): string | null {
     const value = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   const named = text.match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(20\d{2})\b/i);
   if (named) {
-    const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
     const month = months.indexOf(named[1].slice(0, 3).toLowerCase()) + 1;
     const value = `${named[3]}-${String(month).padStart(2, "0")}-${named[2].padStart(2, "0")}`;
+    return isValidIsoDate(value) ? value : null;
+  }
+  const dayNamed = text.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[,]?\s+(20\d{2})\b/i);
+  if (dayNamed) {
+    const month = months.indexOf(dayNamed[2].slice(0, 3).toLowerCase()) + 1;
+    const value = `${dayNamed[3]}-${String(month).padStart(2, "0")}-${dayNamed[1].padStart(2, "0")}`;
     return isValidIsoDate(value) ? value : null;
   }
   return null;
@@ -509,7 +511,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     uncertain: false,
   }));
   const issues: string[] = [];
-  const itemSum = sumItemAmounts(lines) ?? parsed.items.reduce((sum, item) => sum + (parseMoney(item.lineTotal) ?? 0), 0);
+  const itemSum = parsed.items.reduce((sum, item) => sum + (parseMoney(item.lineTotal) ?? 0), 0);
   const subtotalCents = parsed.subtotal === null ? null : parseMoney(parsed.subtotal);
   const totalCents = parsed.amount === null ? null : parseMoney(parsed.amount);
   if (!merchant) issues.push("Merchant name could not be read.");
@@ -523,8 +525,6 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
   if (subtotalCents !== null && totalCents !== null && Math.abs(subtotalCents + taxCents + tipCents - discountCents - totalCents) > 2) {
     issues.push("Subtotal, tax, tip, and discount do not reconcile with the final total.");
   }
-  if (parsed.tax === null) issues.push("Tax is missing or unreadable.");
-  if (parsed.tip === null) issues.push("Tip or service charge is missing or unreadable; confirm whether one was printed.");
   const complete = !!merchant && schemaItems.length > 0 && totalCents !== null;
   const unreadable = !merchant && schemaItems.length === 0 && totalCents === null;
   const status: ReceiptExtraction["status"] = unreadable ? "unreadable" : complete && issues.length === 0 ? "ok" : "partial";
