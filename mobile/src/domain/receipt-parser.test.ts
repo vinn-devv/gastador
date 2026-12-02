@@ -88,7 +88,7 @@ test("does not parse street addresses or postal codes as purchased items", () =>
     "1 RIB EYE $52.00",
     "SUBTOTAL $150.00",
     "TOTAL $150.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.amount]), [
     ["FILET MIGNON", 2, "98.00"],
     ["RIB EYE", 1, "52.00"],
@@ -97,7 +97,7 @@ test("does not parse street addresses or postal codes as purchased items", () =>
 });
 
 test("does not treat an isolated ZIP-like integer as an amount", () => {
-  const result = parseGeneralReceipt(["Local Shop", "94105", "Bread 10.00", "TOTAL 10.00"].join("\\n"));
+  const result = parseGeneralReceipt(["Local Shop", "94105", "Bread 10.00", "TOTAL 10.00"].join("\n"));
   assert.equal(result.items.length, 1);
   assert.equal(result.items[0].amount, "10.00");
 });
@@ -111,7 +111,7 @@ test("parses trailing x2 and QTY quantity markers without merging quantity digit
     "RICE 1 x 25.00 25.00",
     "SUBTOTAL 465.00",
     "TOTAL 465.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.unitPrice, item.amount]), [
     ["BOTTLED WATER", 2, "25.00", "50.00"],
     ["BREAD", 3, "30.00", "90.00"],
@@ -121,13 +121,13 @@ test("parses trailing x2 and QTY quantity markers without merging quantity digit
 });
 
 test("rejects a leading street number as quantity when the row is address-like", () => {
-  const result = parseGeneralReceipt(["Store", "123 Main Street, Sample City, CA 90210", "Bread 5.00", "TOTAL 5.00"].join("\\n"));
+  const result = parseGeneralReceipt(["Store", "123 Main Street, Sample City, CA 90210", "Bread 5.00", "TOTAL 5.00"].join("\n"));
   assert.equal(result.items.length, 1);
   assert.equal(result.items[0].quantity, 1);
 });
 
 test("returns low confidence when only a subtotal is present", () => {
-  const result = parseGeneralReceipt(["Store", "Bread 50.00", "SUBTOTAL 50.00"].join("\\n"));
+  const result = parseGeneralReceipt(["Store", "Bread 50.00", "SUBTOTAL 50.00"].join("\n"));
   assert.equal(result.total, null);
   assert.equal(result.confidence < 0.55, true);
   assert.equal(result.status, "needs_review");
@@ -145,7 +145,7 @@ test("returns high confidence for a reconciled Philippine VAT-exclusive total", 
     "SC/PWD Discount 0.00",
     "SUBTOTAL 1,000.00",
     "TOTAL 1,120.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.equal(result.confidence >= 0.8, true);
   assert.equal(result.status, "ok");
 });
@@ -156,18 +156,18 @@ test("reports quantity and unit price disagreement as suspicious", () => {
     "CHICKEN MEAL x2 150.00 250.00",
     "SUBTOTAL 250.00",
     "TOTAL 250.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.ok(result.warnings.some((warning) => warning.toLowerCase().includes("unit price")));
   assert.ok(result.suspiciousRows.length > 0);
 });
 
 test("recognizes comma-grouped thousands without merging space-separated quantity digits", () => {
-  const result = parseGeneralReceipt(["Market", "Rice P 1,000", "SUBTOTAL P 1,000", "TOTAL P 1,000"].join("\\n"));
+  const result = parseGeneralReceipt(["Market", "Rice P 1,000", "SUBTOTAL P 1,000", "TOTAL P 1,000"].join("\n"));
   assert.equal(result.items[0].amount, "1000.00");
   assert.equal(result.total, "1000.00");
 });
 
 test("does not turn unrelated spaced digit groups into a single price", () => {
-  const result = parseGeneralReceipt(["Store", "Store 5759 Register 4", "Bread 25.00", "TOTAL 25.00"].join("\\n"));
+  const result = parseGeneralReceipt(["Store", "Store 5759 Register 4", "Bread 25.00", "TOTAL 25.00"].join("\n"));
   assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
 });
