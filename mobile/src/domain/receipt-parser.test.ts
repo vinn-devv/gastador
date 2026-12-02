@@ -191,3 +191,15 @@ test("recognizes a merchant name that contains digits", () => {
   assert.equal(result.merchant, "7-Eleven");
   assert.equal(result.items[0].name, "Bottled Water");
 });
+
+test("does not promote the first split item name to merchant when header contains only metadata", () => {
+  const result = parseGeneralReceipt([
+    "Store: 5759 | Register 4",
+    "Date: 11/25/2025 Time: 10:30",
+    "French Fries",
+    "3.49",
+    "TOTAL 3.49",
+  ].join("\n"));
+  assert.equal(result.merchant, "Unknown merchant");
+  assert.deepEqual(result.items.map((item) => [item.name, item.amount]), [["French Fries", "3.49"]]);
+});
