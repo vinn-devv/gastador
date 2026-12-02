@@ -135,7 +135,7 @@ function isMetadata(line: string): boolean {
     /\b\d{1,2}:\d{2}(?::\d{2})?\b/.test(line) ||
     /\b(?:\+?\d[\d ()-]{7,}\d)\b/.test(line) ||
     /\b\d{7,}\b/.test(line) ||
-    /\b(?:TIN|OR|SI)\s*(?:NO\.?|#|:)?\s*[A-Z0-9-]{4,}/i.test(line);
+    /\b(?:TIN|OR|SI)\b\s*(?:NO\.?|#|:)\s*[A-Z0-9-]{4,}|\b(?:TIN|OR|SI)\b\s+\d[A-Z0-9-]{3,}/i.test(line);
 }
 
 function isSummary(line: string): boolean {
