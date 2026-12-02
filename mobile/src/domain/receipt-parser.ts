@@ -48,7 +48,7 @@ type MoneyToken = { raw: string; amount: string; start: number; end: number; has
 type ItemCandidate = { amount: string | null; name: string; quantity: number; unitPrice: string | null; score: number; sourceLines: number[]; unitMismatch: boolean };
 
 const SUMMARY = /\b(sub\s*total|sub-total|grand\s*total|total\s*(?:due|payable|amount|sales)?|amount\s*(?:due|paid|payable)|amt\s*due|balance\s*(?:due|to pay)|vat|vatable\s*sales|vat\s*exempt|zero\s*rated|sales\s*tax|tax|gst|service\s*charge|service\s*fee|gratuity|tip|discount|senior\s*(?:citizen)?|pwd|sc\s*discount|promo|cash|tender|change|rounding|sukli|kabuuan|halaga\s*ng\s*babayaran|buwis|diskwento|serbisyo)\b/i;
-const META = /\b(store|branch|register|terminal|cashier|order|table|tel|telephone|address|tin|invoice|\bsi\b|\bor\b|card|approval|reference|ref|date|time|phone|customer|receipt|official|transaction|batch|auth|member|loyalty|vat reg|serial)\b/i;
+const META = /\b(branch|register|terminal|cashier|order|table|tel|telephone|address|tin|invoice|\bsi\b|\bor\b|card|approval|reference|ref|date|time|phone|customer|receipt|official|transaction|batch|auth|member|loyalty|vat reg|serial)\b/i;
 const DATE_RE = /\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2})\b/i;
 const MONEY_RE = /(?<![A-Za-z])(?:\(\s*)?(?:(?:₱|PHP\b|USD\b|US\$|P(?=\s*[0-9OQIl|S])|\$|€|£)\s*)?-?\s*(?:[0-9OQIl|S]{1,3}(?:,[0-9OQIl|S]{3})+(?:\.[0-9OQIl|S]{1,2})?|[0-9OQIl|S]{1,3}(?:\.[0-9OQIl|S]{3})+,[0-9OQIl|S]{1,2}|[0-9OQIl|S]+(?:[.,][0-9OQIl|S]{1,2})?)(?:\s*\))?-?(?![A-Za-z])/gi;
 
@@ -118,7 +118,7 @@ function isAddressLine(line: string): boolean {
 }
 
 function isMetadata(line: string): boolean {
-  return isAddressLine(line) || META.test(line) || /^\\s*store(?:\\s*(?:no\\.?|#|:)|\\s+\\d)/i.test(line) || DATE_RE.test(line) ||
+  return isAddressLine(line) || META.test(line) || /^\s*store(?:\s*(?:no\\.?|#|:)|\s+\d)/i.test(line) || DATE_RE.test(line) ||
     /\b\d{1,2}:\d{2}(?::\d{2})?\b/.test(line) ||
     /\b(?:\+?\d[\d ()-]{7,}\d)\b/.test(line) ||
     /\b\d{7,}\b/.test(line) ||
@@ -236,7 +236,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
   } else if (prefixAmountTokens.length >= 1) {
     const possibleUnit = prefixAmountTokens[prefixAmountTokens.length - 1];
     const beforeUnit = line.slice(0, possibleUnit.start).trimEnd();
-    const marker = beforeUnit.match(/(?:^|\\s)(?:x|×|@)\\s*(\\d{1,3})\\s*$/i);
+    const marker = beforeUnit.match(/(?:^|\s)(?:x|×|@)\s*(\d{1,3})\s*$/i);
     if (marker) {
       quantity = Number(marker[1]);
       explicitQuantity = true;
