@@ -174,7 +174,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 8, gap: 18 },
+  content: { paddingHorizontal: 22, paddingTop: 18, gap: 18 },
   section: { gap: 8 },
   sectionHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 13, letterSpacing: 0.65, paddingHorizontal: 4 },
   card: { borderRadius: 24, backgroundColor: "#F3F7FF", paddingHorizontal: 16, paddingVertical: 8 },
