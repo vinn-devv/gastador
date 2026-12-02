@@ -72,9 +72,91 @@ test("resolves ambiguous numeric dates using the configured Philippine locale", 
   const result = parseGeneralReceipt(["Shop", "01/02/2026", "Milk 20.00", "TOTAL 20.00"].join("\n"));
   assert.equal(result.date, "2026-02-01");
   assert.equal(result.ambiguousDate, true);
+  assert.ok(result.warnings.some((warning) => warning.toLowerCase().includes("ambiguous date")));
 });
 
 test("supports negative amounts in parentheses and trailing minus notation", () => {
   const result = parseGeneralReceipt(["Store", "Bread 100.00", "Discount (10.00)", "TOTAL 90.00"].join("\n"));
   assert.equal(result.adjustments[0].amount, "-10.00");
+});
+
+test("does not parse street addresses or postal codes as purchased items", () => {
+  const result = parseGeneralReceipt([
+    "EPIC STEAKHOUSE",
+    "369 The Embarcadero, San Francisco, CA 94105",
+    "2 FILET MIGNON $98.00",
+    "1 RIB EYE $52.00",
+    "SUBTOTAL $150.00",
+    "TOTAL $150.00",
+  ].join("\\n"));
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.amount]), [
+    ["FILET MIGNON", 2, "98.00"],
+    ["RIB EYE", 1, "52.00"],
+  ]);
+  assert.equal(result.items.some((item) => item.amount === "94105.00"), false);
+});
+
+test("does not treat an isolated ZIP-like integer as an amount", () => {
+  const result = parseGeneralReceipt(["Local Shop", "94105", "Bread 10.00", "TOTAL 10.00"].join("\\n"));
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].amount, "10.00");
+});
+
+test("parses trailing x2 and QTY quantity markers without merging quantity digits into prices", () => {
+  const result = parseGeneralReceipt([
+    "Local Store",
+    "BOTTLED WATER x2 50.00",
+    "BREAD QTY 3 90.00",
+    "CHICKEN MEAL x2 150.00 300.00",
+    "RICE 1 x 25.00 25.00",
+    "SUBTOTAL 465.00",
+    "TOTAL 465.00",
+  ].join("\\n"));
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.unitPrice, item.amount]), [
+    ["BOTTLED WATER", 2, "25.00", "50.00"],
+    ["BREAD", 3, "30.00", "90.00"],
+    ["CHICKEN MEAL", 2, "150.00", "300.00"],
+    ["RICE", 1, "25.00", "25.00"],
+  ]);
+});
+
+test("rejects a leading street number as quantity when the row is address-like", () => {
+  const result = parseGeneralReceipt(["Store", "123 Main Street, Sample City, CA 90210", "Bread 5.00", "TOTAL 5.00"].join("\\n"));
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].quantity, 1);
+});
+
+test("returns low confidence when only a subtotal is present", () => {
+  const result = parseGeneralReceipt(["Store", "Bread 50.00", "SUBTOTAL 50.00"].join("\\n"));
+  assert.equal(result.total, null);
+  assert.equal(result.confidence < 0.55, true);
+  assert.equal(result.status, "needs_review");
+});
+
+test("returns high confidence for a reconciled Philippine VAT-exclusive total", () => {
+  const result = parseGeneralReceipt([
+    "SAMPLE PHILIPPINE STORE",
+    "OR No. 12345678",
+    "1 GROCERY ITEMS P 1,000.00",
+    "VATable Sales 1,000.00",
+    "VAT Exempt Sales 0.00",
+    "Zero Rated Sales 0.00",
+    "VAT Amount 120.00",
+    "SC/PWD Discount 0.00",
+    "SUBTOTAL 1,000.00",
+    "TOTAL 1,120.00",
+  ].join("\\n"));
+  assert.equal(result.confidence >= 0.8, true);
+  assert.equal(result.status, "ok");
+});
+
+test("reports quantity and unit price disagreement as suspicious", () => {
+  const result = parseGeneralReceipt([
+    "Local Store",
+    "CHICKEN MEAL x2 150.00 250.00",
+    "SUBTOTAL 250.00",
+    "TOTAL 250.00",
+  ].join("\\n"));
+  assert.ok(result.warnings.some((warning) => warning.toLowerCase().includes("unit price")));
+  assert.ok(result.suspiciousRows.length > 0);
 });
