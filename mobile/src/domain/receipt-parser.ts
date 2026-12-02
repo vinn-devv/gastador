@@ -194,7 +194,7 @@ function currencyOf(text: string): string | null {
   return null;
 }
 
-function scoreItem(line: string, amount: string | null, hasQuantity: boolean, threshold: number): number {
+function scoreItem(line: string, amount: string | null, hasQuantity: boolean): number {
   const name = line.replace(MONEY_RE, " ").trim();
   let score = 0;
   if (amount) score += 3;
@@ -232,7 +232,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
     quantity = Number(quantityUnitPattern[1]);
     explicitQuantity = true;
     unitPrice = normalizeNumeric(quantityUnitPattern[2], locale);
-    name = beforeFinal.slice(0, quantityUnitPattern.index).trim();
+    name = beforeFinal.slice(0, quantityUnitPattern.index ?? 0).trim();
   } else if (prefixAmountTokens.length >= 2) {
     const possibleUnit = prefixAmountTokens[prefixAmountTokens.length - 1];
     const beforeUnit = line.slice(0, possibleUnit.start).trimEnd();
@@ -241,17 +241,17 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
       quantity = Number(marker[1]);
       explicitQuantity = true;
       unitPrice = possibleUnit.amount;
-      name = beforeUnit.slice(0, marker.index).trim();
+      name = beforeUnit.slice(0, marker.index ?? beforeUnit.length).trim();
     }
   }
   if (unitPrice === null && trailingQuantityPattern) {
     quantity = Number(trailingQuantityPattern[1]);
     explicitQuantity = true;
-    name = beforeFinal.slice(0, trailingQuantityPattern.index).trim();
+    name = beforeFinal.slice(0, trailingQuantityPattern.index ?? 0).trim();
   } else if (unitPrice === null && trailingQtyLabelPattern) {
     quantity = Number(trailingQtyLabelPattern[1]);
     explicitQuantity = true;
-    name = beforeFinal.slice(0, trailingQtyLabelPattern.index).trim();
+    name = beforeFinal.slice(0, trailingQtyLabelPattern.index ?? 0).trim();
   } else if (unitPrice === null && leadingQuantityPattern) {
     quantity = Number(leadingQuantityPattern[1]);
     explicitQuantity = true;
@@ -299,7 +299,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
   if (unitPrice && Math.abs(Math.round(Number(unitPrice) * quantity * 100) - Math.round(Number(amount) * 100)) > 2) unitMismatch = true;
   if (!unitPrice) unitPrice = (Number(amount) / quantity).toFixed(2);
   const hasQuantity = explicitQuantity || quantity > 1;
-  const score = scoreItem(line, amount, hasQuantity, threshold);
+  const score = scoreItem(line, amount, hasQuantity);
   if (score < threshold) return null;
   return {
     amount,
@@ -408,8 +408,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   if (!items.length) warnings.push("No confidently identified purchased items were found.");
   if (!totalCandidates.length) warnings.push("No reliable final total was identified.");
   if (dateTime.ambiguous) warnings.push("The numeric receipt date is ambiguous; confirm the interpreted date.");
-  if (totalCandidatesSorted.length > 1 && totalCandidatesSorted[0].priority === totalCandidatesSorted[1].priority &&
-    totalCandidatesSorted[0].amount !== totalCandidatesSorted[1].amount) {
+  if (new Set(totalCandidatesSorted.map((candidate) => candidate.amount)).size > 1) {
     warnings.push("Conflicting final-total candidates require manual review.");
   }
   if (items.some((item) => item.confidence < 0.6)) warnings.push("A quantity and unit price do not match the extended item amount.");
