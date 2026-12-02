@@ -245,7 +245,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   if (totalCents !== null && subtotalCents !== null) {
     const adjustmentCents = adjustments.reduce((sum, row) => sum + Math.round(Number(row.amount) * 100) * (row.type === "discount" ? -1 : 1), 0);
     const taxAlreadySeparate = adjustments.some((row) => row.type === "tax" || row.type === "vat");
-    const expected = subtotalCents + adjustmentCents - (taxAlreadySeparate ? Math.round(Number(tax ?? "0") * 100) : 0);
+    const expected = subtotalCents + adjustmentCents;
     const inclusive = subtotalCents + adjustments.filter((row) => row.type !== "tax" && row.type !== "vat").reduce((sum,row) => sum + Math.round(Number(row.amount)*100)*(row.type === "discount" ? -1 : 1),0);
     if (Math.abs(totalCents - expected) > 2 && Math.abs(totalCents - inclusive) > 2) warnings.push("Subtotal, adjustments, and total do not reconcile.");
   }
