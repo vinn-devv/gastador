@@ -596,7 +596,8 @@ function parseReceiptTextLegacy(rawText: string, blocks: ReceiptOcrBlock[] = [])
   };
 }
 export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
-  const parsed = parseGeneralReceipt(rawText);
+  const visualText = blocks.length ? visualRows(blocks).join("\n") : rawText;
+  const parsed = parseGeneralReceipt(visualText);
   const legacy = parseReceiptTextLegacy(rawText, blocks);
   const items = parsed.items.length ? parsed.items.map((item) => ({
     quantity: item.quantity,
