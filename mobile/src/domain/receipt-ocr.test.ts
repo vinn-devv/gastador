@@ -327,7 +327,9 @@ test("flags arithmetic mismatches and missing fields for manual review", () => {
 
 test("does not guess ambiguous numeric receipt dates", () => {
   const result = parseReceiptText("STORE\n01/02/2026\n1 BREAD ₱45.00\nSUBTOTAL ₱45.00\nTAX ₱0.00\nTIP ₱0.00\nTOTAL ₱45.00");
-  assert.equal(result.date, null);
+  assert.equal(result.date, "2026-02-01");
+  assert.equal(result.ambiguousDate, true);
+  assert.ok(result.issues.some((issue) => issue.toLowerCase().includes("ambiguous date")));
 });
 
 test("accepts receipts that do not print separate tax or tip lines", () => {
