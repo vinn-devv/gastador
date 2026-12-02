@@ -325,7 +325,7 @@ test("flags arithmetic mismatches and missing fields for manual review", () => {
   assert.ok(result.retakeTip);
 });
 
-test("does not guess ambiguous numeric receipt dates", () => {
+test("resolves ambiguous numeric receipt dates with the Philippine locale and flags them for confirmation", () => {
   const result = parseReceiptText("STORE\n01/02/2026\n1 BREAD ₱45.00\nSUBTOTAL ₱45.00\nTAX ₱0.00\nTIP ₱0.00\nTOTAL ₱45.00");
   assert.equal(result.date, "2026-02-01");
   assert.equal(result.ambiguousDate, true);
