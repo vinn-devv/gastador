@@ -260,8 +260,10 @@ const styles = StyleSheet.create({
   summary: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 0,
-    paddingVertical: 14,
+    borderWidth: 1,
+    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
   },
   summaryItem: { flex: 1, gap: 4 },
   summaryValue: {
@@ -283,7 +285,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 22,
     paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingTop: 18,
+    paddingBottom: 14,
   },
   cycleRow: {
     minHeight: 48,
