@@ -49,6 +49,9 @@ export interface ReceiptExtraction {
   confidence: "high" | "medium" | "low";
   reasons: string[];
   candidates: ReceiptTotalCandidate[];
+  adjustments: { id: string; type: string; label: string; amount: string; sourceLines: number[] }[];
+  warnings: string[];
+  suspiciousRows: string[];
 }
 
 const LABELS = [
@@ -492,7 +495,7 @@ function parseDescription(lines: string[]): string | null {
   return items.length ? [...new Set(items)].slice(0, 5).join(", ") : null;
 }
 
-export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
+function parseReceiptTextLegacy(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
   const textLines = rawText.split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
   const blockLines = blocks.length ? visualRows(blocks) : [];
   const blockParsed = blockLines.length ? parseAmount(blockLines) : null;
@@ -588,5 +591,52 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     confidence: parsed.confidence,
     reasons: parsed.reasons,
     candidates: parsed.candidates,
+  };
+}
+import { parseGeneralReceipt } from "./receipt-parser";
+
+export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
+  const parsed = parseGeneralReceipt(rawText);
+  const legacy = parseReceiptTextLegacy(rawText, blocks);
+  const items = parsed.items.length ? parsed.items.map((item) => ({
+    quantity: item.quantity,
+    name: item.name,
+    unitPrice: item.unitPrice ?? (item.quantity ? (Number(item.amount) / item.quantity).toFixed(2) : item.amount),
+    lineTotal: item.amount,
+  })) : legacy.items;
+  const schemaItems: ReceiptSchemaItem[] = items.map((item) => ({
+    name: item.name,
+    quantity: item.quantity,
+    amount: Number(item.lineTotal),
+    category: parseItemCategory(item.name),
+    uncertain: parsed.status === "needs_review" || item.confidence !== undefined,
+  }));
+  const issues = [...new Set([...parsed.warnings, ...(!parsed.subtotal ? ["Subtotal is missing or unreadable, so item arithmetic cannot be verified."] : [])])];
+  const candidates = parsed.totalCandidates.map((candidate) => ({ amount: candidate.amount, score: candidate.priority * 25, label: candidate.label, reasons: ["Matched summary total label"] }));
+  const confidence = parsed.confidence >= 0.8 ? "high" : parsed.confidence >= 0.55 ? "medium" : "low";
+  const status: ReceiptExtraction["status"] = !parsed.items.length && !parsed.total ? "unreadable" : issues.length ? "partial" : "ok";
+  return {
+    ...legacy,
+    status,
+    currency: parsed.currency ?? legacy.currency,
+    schemaItems,
+    needsReview: status !== "ok" || parsed.status === "needs_review",
+    issues,
+    confidenceScore: parsed.confidence,
+    retakeTip: status === "ok" ? null : "Review the highlighted receipt rows and correct any uncertain values.",
+    amount: parsed.total ?? legacy.amount,
+    subtotal: parsed.subtotal ?? legacy.subtotal,
+    tax: parsed.tax ?? legacy.tax,
+    tip: parsed.adjustments.find((row) => row.type === "tip" || row.type === "service_charge")?.amount ?? legacy.tip,
+    discount: parsed.adjustments.find((row) => row.type === "discount")?.amount ?? legacy.discount,
+    items,
+    merchant: parsed.merchant !== "Unknown merchant" ? parsed.merchant : legacy.merchant,
+    date: parsed.date ?? legacy.date,
+    confidence,
+    reasons: parsed.warnings,
+    candidates: candidates.length ? candidates : legacy.candidates,
+    adjustments: parsed.adjustments,
+    warnings: parsed.warnings,
+    suspiciousRows: parsed.suspiciousRows,
   };
 }
