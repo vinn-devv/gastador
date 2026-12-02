@@ -482,9 +482,16 @@ function isValidIsoDate(value: string): boolean {
 }
 
 function parseMerchant(lines: string[]): string | null {
-  const ignored = /\b(receipt|invoice|official receipt|vat reg|tin|cashier|manager|terminal|date|time|store no|tel\.?|phone|city index|thank you|mediamodifier|modif\.ai)\b/i;
-  const candidate = lines.slice(0, 8).find((line) =>
-    line.length >= 3 && line.length <= 48 && !/\d/.test(line) && !ignored.test(line) && /[a-z]{3}/i.test(line),
+  const ignored = /\b(receipt|invoice|official receipt|vat reg|tin|cashier|manager|terminal|date|time|store|register|tel\.?|phone|city index|thank you|mediamodifier|modif\.ai)\b/i;
+  const candidate = lines.slice(0, 5).find((line) =>
+    line.length >= 3 &&
+    line.length <= 48 &&
+    !/\d/.test(line) &&
+    !isAddressLikeLine(line) &&
+    !/^city[\s,].*\b(?:state|province)\b.*\bzip\b/i.test(line) &&
+    !/^\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/.test(line) &&
+    !ignored.test(line) &&
+    /[a-z]{3}/i.test(line),
   );
   return candidate ?? null;
 }
@@ -532,8 +539,8 @@ function parseReceiptTextLegacy(rawText: string, blocks: ReceiptOcrBlock[] = [])
       }
     }
   }
-  const merchant = parseMerchant(textLines);
-  const address = textLines.find((line) => /\d/.test(line) && /\b(st|street|rd|road|ave|avenue|blvd|boulevard|way|city|ca)\b/i.test(line)) ?? null;
+  const merchant = parseMerchant(lines);
+  const address = lines.find((line) => /\d/.test(line) && /\b(st|street|rd|road|ave|avenue|blvd|boulevard|way|city|ca)\b/i.test(line)) ?? null;
   const schemaItems: ReceiptSchemaItem[] = parsed.items.map((item) => ({
     name: item.name,
     quantity: item.quantity,
