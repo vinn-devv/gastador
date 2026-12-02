@@ -24,6 +24,7 @@ type TabDescriptors = Record<string, { options: {
 } }>;
 
 const VISIBLE_TABS: (keyof TabParamList)[] = ["index", "activity", "insights", "settings"];
+const DOCK_SIDE_INSET = 8;
 
 function WalletTabItem({ focused, label, icon, onPress, accessibilityLabel }: { focused: boolean; label: string; icon: ReactNode; onPress: () => void; accessibilityLabel: string }) {
   const [progress] = useState(() => new Animated.Value(focused ? 1 : 0));
@@ -106,7 +107,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
   const visibleRoutes = state.routes.filter((route) => VISIBLE_TABS.includes(route.name as (typeof VISIBLE_TABS)[number]));
   if (keyboardVisible) return null;
-  const barWidth = width - SHEET_GAP * 2;
+  const barWidth = width - DOCK_SIDE_INSET * 2;
   const centerX = barWidth / 2;
   const backgroundInset = 8;
   const backgroundBottom = dockHeight - backgroundInset;
@@ -229,9 +230,9 @@ const styles = StyleSheet.create({
   menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: 12, zIndex: 4 },
   menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 16, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
   menuText: { color: "#1E40AF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
-  dock: { position: "absolute", left: SHEET_GAP, right: SHEET_GAP, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
+  dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
   barSurface: { width: "100%", backgroundColor: "transparent", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
-  tabsRow: { position: "absolute", left: 0, right: 0, height: 72, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
+  tabsRow: { position: "absolute", left: 0, right: 0, height: 72, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
   tab: { flex: 1, minWidth: 0, minHeight: 52, alignItems: "center", justifyContent: "center", paddingTop: 3 },
   tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
   centerSlot: { flex: 1, minWidth: 0, height: 52 },
