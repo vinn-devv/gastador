@@ -79,11 +79,8 @@ export default function ScanScreen() {
         return;
       }
       const amount = parsed.amount ?? "";
-      const cents = amount ? parseMoney(amount) : null;
-      if (!rawText.trim() || cents === null || cents <= 0) {
-        const diagnosticText = rawText.trim().slice(0, 1400);
-        setError("Gastador couldn't identify a reliable receipt total. No expense was saved.\n\nOCR text detected:\n" +
-          (diagnosticText || "(No text detected)") + (rawText.length > 1400 ? "\n…(text shortened)" : ""));
+      if (!rawText.trim()) {
+        setError("No text was detected in this receipt. Please retake the photo or choose another image.");
         return;
       }
       const nextReview: ReviewState = {
