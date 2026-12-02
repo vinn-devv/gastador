@@ -327,17 +327,22 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const itemEnd = summaryIndex < 0 ? lines.length : summaryIndex;
   const firstPricedIndex = lines.findIndex((line, index) =>
     index < itemEnd && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
-  const precedingTextLines = firstPricedIndex < 0 ? [] : lines
-    .map((line, index) => ({ line, index }))
-    .filter(({ line, index }) => index < firstPricedIndex && !isMetadata(line) && !isSummary(line) &&
-      moneyFromLine(line, locale) === null && /[A-Za-z]{3,}/.test(line));
-  const firstPriceIsAmountOnly = firstPricedIndex >= 0 && !/[A-Za-z]{2}/.test(lines[firstPricedIndex]);
-  const splitItemNameIndex = precedingTextLines.length >= 2
-    ? precedingTextLines[1].index
-    : firstPriceIsAmountOnly && precedingTextLines.length === 1
-      ? precedingTextLines[0].index
-      : -1;
-  const firstItemIndex = splitItemNameIndex >= 0 ? splitItemNameIndex : firstPricedIndex;
+  let wrappedNameStart = -1;
+  if (firstPricedIndex > 1) {
+    let cursor = firstPricedIndex - 1;
+    const textRun: number[] = [];
+    while (cursor >= 0 && !isMetadata(lines[cursor]) && !isSummary(lines[cursor]) &&
+      moneyFromLine(lines[cursor], locale) === null && /[A-Za-z]{3,}/.test(lines[cursor])) {
+      textRun.unshift(cursor);
+      cursor -= 1;
+    }
+    if (textRun.length >= 2) wrappedNameStart = textRun[1];
+    else if (textRun.length === 1 && firstPricedIndex > 0 &&
+      (isMetadata(lines[firstPricedIndex - 2] ?? "") || firstPricedIndex - 2 < 0)) {
+      wrappedNameStart = textRun[0];
+    }
+  }
+  const firstItemIndex = wrappedNameStart >= 0 ? wrappedNameStart : firstPricedIndex;
   const merchantCandidates = lines
     .map((line, index) => ({ line, index }))
     .filter(({ line, index }) => index < (firstItemIndex >= 0 ? firstItemIndex : itemEnd) &&
