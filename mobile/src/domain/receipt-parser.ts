@@ -331,7 +331,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   if (firstPricedIndex >= 0) {
     let cursor = firstPricedIndex - 1;
     let prefixCount = 0;
-    while (cursor >= 0 && prefixCount < 3) {
+    while (cursor > 0 && prefixCount < 3) {
       const candidate = lines[cursor];
       if (!candidate || isMetadata(candidate) || isSummary(candidate) || moneyFromLine(candidate, locale) !== null ||
         /^\s*(?:(?:qty|quantity)\s*[:=]?\s*)?\d{1,3}\s*(?:x|×|@)\b/i.test(candidate) ||
