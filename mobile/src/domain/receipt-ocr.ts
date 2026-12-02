@@ -625,7 +625,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     status,
     currency: parsed.currency ?? legacy.currency,
     schemaItems,
-    needsReview: status !== "ok" || parsed.status === "needs_review",
+    needsReview: status !== "ok",
     issues,
     confidenceScore: effectiveConfidence,
     retakeTip: status === "ok" ? null : "Review the highlighted receipt rows and correct any uncertain values.",
