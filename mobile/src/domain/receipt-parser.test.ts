@@ -64,7 +64,7 @@ test("accepts tax-inclusive totals with VAT breakdown", () => {
 test("marks a subtotal mismatch for review and identifies suspicious item rows", () => {
   const result = parseGeneralReceipt(["Store", "Bread 45.00", "SUBTOTAL 50.00", "TOTAL 50.00"].join("\n"));
   assert.equal(result.status, "needs_review");
-  assert.ok(result.warnings.some((warning) => warning.includes("reconcile")));
+  assert.ok(result.warnings.some((warning) => warning.includes("does not match")));
   assert.ok(result.suspiciousRows.length > 0);
 });
 
@@ -159,4 +159,15 @@ test("reports quantity and unit price disagreement as suspicious", () => {
   ].join("\\n"));
   assert.ok(result.warnings.some((warning) => warning.toLowerCase().includes("unit price")));
   assert.ok(result.suspiciousRows.length > 0);
+});
+
+test("recognizes comma-grouped thousands without merging space-separated quantity digits", () => {
+  const result = parseGeneralReceipt(["Market", "Rice P 1,000", "SUBTOTAL P 1,000", "TOTAL P 1,000"].join("\\n"));
+  assert.equal(result.items[0].amount, "1000.00");
+  assert.equal(result.total, "1000.00");
+});
+
+test("does not turn unrelated spaced digit groups into a single price", () => {
+  const result = parseGeneralReceipt(["Store", "Store 5759 Register 4", "Bread 25.00", "TOTAL 25.00"].join("\\n"));
+  assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
 });
