@@ -512,7 +512,7 @@ export default function HomeScreen() {
                   </>}
                 </RNAnimated.Text>
               </Pressable>
-              <Pressable onPress={() => router.push("/new-cycle")} accessibilityRole="button" accessibilityLabel="Add allowance" accessibilityHint="Opens the form to add an allowance." hitSlop={8} style={styles.addAllowanceButton}>
+              <Pressable onPress={() => router.push("/new-cycle")} accessibilityRole="button" accessibilityLabel="Add money" accessibilityHint="Opens the form to add money to your allowance." hitSlop={8} style={styles.addMoneyButton}>
                 <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#2563EB" size={22} />
               </Pressable>
             </View>
@@ -622,7 +622,9 @@ export default function HomeScreen() {
                           Your latest spending activity
                         </ThemedText>
                       </View>
-
+                      <Pressable onPress={() => router.push("/expenses")} accessibilityRole="link" accessibilityLabel="See all expenses" hitSlop={8} style={styles.seeAllLink}>
+                        <ThemedText style={styles.seeAllText}>See all expenses</ThemedText>
+                      </Pressable>
                     </View>
 
                     {loadError ? (
@@ -735,11 +737,10 @@ export default function HomeScreen() {
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
                                   stroke="#FDE047"
-                                  strokeWidth={28}
-                                  opacity={0.28}
+                                  strokeWidth={34}
                                   fill="none"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-                                  animatedProps={ringAnimatedProps}
+                                  animatedProps={glowRingAnimatedProps}
                                 />
                                 <AnimatedCircle
                                   cx={RING_SIZE / 2}
@@ -878,7 +879,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   balanceAmountRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12 },
-  addAllowanceButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 4 },
+  addMoneyButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 4 },
   balanceAmount: {
     color: "#FFFFFF",
     textAlign: "center",
@@ -1024,6 +1025,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 17,
   },
+  seeAllLink: { minHeight: 36, justifyContent: "center", paddingHorizontal: 4 },
+  seeAllText: { color: "#2563EB", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   sectionTitle: {
     color: "#202A35",
     fontFamily: "IBMPlexSans_700Bold",
