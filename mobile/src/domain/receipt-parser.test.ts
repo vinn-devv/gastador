@@ -41,7 +41,7 @@ test("keeps a wrapped item name that begins the receipt out of merchant detectio
     "Bread 85.00",
     "SUBTOTAL 85.00",
     "TOTAL 85.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.equal(result.merchant, "Unknown merchant");
   assert.equal(result.items[0].name, "Organic Whole Grain Bread");
   assert.deepEqual(result.items[0].sourceLines, [0, 1]);
@@ -55,7 +55,7 @@ test("detects a real merchant header above a wrapped item name", () => {
     "Bread 85.00",
     "SUBTOTAL 85.00",
     "TOTAL 85.00",
-  ].join("\\n"));
+  ].join("\n"));
   assert.equal(result.merchant, "Local Shop");
   assert.equal(result.items[0].name, "Organic Whole Grain Bread");
   assert.deepEqual(result.items[0].sourceLines, [1, 2]);
