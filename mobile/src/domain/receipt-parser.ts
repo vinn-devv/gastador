@@ -351,9 +351,9 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const merchantCandidate = merchantCandidates[0]?.line ?? null;
   const merchantCandidateIndex = merchantCandidates[0]?.index ?? -1;
   const merchant = merchantCandidate ?? "Unknown merchant";
-  const headerEnd = firstItemIndex >= 0
-    ? firstItemIndex
-    : Math.min(itemEnd, Math.max(merchantCandidateIndex + 1, 0));
+  const headerEnd = merchantCandidateIndex >= 0
+    ? merchantCandidateIndex + 1
+    : Math.min(itemEnd, Math.max(firstItemIndex, 0));
   const items: GeneralReceiptItem[] = [];
   const suspiciousRows: string[] = [];
   let pendingName = "";
