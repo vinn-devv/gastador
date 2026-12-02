@@ -88,15 +88,7 @@ export default function ActivityScreen() {
   const total = filtered.reduce((sum, item) => sum + item.amountCentavos, 0);
 
   return (
-    <ScreenLayout title="Activity" subtitle="Your complete spending history." insetSheet>
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]}
-      showsVerticalScrollIndicator={false}
-    >
-
-
-      <TextInput
+    <ScreenLayout title="Activity" subtitle="Your complete spending history." insetSheet headerAccessory={<TextInput
         value={query}
         onChangeText={setQuery}
         placeholder="Search merchant, category, or note"
@@ -111,7 +103,15 @@ export default function ActivityScreen() {
           },
         ]}
         accessibilityLabel="Search expenses"
-      />
+      />}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]}
+      showsVerticalScrollIndicator={false}
+    >
+
+
+
 
       <View
         style={[
@@ -209,7 +209,7 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   rowRule: { width: 3, height: 34, borderRadius: 2 },
   screen: { flex: 1 },
-  content: { paddingHorizontal: 22, paddingTop: 10, paddingBottom: 24 },
+  content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24 },
   header: { gap: 3, marginBottom: 20 },
   title: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 30, lineHeight: 36 },
   search: {
