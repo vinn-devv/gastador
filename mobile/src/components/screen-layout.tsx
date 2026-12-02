@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   backButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center", marginLeft: -8 },
   title: { color: "#FFFFFF", fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 30, lineHeight: 38 },
   subtitle: { color: "#FFFFFF", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14, lineHeight: 20 },
-  insetSheet: { marginHorizontal: 12, marginBottom: SHEET_GAP, borderRadius: 24 },
+  insetSheet: { marginHorizontal: 12, marginBottom: SHEET_GAP, borderRadius: 28 },
   sheet: {
     flex: 1,
     minHeight: 0,
