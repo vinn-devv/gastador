@@ -611,7 +611,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     category: parseItemCategory(item.name),
     uncertain: parsed.status === "needs_review",
   }));
-  const issues = [...new Set([...parsed.warnings, ...(!parsed.subtotal ? ["Subtotal is missing or unreadable, so item arithmetic cannot be verified."] : [])])];
+  const issues = [...new Set(parsed.warnings)];
   const candidates = parsed.totalCandidates.map((candidate) => ({ amount: candidate.amount, score: candidate.priority * 25, label: candidate.label, reasons: ["Matched summary total label"] }));
   const confidence = parsed.confidence >= 0.8 ? "high" : parsed.confidence >= 0.55 ? "medium" : "low";
   const status: ReceiptExtraction["status"] = !parsed.items.length && !parsed.total ? "unreadable" : issues.length ? "partial" : "ok";
