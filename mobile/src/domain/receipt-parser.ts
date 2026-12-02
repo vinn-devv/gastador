@@ -47,7 +47,7 @@ export interface GeneralReceiptOptions {
 type MoneyToken = { raw: string; amount: string; start: number; end: number; hasCurrency: boolean; hasDecimal: boolean };
 type ItemCandidate = { amount: string | null; name: string; quantity: number; unitPrice: string | null; score: number; sourceLines: number[]; unitMismatch: boolean };
 
-const SUMMARY = /\b(sub\s*total|sub-total|grand\s*total|total\s*(?:due|payable|amount|sales)?|amount\s*(?:due|paid|payable)|amt\s*due|balance\s*(?:due|to pay)|vat|vatable\s*sales|vat\s*exempt|zero\s*rated|sales\s*tax|tax|gst|service\s*charge|service\s*fee|gratuity|tip|discount|senior\s*(?:citizen)?|pwd|sc\s*discount|promo|cash|tender|change|rounding|sukli|kabuuan|halaga\s*ng\s*babayaran|buwis|diskwento|serbisyo)\b/i;
+const SUMMARY = /\b(sub\s*total|sub-total|grand\s*total|invoice\s*total|net\s*amount|total\s*(?:due|payable|amount|sales)?|amount\s*(?:due|paid|payable|to\s*pay)|amt\s*due|balance\s*(?:due|to pay)|vat|vatable\s*sales|vat\s*exempt|zero\s*rated|sales\s*tax|tax|gst|service\s*charge|service\s*fee|gratuity|tip|discount|senior\s*(?:citizen)?|pwd|sc\s*discount|promo|cash|tender|change|rounding|sukli|kabuuan|halaga\s*ng\s*babayaran|buwis|diskwento|serbisyo)\b/i;
 const META = /\b(branch|register|terminal|cashier|order|table|tel|telephone|address|tin|invoice|\bsi\b|\bor\b|card|approval|reference|ref|date|time|phone|customer|receipt|official|transaction|batch|auth|member|loyalty|vat reg|serial)\b/i;
 const DATE_RE = /\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2})\b/i;
 const MONEY_RE = /(?<![A-Za-z])(?:\(\s*)?(?:(?:₱|PHP\b|USD\b|US\$|P(?=\s*[0-9OQIl|S])|\$|€|£)\s*)?-?\s*(?:[0-9OQIl|S]{1,3}(?:,[0-9OQIl|S]{3})+(?:\.[0-9OQIl|S]{1,2})?|[0-9OQIl|S]{1,3}(?:\.[0-9OQIl|S]{3})+,[0-9OQIl|S]{1,2}|[0-9OQIl|S]+(?:[.,][0-9OQIl|S]{1,2})?)(?:\s*\))?-?(?![A-Za-z])/gi;
@@ -132,7 +132,7 @@ function isSummary(line: string): boolean {
 function labelType(line: string): ReceiptAdjustmentType | "subtotal" | "total" | null {
   const value = normalizeLabel(line.toLowerCase());
   if (/\b(vatable\s*sales|vat\s*exempt(?:\s*sales)?|zero\s*rated(?:\s*sales)?)\b/i.test(value)) return null;
-  if (/grand\s*total|total\s*(due|payable|amount)|amount\s*(due|paid|payable)|amt\s*due|balance\s*(due|to pay)|kabuuan|halaga\s*ng\s*babayaran/i.test(value)) return "total";
+  if (/grand\s*total|invoice\s*total|net\s*amount|total\s*(due|payable|amount)|amount\s*(due|paid|payable|to\s*pay)|amt\s*due|balance\s*(due|to pay)|kabuuan|halaga\s*ng\s*babayaran/i.test(value)) return "total";
   if (/\bsub\s*total\b/i.test(value)) return "subtotal";
   if (/\b(vat\s*(?:amount|payable)?|sales\s*tax|\btax\b|gst|buwis)\b/i.test(value)) return "tax";
   if (/\b(service\s*charge|service\s*fee|serbisyo)\b/i.test(value)) return "service_charge";
@@ -381,7 +381,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
       continue;
     }
     if (type === "total") {
-      const priority = /grand\s*total|amount\s*due|total\s*due|total\s*payable|balance\s*due|kabuuan/i.test(normalizeLabel(line)) ? 4 : 3;
+      const priority = /grand\s*total|invoice\s*total|net\s*amount|amount\s*due|amount\s*to\s*pay|total\s*due|total\s*payable|balance\s*due|balance\s*to\s*pay|kabuuan/i.test(normalizeLabel(line)) ? 4 : 3;
       totalCandidates.push({ label: line, amount, priority });
       continue;
     }
