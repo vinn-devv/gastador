@@ -23,6 +23,46 @@ test("joins a wrapped item name to its priced continuation", () => {
   assert.equal(result.items[0].name, "Organic Whole Grain Bread");
 });
 
+test("joins a two-line wrapped item name and preserves both source lines", () => {
+  const result = parseGeneralReceipt(["Local Shop", "Organic Whole Grain", "Bread 85.00", "SUBTOTAL 85.00", "TOTAL 85.00"].join("\n"));
+  assert.equal(result.items[0].name, "Organic Whole Grain Bread");
+  assert.deepEqual(result.items[0].sourceLines, [1, 2]);
+});
+
+test("joins a three-line wrapped item name in reading order", () => {
+  const result = parseGeneralReceipt(["Local Shop", "Organic", "Whole Grain", "Bread 85.00", "SUBTOTAL 85.00", "TOTAL 85.00"].join("\n"));
+  assert.equal(result.items[0].name, "Organic Whole Grain Bread");
+  assert.deepEqual(result.items[0].sourceLines, [1, 2, 3]);
+});
+
+test("joins wrapped names above a separate quantity and unit price line", () => {
+  const result = parseGeneralReceipt([
+    "Local Restaurant",
+    "Chicken",
+    "Meal",
+    "2 x 45.00",
+    "90.00",
+    "SUBTOTAL 90.00",
+    "TOTAL 90.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.unitPrice, item.amount]), [
+    ["Chicken Meal", 2, "45.00", "90.00"],
+  ]);
+  assert.deepEqual(result.items[0].sourceLines, [1, 2, 3, 4]);
+});
+
+test("does not join metadata above an item into its name", () => {
+  const result = parseGeneralReceipt([
+    "Local Shop",
+    "Register 4",
+    "Bread 85.00",
+    "SUBTOTAL 85.00",
+    "TOTAL 85.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
+  assert.deepEqual(result.items[0].sourceLines, [2]);
+});
+
 test("recognizes Philippine VAT receipt rows without treating VAT sales bases as tax", () => {
   const result = parseGeneralReceipt(["Retail Store", "Milk P 100.00", "VATable Sales P 89.29", "VAT Amount P 10.71", "SUBTOTAL P 100.00", "TOTAL P 100.00"].join("\n"));
   assert.equal(result.currency, "PHP");
