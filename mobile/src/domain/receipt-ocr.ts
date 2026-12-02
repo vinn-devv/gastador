@@ -49,9 +49,9 @@ export interface ReceiptExtraction {
   confidence: "high" | "medium" | "low";
   reasons: string[];
   candidates: ReceiptTotalCandidate[];
-  adjustments: { id: string; type: string; label: string; amount: string; sourceLines: number[] }[];
-  warnings: string[];
-  suspiciousRows: string[];
+  adjustments?: { id: string; type: string; label: string; amount: string; sourceLines: number[] }[];
+  warnings?: string[];
+  suspiciousRows?: string[];
 }
 
 const LABELS = [
@@ -609,7 +609,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     quantity: item.quantity,
     amount: Number(item.lineTotal),
     category: parseItemCategory(item.name),
-    uncertain: parsed.status === "needs_review" || item.confidence !== undefined,
+    uncertain: parsed.status === "needs_review",
   }));
   const issues = [...new Set([...parsed.warnings, ...(!parsed.subtotal ? ["Subtotal is missing or unreadable, so item arithmetic cannot be verified."] : [])])];
   const candidates = parsed.totalCandidates.map((candidate) => ({ amount: candidate.amount, score: candidate.priority * 25, label: candidate.label, reasons: ["Matched summary total label"] }));
