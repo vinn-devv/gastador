@@ -113,7 +113,8 @@ function isAddressLine(line: string): boolean {
   const words = line.match(/[A-Za-z]{2,}/g) ?? [];
   const postalAtEnd = /\b\d{4,6}(?:-\d{4})?\s*$/.test(line);
   const addressTerm = /\b(st|street|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|city|province|state|county|district|highway|hwy|barangay|brgy)\b/i.test(line);
-  return postalAtEnd && (words.length >= 3 || addressTerm || line.includes(","));
+  return (postalAtEnd && (words.length >= 3 || addressTerm || line.includes(","))) ||
+    (addressTerm && words.length >= 2) || (line.includes(",") && words.length >= 3);
 }
 
 function isMetadata(line: string): boolean {
