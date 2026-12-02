@@ -331,10 +331,12 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
     .map((line, index) => ({ line, index }))
     .filter(({ line, index }) => index < firstPricedIndex && !isMetadata(line) && !isSummary(line) &&
       moneyFromLine(line, locale) === null && /[A-Za-z]{3,}/.test(line));
-  const precedingItemText = precedingTextLines.filter(({ index }) => index > (precedingTextLines[0]?.index ?? -1));
-  const splitItemNameIndex = precedingItemText.length
-    ? precedingItemText[precedingItemText.length - 1].index
-    : -1;
+  const firstPriceIsAmountOnly = firstPricedIndex >= 0 && !/[A-Za-z]{2}/.test(lines[firstPricedIndex]);
+  const splitItemNameIndex = precedingTextLines.length >= 2
+    ? precedingTextLines[1].index
+    : firstPriceIsAmountOnly && precedingTextLines.length === 1
+      ? precedingTextLines[0].index
+      : -1;
   const firstItemIndex = splitItemNameIndex >= 0 ? splitItemNameIndex : firstPricedIndex;
   const merchantCandidates = lines
     .map((line, index) => ({ line, index }))
