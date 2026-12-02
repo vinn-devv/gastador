@@ -82,8 +82,9 @@ export default function ScanScreen() {
       const cents = amount ? parseMoney(amount) : null;
       if (!rawText.trim() || cents === null || cents <= 0) {
         const diagnosticText = rawText.trim().slice(0, 1400);
-        setError("Gastador couldn't identify a receipt total. No expense was saved.\n\nOCR text detected:\n" +
+        setError("Gastador couldn't identify a reliable receipt total. No expense was saved.\n\nOCR text detected:\n" +
           (diagnosticText || "(No text detected)") + (rawText.length > 1400 ? "\n…(text shortened)" : ""));
+        return;
       }
       const nextReview: ReviewState = {
         amount,
