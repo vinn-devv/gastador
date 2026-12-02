@@ -203,3 +203,18 @@ test("does not promote the first split item name to merchant when header contain
   assert.equal(result.merchant, "Unknown merchant");
   assert.deepEqual(result.items.map((item) => [item.name, item.amount]), [["French Fries", "3.49"]]);
 });
+
+test("skips BIR VAT registration metadata when locating the item and summary zones", () => {
+  const result = parseGeneralReceipt([
+    "PHILIPPINE RETAIL STORE",
+    "VAT REG TIN: 123-456-789-000",
+    "OR No. 0000123456",
+    "Bread P 50.00",
+    "SUBTOTAL P 50.00",
+    "VAT Amount P 5.36",
+    "TOTAL P 50.00",
+  ].join("\n"));
+  assert.equal(result.merchant, "PHILIPPINE RETAIL STORE");
+  assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
+  assert.equal(result.total, "50.00");
+});
