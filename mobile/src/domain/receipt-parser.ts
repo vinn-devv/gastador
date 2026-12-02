@@ -91,6 +91,9 @@ function moneyTokens(line: string, locale: NonNullable<GeneralReceiptOptions["lo
   return [...line.matchAll(MONEY_RE)].flatMap((match) => {
     const raw = match[0].trim();
     const start = match.index ?? 0;
+    const end = start + match[0].length;
+    const after = line.slice(end);
+    if (!/\d/.test(raw) || (raw.endsWith("-") && /^[A-Za-z]/.test(after))) return [];
     const hasCurrency = /₱|\bPHP\b|\bUSD\b|US\$|(?<![A-Za-z])P(?=\s*[0-9OQIl|S])|[$€£]/i.test(raw);
     const hasDecimal = /[.,][0-9OQIl|S]{1,2}\s*\)?-?$/.test(raw);
     const amount = normalizeNumeric(raw, locale);
