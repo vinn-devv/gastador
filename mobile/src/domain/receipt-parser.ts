@@ -462,7 +462,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   if (!merchantCandidate) warnings.push("Merchant name could not be identified from the receipt header.");
   if (!items.length) warnings.push("No confidently identified purchased items were found.");
   if (!totalCandidates.length) warnings.push("No reliable final total was identified.");
-  if (dateTime.ambiguous) warnings.push("The numeric receipt date is ambiguous; confirm the interpreted date.");
+  if (dateTime.ambiguous) warnings.push("Ambiguous date format detected; confirm the interpreted date.");
   if (new Set(totalCandidatesSorted.map((candidate) => candidate.amount)).size > 1) {
     warnings.push("Conflicting final-total candidates require manual review.");
   }
