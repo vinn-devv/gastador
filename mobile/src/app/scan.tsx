@@ -41,6 +41,10 @@ type ReviewState = {
   extractionIssues: string[];
   retakeTip: string | null;
   needsReview: boolean;
+  ambiguousDate: boolean;
+  adjustments: NonNullable<ReceiptExtraction["adjustments"]>;
+  warnings: string[];
+  suspiciousRows: string[];
 };
 
 export default function ScanScreen() {
@@ -104,6 +108,10 @@ export default function ScanScreen() {
         extractionIssues: parsed.issues,
         retakeTip: parsed.retakeTip,
         needsReview: parsed.needsReview,
+        ambiguousDate: parsed.ambiguousDate ?? false,
+        adjustments: parsed.adjustments ?? [],
+        warnings: parsed.warnings ?? parsed.issues,
+        suspiciousRows: parsed.suspiciousRows ?? [],
       };
       router.push({ pathname: "/receipt-review", params: { review: JSON.stringify(nextReview), receiptUri: uri } });
     } catch (ocrError) {
