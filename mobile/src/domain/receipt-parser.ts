@@ -50,7 +50,7 @@ type ItemCandidate = { amount: string | null; name: string; quantity: number; un
 const SUMMARY = /\b(sub\s*total|sub-total|grand\s*total|invoice\s*total|net\s*amount|total\s*(?:due|payable|amount|sales)?|amount\s*(?:due|paid|payable|to\s*pay)|amt\s*due|balance\s*(?:due|to pay)|vat|vatable\s*sales|vat\s*exempt|zero\s*rated|sales\s*tax|tax|gst|service\s*charge|service\s*fee|gratuity|tip|discount|senior\s*(?:citizen)?|pwd|sc\s*discount|promo|cash|tender|change|rounding|sukli|kabuuan|halaga\s*ng\s*babayaran|buwis|diskwento|serbisyo)\b/i;
 const META = /\b(branch|register|terminal|cashier|order|table|tel|telephone|address|tin|invoice|\bsi\b|\bor\b|card|approval|reference|ref|date|time|phone|customer|receipt|official|transaction|batch|auth|member|loyalty|vat reg|serial)\b/i;
 const DATE_RE = /\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2})\b/i;
-const MONEY_RE = /(?<![A-Za-z])(?:\(\s*)?(?:(?:₱|PHP\b|USD\b|US\$|P(?=\s*[0-9OQIl|S])|\$|€|£)\s*)?-?\s*(?:[0-9OQIl|S]{1,3}(?:,[0-9OQIl|S]{3})+(?:\.[0-9OQIl|S]{1,2})?|[0-9OQIl|S]{1,3}(?:\.[0-9OQIl|S]{3})+,[0-9OQIl|S]{1,2}|[0-9OQIl|S]+(?:[.,][0-9OQIl|S]{1,2})?)(?:\s*\))?-?(?![A-Za-z])/gi;
+const MONEY_RE = /(?<![A-Za-z])(?:\(\s*)?(?:(?:₱|PHP\b|USD\b|US\$|P(?=\s*[0-9OQIl|S])|\$|€|£)\s*)?-?\s*(?:[0-9OQIl|S]{1,3}(?:,[0-9OQIl|S]{3})+(?:\.[0-9OQIl|S]{1,2})?|[0-9OQIl|S]{1,3}(?:\.[0-9OQIl|S]{3})+(?:,[0-9OQIl|S]{1,2})?|[0-9OQIl|S]+(?:[.,][0-9OQIl|S]{1,2})?)(?:\s*\))?-?(?![A-Za-z])/gi;
 
 function normalizeReceiptLine(value: string): string {
   return value.normalize("NFKC").replace(/[‐‑‒–—]/g, "-").replace(/[，]/g, ",").replace(/\s+/g, " ").trim();
@@ -75,7 +75,7 @@ function normalizeNumeric(raw: string, locale: NonNullable<GeneralReceiptOptions
       : token.replace(/,/g, "");
   } else if (/^\d{1,3}(?:,\d{3})+$/.test(token)) {
     token = token.replace(/,/g, "");
-  } else if (/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(token)) {
+  } else if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(token)) {
     token = token.replace(/\./g, "").replace(",", ".");
   } else if (/^\d+,\d{1,2}$/.test(token)) {
     token = token.replace(",", ".");
