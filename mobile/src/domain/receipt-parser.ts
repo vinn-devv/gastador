@@ -318,7 +318,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const tolerance = options.reconciliationTolerance ?? 0.02;
   const lines = rawText.split(/\r?\n/).map(normalizeReceiptLine).filter(Boolean);
   const dateTime = parseDateAndTime(rawText, locale);
-  const summaryIndex = lines.findIndex(isSummary);
+  const summaryIndex = lines.findIndex((line) => isSummary(line) && !isMetadata(line));
   const itemEnd = summaryIndex < 0 ? lines.length : summaryIndex;
   const firstPricedIndex = lines.findIndex((line, index) =>
     index < itemEnd && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
