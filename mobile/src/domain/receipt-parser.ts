@@ -471,16 +471,18 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
     warnings.push("The sum of purchased item amounts does not match the printed subtotal.");
     items.forEach((item) => item.sourceLines.forEach((index) => suspiciousRows.push("line-" + index)));
   }
-  if (totalCents !== null && subtotalCents !== null) {
+  const arithmeticBase = subtotalCents ?? (items.length ? itemCents : null);
+  if (totalCents !== null && arithmeticBase !== null) {
     const signedAdjustment = (row: GeneralReceiptAdjustment) => {
       const cents = Math.round(Number(row.amount) * 100);
       return row.type === "discount" ? -Math.abs(cents) : row.type === "other" ? 0 : cents;
     };
-    const expectedExclusive = subtotalCents + adjustments.reduce((sum, row) => sum + signedAdjustment(row), 0);
-    const expectedInclusive = subtotalCents + adjustments.filter((row) => row.type !== "tax" && row.type !== "vat")
+    const expectedExclusive = arithmeticBase + adjustments.reduce((sum, row) => sum + signedAdjustment(row), 0);
+    const expectedInclusive = arithmeticBase + adjustments.filter((row) => row.type !== "tax" && row.type !== "vat")
       .reduce((sum, row) => sum + signedAdjustment(row), 0);
     if (Math.abs(totalCents - expectedExclusive) > 2 && Math.abs(totalCents - expectedInclusive) > 2) {
-      warnings.push("Subtotal, adjustments, and total do not reconcile.");
+      warnings.push("Item amounts, adjustments, and total do not reconcile.");
+      items.forEach((item) => item.sourceLines.forEach((index) => suspiciousRows.push("line-" + index)));
     }
   }
 
