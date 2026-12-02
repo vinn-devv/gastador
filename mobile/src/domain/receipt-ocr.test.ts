@@ -412,3 +412,15 @@ test("accepts VAT-inclusive totals when VAT is printed as a breakdown", () => {
   assert.equal(result.status, "ok");
   assert.equal(result.issues.length, 0);
 });
+
+test("does not fall back to a split item name as the receipt merchant", () => {
+  const result = parseReceiptText([
+    "Store: 5759 | Register 4",
+    "Date: 11/25/2025 Time: 10:30",
+    "French Fries",
+    "3.49",
+    "TOTAL 3.49",
+  ].join("\n"));
+  assert.equal(result.merchant, "Unknown merchant");
+  assert.deepEqual(result.items.map((item) => [item.name, item.lineTotal]), [["French Fries", "3.49"]]);
+});
