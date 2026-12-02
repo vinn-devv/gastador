@@ -32,6 +32,8 @@ import Reanimated, {
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
+  withSequence,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -273,6 +275,11 @@ export default function HomeScreen() {
   const [balanceLabelOpacity] = useState(() => new RNAnimated.Value(0));
   const [animatedRemaining, setAnimatedRemaining] = useState(0);
   const ringProgress = useSharedValue(0);
+  const glowPulse = useSharedValue(0.22);
+  const glowRingAnimatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, ringProgress.value))),
+    opacity: glowPulse.value,
+  }));
   const ringAnimatedProps = useAnimatedProps(() => {
     const raw = Math.max(0, Math.min(1, ringProgress.value));
     return { strokeDashoffset: RING_CIRCUMFERENCE * (1 - raw) };
@@ -401,6 +408,18 @@ export default function HomeScreen() {
       balanceLabelOpacity.stopAnimation();
     };
   }, [balanceLabelOpacity, balanceProgress, displayRemaining, loading]);
+
+  useEffect(() => {
+    glowPulse.set(withRepeat(
+      withSequence(
+        withTiming(0.42, { duration: 1450, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.18, { duration: 1450, easing: Easing.inOut(Easing.quad) }),
+      ),
+      -1,
+      false,
+    ));
+    return () => { glowPulse.set(0.22); };
+  }, [glowPulse]);
 
   useEffect(() => {
     ringProgress.set(withSpring(hasAllowance ? spentPercent / 100 : 0, {
