@@ -32,9 +32,6 @@ import Reanimated, {
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withSequence,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, LinearGradient, Path, Stop } from "react-native-svg";
@@ -729,8 +726,9 @@ export default function HomeScreen() {
                               cx={RING_SIZE / 2}
                               cy={RING_SIZE / 2}
                               r={RING_RADIUS}
-                              stroke="#F1F5F9"
+                              stroke="#E2E8F0"
                               strokeWidth={RING_STROKE}
+                              opacity={0.7}
                               fill="none"
                             />
                             {hasAllowance && rawSpentPercent > 0 ? (
