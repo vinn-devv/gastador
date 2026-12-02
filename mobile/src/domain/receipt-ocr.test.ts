@@ -424,3 +424,47 @@ test("does not fall back to a split item name as the receipt merchant", () => {
   assert.equal(result.merchant, "Unknown merchant");
   assert.deepEqual(result.items.map((item) => [item.name, item.lineTotal]), [["French Fries", "3.49"]]);
 });
+
+
+test("uses visual OCR order when raw receipt text is scrambled", () => {
+  const blocks: ReceiptOcrBlock[] = [
+    { text: "123 Main Street", boundingBox: { x: 0.2, y: 0.08, width: 0.4, height: 0.02 } },
+    { text: "City, State ZIP", boundingBox: { x: 0.2, y: 0.11, width: 0.4, height: 0.02 } },
+    { text: "(555) 555-5555", boundingBox: { x: 0.3, y: 0.14, width: 0.3, height: 0.02 } },
+    { text: "Store: 5759 Register: 17", boundingBox: { x: 0.2, y: 0.18, width: 0.5, height: 0.02 } },
+    { text: "Date: 11/25/2025 Time: 10:23 AM", boundingBox: { x: 0.2, y: 0.21, width: 0.6, height: 0.02 } },
+    { text: "Grilled Chicken Sandwich", boundingBox: { x: 0.12, y: 0.29, width: 0.5, height: 0.02 } },
+    { text: "$8.99", boundingBox: { x: 0.78, y: 0.29, width: 0.12, height: 0.02 } },
+    { text: "French Fries", boundingBox: { x: 0.12, y: 0.33, width: 0.35, height: 0.02 } },
+    { text: "$3.49", boundingBox: { x: 0.78, y: 0.33, width: 0.12, height: 0.02 } },
+    { text: "Soft Drink", boundingBox: { x: 0.12, y: 0.37, width: 0.35, height: 0.02 } },
+    { text: "$2.29", boundingBox: { x: 0.78, y: 0.37, width: 0.12, height: 0.02 } },
+    { text: "Subtotal", boundingBox: { x: 0.12, y: 0.43, width: 0.25, height: 0.02 } },
+    { text: "$14.77", boundingBox: { x: 0.78, y: 0.43, width: 0.12, height: 0.02 } },
+    { text: "Tax", boundingBox: { x: 0.12, y: 0.47, width: 0.12, height: 0.02 } },
+    { text: "$1.26", boundingBox: { x: 0.78, y: 0.47, width: 0.12, height: 0.02 } },
+    { text: "Total", boundingBox: { x: 0.12, y: 0.51, width: 0.12, height: 0.02 } },
+    { text: "$16.03", boundingBox: { x: 0.78, y: 0.51, width: 0.12, height: 0.02 } },
+    { text: "Payment Credit Card", boundingBox: { x: 0.2, y: 0.56, width: 0.5, height: 0.02 } },
+  ];
+  const scrambledText = [
+    "French Fries", "Soft Dr ink", "Subtotal", "Tax",
+    "Date: 11/25/2025 Time: 10:23 AM", "Grilled Chicken Sandwich",
+    "123 Main Street", "Total", "City, State ZIP",
+    "Store: 5759 Register: 17", "Payment", "(555) 555-5555",
+    "$8.99", "$3.49", "$2.29", "$14.77", "$1.26", "$16.03",
+    "Credit Card",
+  ].join("\n");
+  const result = parseReceiptText(scrambledText, blocks);
+  assert.equal(result.merchant, "Unknown merchant");
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.lineTotal]), [
+    ["Grilled Chicken Sandwich", 1, "8.99"],
+    ["French Fries", 1, "3.49"],
+    ["Soft Drink", 1, "2.29"],
+  ]);
+  assert.equal(result.subtotal, "14.77");
+  assert.equal(result.tax, "1.26");
+  assert.equal(result.amount, "16.03");
+  assert.equal(result.status, "partial");
+  assert.ok(result.issues.some((issue) => issue.includes("Merchant name could not be read")));
+});
