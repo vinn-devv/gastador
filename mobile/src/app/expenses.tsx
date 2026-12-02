@@ -25,6 +25,7 @@ import {
   type Transaction,
 } from "@/domain/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { SHEET_GAP } from "@/constants/layout";
 import { ScreenLayout } from "@/components/screen-layout";
 
@@ -106,13 +107,14 @@ export default function ActivityScreen() {
       />}>
     <ScrollView
       style={{ flex: 1 }}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]}
+      contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + SHEET_GAP + 24, 132) }]}
       showsVerticalScrollIndicator={false}
     >
 
 
 
 
+      <Reanimated.View entering={FadeInDown.duration(320).delay(40)}>
       <View
         style={[
           styles.summary,
@@ -132,6 +134,7 @@ export default function ActivityScreen() {
           Total shown
         </ThemedText>
       </View>
+      </Reanimated.View>
 
       {loadError ? (
         <ThemedText type="small" themeColor="muted">
@@ -169,6 +172,7 @@ export default function ActivityScreen() {
       ) : (
         <View>
           {filtered.map((item, index) => (
+            <Reanimated.View key={item.id} entering={FadeInDown.duration(260).delay(Math.min(index * 35, 280))}>
             <Pressable
               key={item.id}
               onPress={item.source === "receipt" ? () => router.push({ pathname: "/receipt-details", params: { id: item.id } }) : undefined}
@@ -198,6 +202,7 @@ export default function ActivityScreen() {
                 −{formatMoney(item.amountCentavos, currency)}
               </ThemedText>
             </Pressable>
+            </Reanimated.View>
           ))}
         </View>
       )}
