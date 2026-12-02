@@ -233,7 +233,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
     explicitQuantity = true;
     unitPrice = normalizeNumeric(quantityUnitPattern[2], locale);
     name = beforeFinal.slice(0, quantityUnitPattern.index ?? 0).trim();
-  } else if (prefixAmountTokens.length >= 2) {
+  } else if (prefixAmountTokens.length >= 1) {
     const possibleUnit = prefixAmountTokens[prefixAmountTokens.length - 1];
     const beforeUnit = line.slice(0, possibleUnit.start).trimEnd();
     const marker = beforeUnit.match(/(?:^|\\s)(?:x|×|@)\\s*(\\d{1,3})\\s*$/i);
