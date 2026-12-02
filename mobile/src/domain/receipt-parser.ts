@@ -123,9 +123,10 @@ function isAddressLine(line: string): boolean {
 }
 
 function isMerchantHeaderLine(line: string, followingLines: string[]): boolean {
-  if (isMetadata(line) || isSummary(line) || moneyFromLine(line, "PH") !== null) return false;
-  if (/\b(shop|store|market|cafe|coffee|restaurant|steakhouse|supermarket|pharmacy|hotel|bakery|grocery|mart|diner|bistro|clinic|station)\b/i.test(line)) return true;
+  if (isMetadata(line) || isSummary(line)) return false;
   if (/^\s*\d{1,2}[-][A-Za-z][A-Za-z0-9-]*\s*$/.test(line)) return true;
+  if (moneyFromLine(line, "PH") !== null) return false;
+  if (/\b(shop|store|market|cafe|coffee|restaurant|steakhouse|supermarket|pharmacy|hotel|bakery|grocery|mart|diner|bistro|clinic|station)\b/i.test(line)) return true;
   return followingLines.some((candidate) => candidate.length > 0 && isMetadata(candidate));
 }
 
@@ -333,7 +334,8 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const summaryIndex = lines.findIndex((line) => isSummary(line) && !isMetadata(line));
   const itemEnd = summaryIndex < 0 ? lines.length : summaryIndex;
   const firstPricedIndex = lines.findIndex((line, index) =>
-    index < itemEnd && line.length > 0 && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
+    index < itemEnd && line.length > 0 && !isMetadata(line) && !isSummary(line) &&
+    !isMerchantHeaderLine(line, lines.slice(index + 1, itemEnd)) && moneyFromLine(line, locale) !== null);
   let firstItemIndex = firstPricedIndex;
   if (firstPricedIndex >= 0) {
     let cursor = firstPricedIndex - 1;
