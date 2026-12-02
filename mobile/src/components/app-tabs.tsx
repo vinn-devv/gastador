@@ -106,11 +106,9 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
   const visibleRoutes = state.routes.filter((route) => VISIBLE_TABS.includes(route.name as (typeof VISIBLE_TABS)[number]));
   if (keyboardVisible) return null;
-  const dockInset = 20;
-  const cornerRadius = 26;
-  const barWidth = width - dockInset * 2;
+  const barWidth = width - SHEET_GAP * 2;
   const centerX = barWidth / 2;
-  const notchPath = `M ${cornerRadius} 0 L ${centerX - 52} 0 C ${centerX - 34} 0 ${centerX - 34} 25 ${centerX} 25 C ${centerX + 34} 25 ${centerX + 34} 0 ${centerX + 52} 0 L ${barWidth - cornerRadius} 0 Q ${barWidth} 0 ${barWidth} ${cornerRadius} L ${barWidth} ${dockHeight - cornerRadius} Q ${barWidth} ${dockHeight} ${barWidth - cornerRadius} ${dockHeight} L ${cornerRadius} ${dockHeight} Q 0 ${dockHeight} 0 ${dockHeight - cornerRadius} L 0 ${cornerRadius} Q 0 0 ${cornerRadius} 0 Z`;
+  const notchPath = `M 0 0 L ${centerX - 52} 0 C ${centerX - 34} 0 ${centerX - 34} 25 ${centerX} 25 C ${centerX + 34} 25 ${centerX + 34} 0 ${centerX + 52} 0 L ${barWidth} 0 L ${barWidth} ${dockHeight} L 0 ${dockHeight} Z`;
   const rotate = buttonRotation.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] });
 
   return (
@@ -142,7 +140,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
         </>
       ) : null}
 
-      <View style={[styles.dock, { left: dockInset, right: dockInset, bottom: SHEET_GAP, height: dockHeight }]}>
+      <View style={[styles.dock, { bottom: SHEET_GAP, height: dockHeight }]}>
         <View style={[styles.barSurface, { height: dockHeight }]}>
           <Svg width={barWidth} height={dockHeight} style={StyleSheet.absoluteFill}>
             <Path d={notchPath} fill="#FFFFFF" />
@@ -228,7 +226,7 @@ const styles = StyleSheet.create({
   menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: 12, zIndex: 4 },
   menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 16, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
   menuText: { color: "#1E40AF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
-  dock: { position: "absolute", height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
+  dock: { position: "absolute", left: SHEET_GAP, right: SHEET_GAP, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
   barSurface: { width: "100%", backgroundColor: "transparent", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
   tabsRow: { position: "absolute", left: 0, right: 0, height: 72, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
   tab: { flex: 1, minWidth: 0, minHeight: 52, alignItems: "center", justifyContent: "center", paddingTop: 3 },
