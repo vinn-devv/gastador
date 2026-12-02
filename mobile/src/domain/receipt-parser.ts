@@ -122,6 +122,13 @@ function isAddressLine(line: string): boolean {
     (addressTerm && words.length >= 2) || (line.includes(",") && words.length >= 3);
 }
 
+function isMerchantHeaderLine(line: string, followingLines: string[]): boolean {
+  if (isMetadata(line) || isSummary(line) || moneyFromLine(line, "PH") !== null) return false;
+  if (/\\b(shop|store|market|cafe|coffee|restaurant|steakhouse|supermarket|pharmacy|hotel|bakery|grocery|mart|diner|bistro|clinic|station)\\b/i.test(line)) return true;
+  if (/^\\s*\\d{1,2}[-][A-Za-z][A-Za-z0-9-]*\\s*$/.test(line)) return true;
+  return followingLines.some((candidate) => candidate.length > 0 && isMetadata(candidate));
+}
+
 function isMetadata(line: string): boolean {
   return isAddressLine(line) || META.test(line) || /^\s*store(?:\s*(?:no\.?|#|:)|\s+\d)/i.test(line) || DATE_RE.test(line) ||
     /\b\d{1,2}:\d{2}(?::\d{2})?\b/.test(line) ||
@@ -331,23 +338,24 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   if (firstPricedIndex >= 0) {
     let cursor = firstPricedIndex - 1;
     let prefixCount = 0;
-    while (cursor > 0 && prefixCount < 3) {
+    while (cursor >= 0 && prefixCount < 3) {
       const candidate = lines[cursor];
+      const followingLines = lines.slice(cursor + 1, firstPricedIndex);
       if (!candidate || isMetadata(candidate) || isSummary(candidate) || moneyFromLine(candidate, locale) !== null ||
-        /^\s*(?:(?:qty|quantity)\s*[:=]?\s*)?\d{1,3}\s*(?:x|×|@)\b/i.test(candidate) ||
-        /^\s*(?:qty|quantity)\s*[:=]?\s*\d+\s*$/i.test(candidate) || !/[A-Za-z]{3,}/.test(candidate)) break;
+        isMerchantHeaderLine(candidate, followingLines) ||
+        /^\\s*(?:(?:qty|quantity)\\s*[:=]?\\s*)?\\d{1,3}\\s*(?:x|×|@)\\b/i.test(candidate) ||
+        /^\\s*(?:qty|quantity)\\s*[:=]?\\s*\\d+\\s*$/i.test(candidate) ||
+        !/[A-Za-z]{3,}/.test(candidate)) break;
       prefixCount += 1;
       cursor -= 1;
     }
-    if (prefixCount > 0) {
-      firstItemIndex = cursor + 1;
-    }
+    if (prefixCount > 0) firstItemIndex = cursor + 1;
   }
   const merchantCandidates = lines
     .map((line, index) => ({ line, index }))
     .filter(({ line, index }) => index < (firstItemIndex >= 0 ? firstItemIndex : itemEnd) &&
-      line.length >= 2 && line.length <= 64 && /[A-Za-z]{2,}/.test(line) && !isMetadata(line) &&
-      !/\b(receipt|invoice|official|tax|date|time|thank you|bir|sales invoice)\b/i.test(line));
+      line.length >= 2 && line.length <= 64 && /[A-Za-z]{2,}/.test(line) &&
+      isMerchantHeaderLine(line, lines.slice(index + 1, firstItemIndex >= 0 ? firstItemIndex : itemEnd)));
   const merchantCandidate = merchantCandidates[0]?.line ?? null;
   const merchantCandidateIndex = merchantCandidates[0]?.index ?? -1;
   const merchant = merchantCandidate ?? "Unknown merchant";
