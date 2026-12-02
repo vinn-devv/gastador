@@ -604,7 +604,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     name: item.name,
     unitPrice: item.unitPrice ?? (item.quantity ? (Number(item.amount) / item.quantity).toFixed(2) : item.amount),
     lineTotal: item.amount,
-  })) : legacy.items;
+  })) : blocks.length ? legacy.items : [];
   const schemaItems: ReceiptSchemaItem[] = items.map((item) => ({
     name: item.name,
     quantity: item.quantity,
