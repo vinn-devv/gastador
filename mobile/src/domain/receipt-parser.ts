@@ -321,8 +321,8 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const summaryIndex = lines.findIndex(isSummary);
   const itemEnd = summaryIndex < 0 ? lines.length : summaryIndex;
   const merchantCandidateIndex = lines.findIndex((line) => line.length >= 2 && line.length <= 64 &&
-    /[A-Za-z]{2,}/.test(line) && !/[0-9]/.test(line) && !isMetadata(line) &&
-    !/\b(receipt|invoice|official|tax|date|time|thank you)\b/i.test(line));
+    /[A-Za-z]{2,}/.test(line) && !isMetadata(line) &&
+    !/\b(receipt|invoice|official|tax|date|time|thank you|bir|sales invoice)\b/i.test(line));
   const firstPricedIndex = lines.findIndex((line, index) => index > Math.max(merchantCandidateIndex, -1) &&
     index < itemEnd && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
   let headerEnd = firstPricedIndex >= 0 ? firstPricedIndex : Math.min(itemEnd, Math.max(merchantCandidateIndex + 1, 0));
