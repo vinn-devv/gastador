@@ -1,4 +1,5 @@
 import { parseMoney, toDecimalString } from "./money";
+import { parseGeneralReceipt } from "./receipt-parser";
 
 export interface ReceiptOcrBlock {
   text: string;
@@ -594,8 +595,6 @@ function parseReceiptTextLegacy(rawText: string, blocks: ReceiptOcrBlock[] = [])
     candidates: parsed.candidates,
   };
 }
-import { parseGeneralReceipt } from "./receipt-parser";
-
 export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []): ReceiptExtraction {
   const parsed = parseGeneralReceipt(rawText);
   const legacy = parseReceiptTextLegacy(rawText, blocks);
