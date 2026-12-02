@@ -93,7 +93,9 @@ function moneyTokens(line: string, locale: NonNullable<GeneralReceiptOptions["lo
     const start = match.index ?? 0;
     const end = start + match[0].length;
     const after = line.slice(end);
-    if (!/\d/.test(raw) || (raw.endsWith("-") && /^[A-Za-z]/.test(after))) return [];
+    if (!/\d/.test(raw) ||
+      (raw.endsWith("-") && /^[A-Za-z]/.test(after)) ||
+      (after.startsWith("-") && /^[A-Za-z]/.test(after.slice(1)))) return [];
     const hasCurrency = /₱|\bPHP\b|\bUSD\b|US\$|(?<![A-Za-z])P(?=\s*[0-9OQIl|S])|[$€£]/i.test(raw);
     const hasDecimal = /[.,][0-9OQIl|S]{1,2}\s*\)?-?$/.test(raw);
     const amount = normalizeNumeric(raw, locale);
@@ -329,9 +331,9 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
     .map((line, index) => ({ line, index }))
     .filter(({ line, index }) => index < firstPricedIndex && !isMetadata(line) && !isSummary(line) &&
       moneyFromLine(line, locale) === null && /[A-Za-z]{3,}/.test(line));
-  const firstPriceIsAmountOnly = firstPricedIndex >= 0 && !/[A-Za-z]{2}/.test(lines[firstPricedIndex]);
-  const splitItemNameIndex = firstPriceIsAmountOnly && precedingTextLines.length
-    ? precedingTextLines[precedingTextLines.length - 1].index
+  const precedingItemText = precedingTextLines.filter(({ index }) => index > (precedingTextLines[0]?.index ?? -1));
+  const splitItemNameIndex = precedingItemText.length
+    ? precedingItemText[precedingItemText.length - 1].index
     : -1;
   const firstItemIndex = splitItemNameIndex >= 0 ? splitItemNameIndex : firstPricedIndex;
   const merchantCandidates = lines
@@ -342,15 +344,9 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const merchantCandidate = merchantCandidates[0]?.line ?? null;
   const merchantCandidateIndex = merchantCandidates[0]?.index ?? -1;
   const merchant = merchantCandidate ?? "Unknown merchant";
-  let headerEnd = firstItemIndex >= 0 ? firstItemIndex : Math.min(itemEnd, Math.max(merchantCandidateIndex + 1, 0));
-  let wrappedLines = 0;
-  while (firstItemIndex >= 0 && headerEnd > merchantCandidateIndex + 1 && wrappedLines < 2) {
-    const previous = lines[headerEnd - 1];
-    if (!previous || isMetadata(previous) || isSummary(previous) || moneyFromLine(previous, locale) !== null ||
-      !/[A-Za-z]{3,}/.test(previous)) break;
-    headerEnd -= 1;
-    wrappedLines += 1;
-  }
+  const headerEnd = firstItemIndex >= 0
+    ? firstItemIndex
+    : Math.min(itemEnd, Math.max(merchantCandidateIndex + 1, 0));
   const items: GeneralReceiptItem[] = [];
   const suspiciousRows: string[] = [];
   let pendingName = "";
