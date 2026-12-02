@@ -129,7 +129,7 @@ export default function SettingsScreen() {
   };
   const value = (key: PrefKey) => labels[key]?.[String(settings?.preferences[key])] ?? String(settings?.preferences[key] ?? "");
 
-  return <ScreenLayout title="Settings" subtitle="">
+  return <ScreenLayout title="Settings" subtitle="" insetSheet>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 32 }]}>
       {loading || !settings ? <ThemedText style={styles.loading}>Loading settings…</ThemedText> : <>
