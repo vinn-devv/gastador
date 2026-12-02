@@ -14,9 +14,10 @@ type ScreenLayoutProps = {
   onBack?: () => void;
   stackScreen?: boolean;
   insetSheet?: boolean;
+  headerAccessory?: ReactNode;
 };
 
-export function ScreenLayout({ title, subtitle, children, onBack, insetSheet = false }: ScreenLayoutProps) {
+export function ScreenLayout({ title, subtitle, children, onBack, insetSheet = false, headerAccessory }: ScreenLayoutProps) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
 
@@ -36,6 +37,7 @@ export function ScreenLayout({ title, subtitle, children, onBack, insetSheet = f
           <ScreenSubtitle>{subtitle}</ScreenSubtitle>
         </View>
       </View>
+      {headerAccessory ? <View style={styles.headerAccessory}>{headerAccessory}</View> : null}
       <View style={[styles.sheet, insetSheet && styles.insetSheet]}>{children}</View>
     </View>
   );
@@ -61,7 +63,8 @@ const styles = StyleSheet.create({
   backButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center", marginLeft: -8 },
   title: { color: "#FFFFFF", fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 30, lineHeight: 38 },
   subtitle: { color: "#FFFFFF", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14, lineHeight: 20 },
-  insetSheet: { marginHorizontal: 12, marginBottom: SHEET_GAP, borderRadius: 28 },
+  headerAccessory: { paddingHorizontal: 22, paddingBottom: 12 },
+  insetSheet: { marginHorizontal: 16, marginBottom: SHEET_GAP, borderRadius: 28 },
   sheet: {
     flex: 1,
     minHeight: 0,
@@ -71,8 +74,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
     overflow: "hidden",
   },
 });
