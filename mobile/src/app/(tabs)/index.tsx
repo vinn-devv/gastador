@@ -412,8 +412,8 @@ export default function HomeScreen() {
   useEffect(() => {
     glowPulse.set(withRepeat(
       withSequence(
-        withTiming(0.24, { duration: 1800, easing: Easing.inOut(Easing.quad) }),
-        withTiming(0.08, { duration: 1800, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.18, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.10, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
       ),
       -1,
       false,
@@ -749,7 +749,7 @@ export default function HomeScreen() {
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
                                   stroke="#FACC15"
-                                  strokeWidth={38}
+                                  strokeWidth={36}
                                   strokeLinecap="round"
                                   fill="none"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
