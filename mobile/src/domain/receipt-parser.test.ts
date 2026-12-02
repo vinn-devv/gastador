@@ -171,3 +171,23 @@ test("does not turn unrelated spaced digit groups into a single price", () => {
   const result = parseGeneralReceipt(["Store", "Store 5759 Register 4", "Bread 25.00", "TOTAL 25.00"].join("\n"));
   assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
 });
+
+test("reconstructs an item with its quantity and unit price on a separate line", () => {
+  const result = parseGeneralReceipt([
+    "Local Restaurant",
+    "Chicken Meal",
+    "2 x 45.00",
+    "90.00",
+    "SUBTOTAL 90.00",
+    "TOTAL 90.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => [item.name, item.quantity, item.unitPrice, item.amount]), [
+    ["Chicken Meal", 2, "45.00", "90.00"],
+  ]);
+});
+
+test("recognizes a merchant name that contains digits", () => {
+  const result = parseGeneralReceipt(["7-Eleven", "Bottled Water 25.00", "TOTAL 25.00"].join("\n"));
+  assert.equal(result.merchant, "7-Eleven");
+  assert.equal(result.items[0].name, "Bottled Water");
+});
