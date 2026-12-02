@@ -59,8 +59,7 @@ export default function ReceiptReviewScreen() {
       setError("This receipt appears to use dollars. Gastador records allowance expenses in Philippine pesos, so convert the amount to PHP and add it manually. Nothing has been deducted.");
       return;
     }    const arithmeticMismatch = review.extractionIssues?.some((issue) =>
-      issue.includes("sum of item amounts does not match") ||
-      issue.includes("do not reconcile with the final total"),
+      /does not match|do not reconcile|unit price.*match|conflicting final-total/i.test(issue),
     );
     if (review.source === "receipt" && arithmeticMismatch) {
       setError("The scanner could not verify the receipt amounts. Please scan it again or add the expense manually. Nothing has been deducted.");
