@@ -88,7 +88,7 @@ export default function ActivityScreen() {
   const total = filtered.reduce((sum, item) => sum + item.amountCentavos, 0);
 
   return (
-    <ScreenLayout title="Activity" subtitle="Your complete spending history.">
+    <ScreenLayout title="Activity" subtitle="Your complete spending history." insetSheet>
     <ScrollView
       style={{ flex: 1 }}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]}
