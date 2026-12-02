@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
 import { navBarSpace } from "@/constants/layout";
@@ -115,6 +116,7 @@ export default function InsightsScreen() {
     <ScrollView
       contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
     >
+      <Reanimated.View entering={FadeInDown.duration(360).delay(40)}>
 
       {loading ? (
         <ThemedText type="small" themeColor="muted">
@@ -228,9 +230,6 @@ export default function InsightsScreen() {
                 );
               })
             )}
-            <Pressable onPress={() => router.push("/expenses")} style={styles.viewExpenses} accessibilityRole="button" accessibilityLabel="View all expenses">
-              <ThemedText style={{ color: theme.primary, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 }}>View all expenses</ThemedText>
-            </Pressable>
           </View>
 
           {largest && (
@@ -247,6 +246,7 @@ export default function InsightsScreen() {
           )}
         </>
       )}
+      </Reanimated.View>
     </ScrollView>
     </ScreenLayout>
   );
@@ -255,7 +255,6 @@ export default function InsightsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24 },
-  viewExpenses: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 4 },
   setupButton: { minHeight: 52, paddingHorizontal: 20, borderRadius: 14, alignItems: "center", justifyContent: "center", alignSelf: "stretch", width: "100%", marginTop: 12 },
   setupButtonText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
   summary: {
@@ -281,8 +280,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cyclePanel: {
-    paddingHorizontal: 0,
-    paddingVertical: 2,
+    borderWidth: 1,
+    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
   },
   cycleRow: {
     minHeight: 48,
