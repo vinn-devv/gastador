@@ -88,18 +88,7 @@ export default function InsightsScreen() {
   const largest = breakdown[0];
 
   return (
-    <ScreenLayout title="Insights" subtitle="A simple view of where your allowance goes." insetSheet>
-    <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
-    >
-
-      {loading ? (
-        <ThemedText type="small" themeColor="muted">
-          Calculating your spending…
-        </ThemedText>
-      ) : (
-        <>
-          <View
+    <ScreenLayout title="Insights" subtitle="A simple view of where your allowance goes." insetSheet headerAccessory={<View
             style={[
               styles.summary,
               { borderColor: theme.line, backgroundColor: theme.surface },
@@ -122,7 +111,18 @@ export default function InsightsScreen() {
                 {transactions.length}
               </ThemedText>
             </View>
-          </View>
+          </View>}>
+    <ScrollView
+      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
+    >
+
+      {loading ? (
+        <ThemedText type="small" themeColor="muted">
+          Calculating your spending…
+        </ThemedText>
+      ) : (
+        <>
+
 
           {cycleSummary ? (
             <View style={styles.section}>
@@ -254,7 +254,7 @@ export default function InsightsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: 22, paddingTop: 10, paddingBottom: 24 },
+  content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24 },
   viewExpenses: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 4 },
   setupButton: { minHeight: 52, paddingHorizontal: 20, borderRadius: 14, alignItems: "center", justifyContent: "center", alignSelf: "stretch", width: "100%", marginTop: 12 },
   setupButtonText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
