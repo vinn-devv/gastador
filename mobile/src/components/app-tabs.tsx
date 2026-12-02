@@ -34,7 +34,7 @@ function WalletTabItem({ focused, label, icon, onPress, accessibilityLabel }: { 
 
   const color = focused ? "#2563EB" : "#64748B";
   return (
-    <Pressable accessibilityRole="tab" accessibilityLabel={accessibilityLabel} accessibilityState={focused ? { selected: true } : {}} onPress={onPress} style={styles.tab}>
+    <Pressable accessibilityRole="tab" accessibilityLabel={accessibilityLabel} accessibilityState={focused ? { selected: true } : {}} hitSlop={8} onPress={onPress} style={styles.tab}>
       <Animated.View style={{ alignItems: "center", justifyContent: "center", transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
         {icon}
         <Animated.View style={{ opacity: 1 }}>
@@ -146,7 +146,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
       <View style={[styles.dock, { bottom: SHEET_GAP, height: dockHeight }]}>
         <View style={[styles.barSurface, { height: dockHeight }]}>
-          <Svg width={barWidth} height={dockHeight} style={StyleSheet.absoluteFill}>
+          <Svg pointerEvents="none" width={barWidth} height={dockHeight} style={StyleSheet.absoluteFill}>
             <Path d={notchPath} fill="#FFFFFF" />
           </Svg>
           <View style={[styles.tabsRow, { bottom: safeExtra }]}>
@@ -195,7 +195,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
         </View>
       </View>
 
-      <Animated.View style={[styles.scanButtonWrap, { bottom: safeBottom + 28, transform: [{ scale: buttonScale }, { rotate }] }]}>
+      <Animated.View pointerEvents="box-none" style={[styles.scanButtonWrap, { bottom: safeBottom + 28, transform: [{ scale: buttonScale }, { rotate }] }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add expense menu"
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
   barSurface: { width: "100%", backgroundColor: "transparent", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
   tabsRow: { position: "absolute", left: 0, right: 0, height: 72, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  tab: { flex: 1, minWidth: 0, minHeight: 52, alignItems: "center", justifyContent: "center", paddingTop: 3 },
+  tab: { flex: 1, minWidth: 0, minHeight: 64, alignItems: "center", justifyContent: "center", paddingTop: 3 },
   tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
   centerSlot: { flex: 1, minWidth: 0, height: 52 },
   scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 64, zIndex: 5, elevation: 15 },
