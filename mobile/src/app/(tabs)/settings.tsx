@@ -131,7 +131,7 @@ export default function SettingsScreen() {
 
   return <ScreenLayout title="Settings" subtitle="" insetSheet>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}
-      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 32 }]}>
+      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 72 }]}>
       {loading || !settings ? <ThemedText style={styles.loading}>Loading settings…</ThemedText> : <>
         <Section title="Preferences">
           <SettingRow title="Currency" value={currencyOptions.find((item) => item.code === settings.currency)?.label ?? settings.currency} onPress={chooseCurrency} />
