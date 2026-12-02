@@ -54,7 +54,7 @@ import {
 import { formatDateWithPreference, formatTime, manilaToday } from "@/domain/dates";
 import { formatMoneyWithPreferences } from "@/domain/money";
 import { DEFAULT_PREFERENCES, type AppSettings } from "@/domain/types";
-import { SHEET_GAP, navBarSpace } from "@/constants/layout";
+import { SHEET_GAP } from "@/constants/layout";
 
 type Dashboard = {
   summary: CycleSummary;
