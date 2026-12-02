@@ -739,7 +739,7 @@ export default function HomeScreen() {
                               width="250%"
                               height="250%"
                             >
-                              <FeGaussianBlur stdDeviation="12" />
+                              <FeGaussianBlur stdDeviation="9" />
                             </Filter>
                           </Defs>
                           <G
