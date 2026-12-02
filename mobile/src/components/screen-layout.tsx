@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/hooks/use-theme";
+import { SHEET_GAP } from "@/constants/layout";
 
 type ScreenLayoutProps = {
   title: string;
@@ -12,9 +13,10 @@ type ScreenLayoutProps = {
   children: ReactNode;
   onBack?: () => void;
   stackScreen?: boolean;
+  insetSheet?: boolean;
 };
 
-export function ScreenLayout({ title, subtitle, children, onBack }: ScreenLayoutProps) {
+export function ScreenLayout({ title, subtitle, children, onBack, insetSheet = false }: ScreenLayoutProps) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
 
@@ -34,7 +36,7 @@ export function ScreenLayout({ title, subtitle, children, onBack }: ScreenLayout
           <ScreenSubtitle>{subtitle}</ScreenSubtitle>
         </View>
       </View>
-      <View style={[styles.sheet, { marginBottom: 0 }]}>{children}</View>
+      <View style={[styles.sheet, insetSheet && styles.insetSheet]}>{children}</View>
     </View>
   );
 }
@@ -59,6 +61,7 @@ const styles = StyleSheet.create({
   backButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center", marginLeft: -8 },
   title: { color: "#FFFFFF", fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 30, lineHeight: 38 },
   subtitle: { color: "#FFFFFF", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14, lineHeight: 20 },
+  insetSheet: { marginHorizontal: 12, marginBottom: SHEET_GAP, borderRadius: 24 },
   sheet: {
     flex: 1,
     minHeight: 0,
