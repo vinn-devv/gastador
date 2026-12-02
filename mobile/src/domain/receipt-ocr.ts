@@ -635,7 +635,7 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     tip: parsed.adjustments.find((row) => row.type === "tip" || row.type === "service_charge")?.amount ?? legacy.tip,
     discount: parsed.adjustments.find((row) => row.type === "discount")?.amount ?? legacy.discount,
     items,
-    merchant: parsed.merchant !== "Unknown merchant" ? parsed.merchant : legacy.merchant,
+    merchant: parsed.merchant,
     date: parsed.date ?? legacy.date,
     confidence,
     reasons: parsed.warnings,
