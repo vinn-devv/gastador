@@ -230,3 +230,12 @@ test("normalizes OCR lowercase and uppercase S inside price candidates only", ()
   const result = parseGeneralReceipt(["Shop", "Bread 1s.00", "Milk 1S.00", "SUBTOTAL 30.00", "TOTAL 30.00"].join("\n"));
   assert.deepEqual(result.items.map((item) => item.amount), ["15.00", "15.00"]);
 });
+
+test("reconciles a receipt without a printed subtotal using its purchased item sum", () => {
+  const valid = parseGeneralReceipt(["Shop", "Water 25.00", "Bread 45.00", "TOTAL 70.00"].join("\n"));
+  assert.equal(valid.status, "ok");
+  const mismatch = parseGeneralReceipt(["Shop", "Water 25.00", "Bread 45.00", "TOTAL 75.00"].join("\n"));
+  assert.equal(mismatch.status, "needs_review");
+  assert.ok(mismatch.warnings.some((warning) => warning.includes("do not reconcile")));
+  assert.ok(mismatch.suspiciousRows.length > 0);
+});
