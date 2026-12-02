@@ -412,8 +412,8 @@ export default function HomeScreen() {
   useEffect(() => {
     glowPulse.set(withRepeat(
       withSequence(
-        withTiming(0.48, { duration: 1650, easing: Easing.inOut(Easing.quad) }),
-        withTiming(0.16, { duration: 1650, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.24, { duration: 1800, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.08, { duration: 1800, easing: Easing.inOut(Easing.quad) }),
       ),
       -1,
       false,
@@ -726,8 +726,8 @@ export default function HomeScreen() {
                               x2="100%"
                               y2="100%"
                             >
-                              <Stop offset="0%" stopColor="#FF354F" />
-                              <Stop offset="100%" stopColor="#FF9F1C" />
+                              <Stop offset="0%" stopColor="#FDE047" />
+                              <Stop offset="100%" stopColor="#F59E0B" />
                             </LinearGradient>
                           </Defs>
                           <G
@@ -738,7 +738,7 @@ export default function HomeScreen() {
                               cx={RING_SIZE / 2}
                               cy={RING_SIZE / 2}
                               r={RING_RADIUS}
-                              stroke="#111111"
+                              stroke="#F1F5F9"
                               strokeWidth={RING_STROKE}
                               fill="none"
                             />
@@ -748,7 +748,18 @@ export default function HomeScreen() {
                                   cx={RING_SIZE / 2}
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
-                                  stroke="url(#insightRingGradient)"
+                                  stroke="#FACC15"
+                                  strokeWidth={38}
+                                  strokeLinecap="round"
+                                  fill="none"
+                                  strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
+                                  animatedProps={glowRingAnimatedProps}
+                                />
+                                <AnimatedCircle
+                                  cx={RING_SIZE / 2}
+                                  cy={RING_SIZE / 2}
+                                  r={RING_RADIUS}
+                                  stroke="#FACC15"
                                   strokeWidth={28}
                                   strokeLinecap="round"
                                   fill="none"
@@ -982,7 +993,7 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
-    backgroundColor: "#242424",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1001,7 +1012,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   ringLabel: {
-    color: "#D1D5DB",
+    color: "#64748B",
     fontFamily: "IBMPlexSans_600SemiBold",
     fontSize: 16,
     lineHeight: 20,
