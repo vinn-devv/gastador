@@ -174,7 +174,6 @@ export default function ActivityScreen() {
           {filtered.map((item, index) => (
             <Reanimated.View key={item.id} entering={FadeInDown.duration(260).delay(Math.min(index * 35, 280))}>
             <Pressable
-              key={item.id}
               onPress={item.source === "receipt" ? () => router.push({ pathname: "/receipt-details", params: { id: item.id } }) : undefined}
               accessibilityRole={item.source === "receipt" ? "button" : undefined}
               style={[
