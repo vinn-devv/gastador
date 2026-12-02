@@ -52,6 +52,7 @@ export interface ReceiptExtraction {
   adjustments?: { id: string; type: string; label: string; amount: string; sourceLines: number[] }[];
   warnings?: string[];
   suspiciousRows?: string[];
+  ambiguousDate?: boolean;
 }
 
 const LABELS = [
@@ -337,15 +338,15 @@ function parseAmount(lines: string[]): {
     name = name.replace(/^[\s:*-]+|[\s:*-]+$/g, "").trim();
     if (name.length < 2 || !/[A-Za-z]/.test(name) || quantity < 1 || quantity > 999) continue;
     const cents = parseMoney(amount);
+    if (cents === null) continue;
     const firstAmount = amounts.length > 1 ? parseMoney(amounts[0]) : null;
-    const lineCents = cents;
     const unitCents = quantity > 1 && firstAmount !== null && Math.abs(firstAmount * quantity - cents) <= 2
       ? firstAmount
-      : quantity > 0 ? Math.round(cents / quantity) : cents;
-    if (lineCents !== null) items.push({
+      : Math.round(cents / quantity);
+    items.push({
       quantity,
       name,
-      lineTotal: toDecimalString(lineCents),
+      lineTotal: toDecimalString(cents),
       unitPrice: toDecimalString(unitCents),
     });
   }
@@ -611,10 +612,14 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     category: parseItemCategory(item.name),
     uncertain: parsed.status === "needs_review",
   }));
-  const issues = [...new Set(parsed.warnings)];
+  const effectiveAmount = parsed.total ?? legacy.amount;
+  const issues = [...new Set(parsed.warnings.filter((warning) => !(legacy.amount && warning.includes("No reliable final total"))))];
   const candidates = parsed.totalCandidates.map((candidate) => ({ amount: candidate.amount, score: candidate.priority * 25, label: candidate.label, reasons: ["Matched summary total label"] }));
-  const confidence = parsed.confidence >= 0.8 ? "high" : parsed.confidence >= 0.55 ? "medium" : "low";
-  const status: ReceiptExtraction["status"] = !parsed.items.length && !parsed.total ? "unreadable" : issues.length ? "partial" : "ok";
+  const effectiveConfidence = parsed.total === null && legacy.amount !== null
+    ? legacy.confidence === "high" ? 0.92 : legacy.confidence === "medium" ? 0.68 : 0.38
+    : parsed.confidence;
+  const confidence = effectiveConfidence >= 0.8 ? "high" : effectiveConfidence >= 0.55 ? "medium" : "low";
+  const status: ReceiptExtraction["status"] = !items.length && !effectiveAmount ? "unreadable" : issues.length ? "partial" : "ok";
   return {
     ...legacy,
     status,
@@ -622,9 +627,9 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     schemaItems,
     needsReview: status !== "ok" || parsed.status === "needs_review",
     issues,
-    confidenceScore: parsed.confidence,
+    confidenceScore: effectiveConfidence,
     retakeTip: status === "ok" ? null : "Review the highlighted receipt rows and correct any uncertain values.",
-    amount: parsed.total ?? legacy.amount,
+    amount: effectiveAmount,
     subtotal: parsed.subtotal ?? legacy.subtotal,
     tax: parsed.tax ?? legacy.tax,
     tip: parsed.adjustments.find((row) => row.type === "tip" || row.type === "service_charge")?.amount ?? legacy.tip,
@@ -638,5 +643,6 @@ export function parseReceiptText(rawText: string, blocks: ReceiptOcrBlock[] = []
     adjustments: parsed.adjustments,
     warnings: parsed.warnings,
     suspiciousRows: parsed.suspiciousRows,
+    ambiguousDate: parsed.ambiguousDate,
   };
 }
