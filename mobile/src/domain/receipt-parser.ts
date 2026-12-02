@@ -124,8 +124,8 @@ function isAddressLine(line: string): boolean {
 
 function isMerchantHeaderLine(line: string, followingLines: string[]): boolean {
   if (isMetadata(line) || isSummary(line) || moneyFromLine(line, "PH") !== null) return false;
-  if (/\\b(shop|store|market|cafe|coffee|restaurant|steakhouse|supermarket|pharmacy|hotel|bakery|grocery|mart|diner|bistro|clinic|station)\\b/i.test(line)) return true;
-  if (/^\\s*\\d{1,2}[-][A-Za-z][A-Za-z0-9-]*\\s*$/.test(line)) return true;
+  if (/\b(shop|store|market|cafe|coffee|restaurant|steakhouse|supermarket|pharmacy|hotel|bakery|grocery|mart|diner|bistro|clinic|station)\b/i.test(line)) return true;
+  if (/^\s*\d{1,2}[-][A-Za-z][A-Za-z0-9-]*\s*$/.test(line)) return true;
   return followingLines.some((candidate) => candidate.length > 0 && isMetadata(candidate));
 }
 
@@ -343,8 +343,8 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
       const followingLines = lines.slice(cursor + 1, firstPricedIndex);
       if (!candidate || isMetadata(candidate) || isSummary(candidate) || moneyFromLine(candidate, locale) !== null ||
         isMerchantHeaderLine(candidate, followingLines) ||
-        /^\\s*(?:(?:qty|quantity)\\s*[:=]?\\s*)?\\d{1,3}\\s*(?:x|×|@)\\b/i.test(candidate) ||
-        /^\\s*(?:qty|quantity)\\s*[:=]?\\s*\\d+\\s*$/i.test(candidate) ||
+        /^\s*(?:(?:qty|quantity)\s*[:=]?\s*)?\d{1,3}\s*(?:x|×|@)\b/i.test(candidate) ||
+        /^\s*(?:qty|quantity)\s*[:=]?\s*\d+\s*$/i.test(candidate) ||
         !/[A-Za-z]{3,}/.test(candidate)) break;
       prefixCount += 1;
       cursor -= 1;
