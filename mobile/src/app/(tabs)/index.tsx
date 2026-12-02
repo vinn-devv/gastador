@@ -74,8 +74,8 @@ const R = 24;
 const SR = 40;
 const C = 28;
 const SVG_PAD = 16;
-const RING_SIZE = 204;
-const RING_STROKE = 16;
+const RING_SIZE = 220;
+const RING_STROKE = 14;
 const RING_RADIUS = (RING_SIZE - RING_STROKE - 24) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
@@ -274,7 +274,7 @@ export default function HomeScreen() {
   const [balanceLabelOpacity] = useState(() => new RNAnimated.Value(0));
   const [animatedRemaining, setAnimatedRemaining] = useState(0);
   const ringProgress = useSharedValue(0);
-  const glowPulse = useSharedValue(0.3);
+  const glowPulse = useSharedValue(0.58);
   const ringAnimatedProps = useAnimatedProps(() => {
     const raw = Math.max(0, Math.min(1, ringProgress.value));
     return { strokeDashoffset: RING_CIRCUMFERENCE * (1 - raw) };
@@ -414,14 +414,14 @@ export default function HomeScreen() {
   useEffect(() => {
     glowPulse.set(withRepeat(
       withSequence(
-        withTiming(0.42, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0.24, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.72, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.48, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
       ),
       -1,
       false,
     ));
     return () => {
-      glowPulse.set(0.3);
+      glowPulse.set(0.58);
     };
   }, [glowPulse]);
 
@@ -739,7 +739,7 @@ export default function HomeScreen() {
                               width="200%"
                               height="200%"
                             >
-                              <FeGaussianBlur stdDeviation="7" />
+                              <FeGaussianBlur stdDeviation="9" />
                             </Filter>
                           </Defs>
                           <G
@@ -762,7 +762,7 @@ export default function HomeScreen() {
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
                                   stroke="url(#insightRingGradient)"
-                                  strokeWidth={28}
+                                  strokeWidth={20}
                                   strokeLinecap="round"
                                   fill="none"
                                   filter="url(#insightRingGlow)"
@@ -774,7 +774,7 @@ export default function HomeScreen() {
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
                                   stroke="url(#insightRingGradient)"
-                                  strokeWidth={28}
+                                  strokeWidth={20}
                                   strokeLinecap="round"
                                   fill="none"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
