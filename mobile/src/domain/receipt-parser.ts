@@ -118,7 +118,7 @@ function isAddressLine(line: string): boolean {
 }
 
 function isMetadata(line: string): boolean {
-  return isAddressLine(line) || META.test(line) || /^\s*store(?:\s*(?:no\\.?|#|:)|\s+\d)/i.test(line) || DATE_RE.test(line) ||
+  return isAddressLine(line) || META.test(line) || /^\s*store(?:\s*(?:no\.?|#|:)|\s+\d)/i.test(line) || DATE_RE.test(line) ||
     /\b\d{1,2}:\d{2}(?::\d{2})?\b/.test(line) ||
     /\b(?:\+?\d[\d ()-]{7,}\d)\b/.test(line) ||
     /\b\d{7,}\b/.test(line) ||
