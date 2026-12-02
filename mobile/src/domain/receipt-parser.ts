@@ -226,7 +226,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
   const trailingQuantityPattern = beforeFinal.match(/(?:^|\s)(?:x|×|@)\s*(\d{1,3})\s*$/i);
   const trailingQtyLabelPattern = beforeFinal.match(/(?:^|\s)(?:qty|quantity)\s*[:=]?\s*(\d{1,3})\s*$/i);
   const leadingQuantityPattern = beforeFinal.match(/^\s*(\d{1,3})\s*(?:x|×|@)\s*(.+)$/i);
-  const leadingCountPattern = beforeFinal.match(/^\s*(\d{1,3})\s+([A-Za-z].+)$/);
+  const leadingCountPattern = beforeFinal.match(/^\s*(\d{1,2})\s+([A-Za-z].+)$/);
 
   if (quantityUnitPattern) {
     quantity = Number(quantityUnitPattern[1]);
@@ -283,7 +283,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
 
   if (!name && pendingName) name = pendingName;
   else if (pendingName) name = pendingName + " " + name;
-  name = name.replace(/^\s*\d{1,3}\s+(?=[A-Za-z])/, "").replace(/\s+(?:₱|PHP|USD|US\$|P|\$|€|£)$/i, "").replace(/\s+/g, " ").replace(/[\s:*-]+$/g, "").trim();
+  name = name.replace(/\s+(?:₱|PHP|USD|US\$|P|\$|€|£)$/i, "").replace(/\s+/g, " ").replace(/[\s:*-]+$/g, "").trim();
   if (name.length < 2 || !/[A-Za-z]{2}/.test(name) || quantity < 1 || quantity > 999) return null;
 
   if (prefixAmountTokens.length >= 1 && !unitPrice && quantity > 1) {
