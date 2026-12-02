@@ -466,5 +466,5 @@ test("uses visual OCR order when raw receipt text is scrambled", () => {
   assert.equal(result.tax, "1.26");
   assert.equal(result.amount, "16.03");
   assert.equal(result.status, "partial");
-  assert.ok(result.issues.some((issue) => issue.includes("Merchant name could not be read")));
+  assert.ok(result.issues.some((issue) => issue.includes("Merchant name could not be identified")));
 });
