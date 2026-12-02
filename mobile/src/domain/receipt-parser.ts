@@ -232,19 +232,30 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
     explicitQuantity = true;
     unitPrice = normalizeNumeric(quantityUnitPattern[2], locale);
     name = beforeFinal.slice(0, quantityUnitPattern.index).trim();
-  } else if (trailingQuantityPattern) {
+  } else if (prefixAmountTokens.length >= 2) {
+    const possibleUnit = prefixAmountTokens[prefixAmountTokens.length - 1];
+    const beforeUnit = line.slice(0, possibleUnit.start).trimEnd();
+    const marker = beforeUnit.match(/(?:^|\\s)(?:x|×|@)\\s*(\\d{1,3})\\s*$/i);
+    if (marker) {
+      quantity = Number(marker[1]);
+      explicitQuantity = true;
+      unitPrice = possibleUnit.amount;
+      name = beforeUnit.slice(0, marker.index).trim();
+    }
+  }
+  if (unitPrice === null && trailingQuantityPattern) {
     quantity = Number(trailingQuantityPattern[1]);
     explicitQuantity = true;
     name = beforeFinal.slice(0, trailingQuantityPattern.index).trim();
-  } else if (trailingQtyLabelPattern) {
+  } else if (unitPrice === null && trailingQtyLabelPattern) {
     quantity = Number(trailingQtyLabelPattern[1]);
     explicitQuantity = true;
     name = beforeFinal.slice(0, trailingQtyLabelPattern.index).trim();
-  } else if (leadingQuantityPattern) {
+  } else if (unitPrice === null && leadingQuantityPattern) {
     quantity = Number(leadingQuantityPattern[1]);
     explicitQuantity = true;
     name = leadingQuantityPattern[2].trim();
-  } else if (leadingCountPattern && !isAddressLine(line)) {
+  } else if (unitPrice === null && leadingCountPattern && !isAddressLine(line)) {
     quantity = Number(leadingCountPattern[1]);
     explicitQuantity = true;
     name = leadingCountPattern[2].trim();
