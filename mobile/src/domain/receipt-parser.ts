@@ -66,7 +66,7 @@ function normalizeNumeric(raw: string, locale: NonNullable<GeneralReceiptOptions
     .trim()
     .replace(/[OQ]/gi, "0")
     .replace(/[Il|]/g, "1")
-    .replace(/S/g, "5")
+    .replace(/S/gi, "5")
     .replace(/-/g, "");
   if (!token) return "";
   if (token.includes(",") && token.includes(".")) {
