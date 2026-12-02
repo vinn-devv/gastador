@@ -340,10 +340,50 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const suspiciousRows: string[] = [];
   let pendingName = "";
   let pendingLines: number[] = [];
+  let pendingQuantityDetail: { quantity: number; unitPrice: string; sourceLine: number } | null = null;
 
   for (let i = headerEnd; i < itemEnd; i++) {
     const line = lines[i];
     if (isMetadata(line) || isSummary(line)) continue;
+    if (pendingQuantityDetail) {
+      const amountTokens = moneyTokens(line, locale);
+      const remainder = line.replace(MONEY_RE, "").trim();
+      if (pendingName && amountTokens.length === 1 && !remainder) {
+        const extendedAmount = amountTokens[0].amount;
+        const mismatch = Math.abs(
+          Math.round(Number(pendingQuantityDetail.unitPrice) * pendingQuantityDetail.quantity * 100) -
+          Math.round(Number(extendedAmount) * 100),
+        ) > 2;
+        items.push({
+          id: "item-" + i,
+          name: pendingName,
+          quantity: pendingQuantityDetail.quantity,
+          unitPrice: pendingQuantityDetail.unitPrice,
+          amount: extendedAmount,
+          confidence: mismatch ? 0.45 : 0.95,
+          sourceLines: [...pendingLines, i],
+        });
+        if (mismatch) [...pendingLines, i].forEach((index) => suspiciousRows.push("line-" + index));
+        pendingName = "";
+        pendingLines = [];
+        pendingQuantityDetail = null;
+        continue;
+      }
+      suspiciousRows.push("line-" + pendingQuantityDetail.sourceLine);
+      pendingName = "";
+      pendingLines = [];
+      pendingQuantityDetail = null;
+    }
+    const quantityUnitOnly = line.match(/^\s*(\d{1,3})\s*[x×@]\s*(?:₱|PHP|P|\$)?\s*([0-9OQIl|S]+(?:[.,][0-9OQIl|S]{1,2})?)\s*$/i);
+    if (pendingName && quantityUnitOnly) {
+      pendingQuantityDetail = {
+        quantity: Number(quantityUnitOnly[1]),
+        unitPrice: normalizeNumeric(quantityUnitOnly[2], locale),
+        sourceLine: i,
+      };
+      pendingLines.push(i);
+      continue;
+    }
     const parsed = parseItemLine(line, i, pendingName, pendingLines, locale, threshold);
     if (parsed) {
       items.push({
