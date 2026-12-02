@@ -249,7 +249,7 @@ export default function HomeScreen() {
   const [stageHeight, setStageHeight] = useState(0);
   const [insightViewportHeight, setInsightViewportHeight] = useState(0);
   const animatedPathProps = useAnimatedProps(() => ({
-    d: buildPath(progress.value, sheetWidth, stageHeight + SHEET_GAP),
+    d: buildPath(progress.value, sheetWidth, stageHeight - SHEET_GAP),
   }));
   const activityLabelStyle = useAnimatedStyle(() => ({
     color: interpolateColor(
