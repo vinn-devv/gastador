@@ -218,3 +218,10 @@ test("skips BIR VAT registration metadata when locating the item and summary zon
   assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
   assert.equal(result.total, "50.00");
 });
+
+test("does not infer a leading identifier as quantity without an explicit quantity marker", () => {
+  const result = parseGeneralReceipt(["Local Shop", "369 Seasonal Pack 10.00", "TOTAL 10.00"].join("\n"));
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].name, "369 Seasonal Pack");
+  assert.equal(result.items[0].quantity, 1);
+});
