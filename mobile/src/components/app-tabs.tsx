@@ -227,11 +227,11 @@ const styles = StyleSheet.create({
   menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 16, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
   menuText: { color: "#1E40AF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
   dock: { position: "absolute", left: SHEET_GAP, right: SHEET_GAP, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
-  barSurface: { width: "100%", backgroundColor: "#FFFFFF", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
+  barSurface: { width: "100%", backgroundColor: "transparent", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
   tabsRow: { position: "absolute", left: 0, right: 0, height: 72, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
   tab: { flex: 1, minWidth: 0, minHeight: 52, alignItems: "center", justifyContent: "center", paddingTop: 3 },
   tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
   centerSlot: { flex: 1, minWidth: 0, height: 52 },
-  scanButtonWrap: { position: "absolute", alignSelf: "center", left: "50%", marginLeft: -32, width: 64, height: 64, zIndex: 5, elevation: 15 },
+  scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 64, zIndex: 5, elevation: 15 },
   scanButton: { width: 64, height: 64, borderRadius: 32, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", shadowColor: "#2563EB", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 8, elevation: 12 },
 });
