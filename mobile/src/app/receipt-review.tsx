@@ -40,6 +40,10 @@ export default function ReceiptReviewScreen() {
   useEffect(() => {
     setDateConfirmed(!review?.ambiguousDate);
   }, [review?.ambiguousDate, review?.date]);
+  const [dateConfirmed, setDateConfirmed] = useState(false);
+  useEffect(() => {
+    setDateConfirmed(!review?.ambiguousDate);
+  }, [review?.ambiguousDate, review?.date]);
   const receiptUri = typeof params.receiptUri === "string" && params.receiptUri ? params.receiptUri : null;
   const receiptUsesDollar = !!review && /\$/.test(review.rawText) && !/₱|\bPHP\b/i.test(review.rawText);
   const currencySymbol = receiptUsesDollar ? "$" : "₱";
@@ -181,6 +185,15 @@ export default function ReceiptReviewScreen() {
             </Pressable>
           </View>
         ) : null}
+        {review.ambiguousDate ? (
+          <View style={styles.dateWarning}>
+            <ThemedText style={styles.dateWarningTitle}>Confirm receipt date</ThemedText>
+            <ThemedText style={styles.dateWarningText}>The printed date format is ambiguous. Gastador interpreted it as {review.date}. Confirm that this date is correct before deducting the expense.</ThemedText>
+            <Pressable onPress={() => { setDateConfirmed(true); setError(""); }} style={[styles.dateConfirmButton, { backgroundColor: dateConfirmed ? "#DCFCE7" : "#FEF3C7" }]}>
+              <ThemedText style={[styles.dateConfirmText, { color: dateConfirmed ? "#166534" : "#92400E" }]}>{dateConfirmed ? "Date confirmed" : "Confirm this date"}</ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
         <View style={styles.scannerNote}>
           <ThemedText style={styles.scannerNoteText}>The scanner can make mistakes, so please check the details before saving.</ThemedText>
         </View>
@@ -225,6 +238,11 @@ const styles = StyleSheet.create({
   totalInputWrap: { flexDirection: "row", alignItems: "center" },
   currency: { color: "#111111", fontSize: 19, fontFamily: "IBMPlexSans_700Bold" },
   totalInput: { minWidth: 90, textAlign: "right", color: "#111111", fontSize: 22, fontFamily: "IBMPlexSans_700Bold", paddingVertical: 2 },
+  dateWarning: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, gap: 8 },
+  dateWarningTitle: { color: "#92400E", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
+  dateWarningText: { color: "#78350F", fontSize: 12, lineHeight: 18 },
+  dateConfirmButton: { minHeight: 40, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+  dateConfirmText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 12 },
   dateWarning: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, gap: 8 },
   dateWarningTitle: { color: "#92400E", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
   dateWarningText: { color: "#78350F", fontSize: 12, lineHeight: 18 },
