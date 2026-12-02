@@ -318,3 +318,19 @@ test("reconciles a receipt without a printed subtotal using its purchased item s
   assert.ok(mismatch.warnings.some((warning) => warning.includes("do not reconcile")));
   assert.ok(mismatch.suspiciousRows.length > 0);
 });
+
+test("does not treat food names starting with TIN, OR or SI as receipt IDs", () => {
+  const result = parseGeneralReceipt([
+    "Local Shop",
+    "Sinigang 120.00",
+    "Tinapa 45.00",
+    "Siopao 30.00",
+    "Orange Juice 25.00",
+    "TIN 123-456-789-000",
+    "OR No. 00012345",
+    "SUBTOTAL 220.00",
+    "TOTAL 220.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => item.name), ["Sinigang", "Tinapa", "Siopao", "Orange Juice"]);
+  assert.equal(result.total, "220.00");
+});
