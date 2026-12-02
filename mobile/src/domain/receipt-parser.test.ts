@@ -225,3 +225,8 @@ test("does not infer a leading identifier as quantity without an explicit quanti
   assert.equal(result.items[0].name, "369 Seasonal Pack");
   assert.equal(result.items[0].quantity, 1);
 });
+
+test("normalizes OCR lowercase and uppercase S inside price candidates only", () => {
+  const result = parseGeneralReceipt(["Shop", "Bread 1s.00", "Milk 1S.00", "SUBTOTAL 30.00", "TOTAL 30.00"].join("\n"));
+  assert.deepEqual(result.items.map((item) => item.amount), ["15.00", "15.00"]);
+});
