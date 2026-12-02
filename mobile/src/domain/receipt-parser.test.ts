@@ -35,6 +35,32 @@ test("joins a three-line wrapped item name in reading order", () => {
   assert.deepEqual(result.items[0].sourceLines, [1, 2, 3]);
 });
 
+test("keeps a wrapped item name that begins the receipt out of merchant detection", () => {
+  const result = parseGeneralReceipt([
+    "Organic Whole Grain",
+    "Bread 85.00",
+    "SUBTOTAL 85.00",
+    "TOTAL 85.00",
+  ].join("\\n"));
+  assert.equal(result.merchant, "Unknown merchant");
+  assert.equal(result.items[0].name, "Organic Whole Grain Bread");
+  assert.deepEqual(result.items[0].sourceLines, [0, 1]);
+  assert.equal(result.status, "needs_review");
+});
+
+test("detects a real merchant header above a wrapped item name", () => {
+  const result = parseGeneralReceipt([
+    "Local Shop",
+    "Organic Whole Grain",
+    "Bread 85.00",
+    "SUBTOTAL 85.00",
+    "TOTAL 85.00",
+  ].join("\\n"));
+  assert.equal(result.merchant, "Local Shop");
+  assert.equal(result.items[0].name, "Organic Whole Grain Bread");
+  assert.deepEqual(result.items[0].sourceLines, [1, 2]);
+});
+
 test("joins wrapped names above a separate quantity and unit price line", () => {
   const result = parseGeneralReceipt([
     "Local Restaurant",
