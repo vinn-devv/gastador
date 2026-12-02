@@ -82,6 +82,7 @@ function moneyFromLine(line: string): string | null {
 
 function labelType(line: string): ReceiptAdjustmentType | "subtotal" | "total" | null {
   const value = line.toLowerCase();
+  if (/\\b(vatable\\s*sales|vat\\s*exempt(?:\\s*sales)?|zero\\s*rated(?:\\s*sales)?)\\b/.test(value)) return null;
   if (/grand\s*total|total\s*(due|payable|amount)|amount\s*(due|payable)|amt\s*due|balance\s*(due|to pay)|kabuuan|halaga\s*ng\s*babayaran/.test(value)) return "total";
   if (/\bsub\s*total\b/.test(value)) return "other";
   if (/\b(vat|vatable|sales tax|\btax\b|gst|buwis)\b/.test(value)) return "tax";
