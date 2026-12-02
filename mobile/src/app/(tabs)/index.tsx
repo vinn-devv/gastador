@@ -246,10 +246,12 @@ export default function HomeScreen() {
   const stageWidth = width;
   const sheetInset = SHEET_GAP;
   const sheetWidth = Math.max(0, stageWidth - sheetInset * 2);
+  const sheetBackgroundInset = 8;
+  const sheetBackgroundWidth = Math.max(0, sheetWidth - sheetBackgroundInset * 2);
   const [stageHeight, setStageHeight] = useState(0);
   const [insightViewportHeight, setInsightViewportHeight] = useState(0);
   const animatedPathProps = useAnimatedProps(() => ({
-    d: buildPath(progress.value, sheetWidth, stageHeight - SHEET_GAP - 8),
+    d: buildPath(progress.value, sheetBackgroundWidth, stageHeight - SHEET_GAP - 8),
   }));
   const activityLabelStyle = useAnimatedStyle(() => ({
     color: interpolateColor(
@@ -508,9 +510,9 @@ export default function HomeScreen() {
           }}
         >
           <Svg
-            width={sheetWidth}
+            width={sheetBackgroundWidth}
             height={stageHeight + 40}
-            style={[styles.shapeSvg, { left: sheetInset }]}
+            style={[styles.shapeSvg, { left: sheetInset + sheetBackgroundInset }]}
           >
             <AnimatedPath
               animatedProps={animatedPathProps}
