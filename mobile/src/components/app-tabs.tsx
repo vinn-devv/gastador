@@ -195,18 +195,20 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
         </View>
       </View>
 
-      <Animated.View pointerEvents="box-none" style={[styles.scanButtonWrap, { bottom: safeBottom + 28, transform: [{ scale: buttonScale }, { rotate }] }]}>
+      <Animated.View pointerEvents="box-none" style={[styles.scanButtonWrap, { bottom: safeBottom + 28 }]}>
+        <Animated.View style={[styles.scanButtonMotion, { transform: [{ scale: buttonScale }, { rotate }] }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add expense menu"
           accessibilityState={{ expanded: menuOpen }}
           onPress={() => menuOpen ? closeMenu() : openMenu()}
-          onPressIn={() => Animated.spring(buttonScale, { toValue: 0.92, useNativeDriver: true, speed: 30 }).start()}
-          onPressOut={() => Animated.spring(buttonScale, { toValue: 1, useNativeDriver: true, speed: 24 }).start()}
+          onPressIn={() => Animated.spring(buttonScale, { toValue: 0.92, useNativeDriver: true, damping: 18, stiffness: 260, mass: 0.55 }).start()}
+          onPressOut={() => Animated.spring(buttonScale, { toValue: 1, useNativeDriver: true, damping: 16, stiffness: 220, mass: 0.6 }).start()}
           style={styles.scanButton}
         >
           <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#FFFFFF" size={28} />
         </Pressable>
+        </Animated.View>
       </Animated.View>
     </View>
   );
@@ -228,7 +230,7 @@ const styles = StyleSheet.create({
   dimLayer: { position: "absolute", left: 0, right: 0, backgroundColor: "rgba(30,30,30,0.35)", zIndex: 0 },
   dismissLayer: { position: "absolute", left: 0, right: 0, zIndex: 1 },
   menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: 12, zIndex: 4 },
-  menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 16, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
+  menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 24, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
   menuText: { color: "#1E40AF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
   dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
   barSurface: { width: "100%", backgroundColor: "transparent", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
@@ -237,5 +239,6 @@ const styles = StyleSheet.create({
   tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
   centerSlot: { flex: 1, minWidth: 0, height: 52 },
   scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 64, zIndex: 5, elevation: 15 },
+  scanButtonMotion: { width: 64, height: 64, alignItems: "center", justifyContent: "center" },
   scanButton: { width: 64, height: 64, borderRadius: 32, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", shadowColor: "#2563EB", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 8, elevation: 12 },
 });
