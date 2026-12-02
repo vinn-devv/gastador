@@ -114,12 +114,14 @@ function normalizeLabel(line: string): string {
 }
 
 function isAddressLine(line: string): boolean {
-  if (!/^\s*\d{1,6}\s+[A-Za-z]/.test(line)) return false;
-  const words = line.match(/[A-Za-z]{2,}/g) ?? [];
-  const postalAtEnd = /\b\d{4,6}(?:-\d{4})?\s*$/.test(line);
-  const addressTerm = /\b(st|street|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|city|province|state|county|district|highway|hwy|barangay|brgy)\b/i.test(line);
-  return (postalAtEnd && (words.length >= 3 || addressTerm || line.includes(","))) ||
-    (addressTerm && words.length >= 2) || (line.includes(",") && words.length >= 3);
+  const value = line.trim();
+  if (/^[A-Za-z][A-Za-z .'-]*,\s*[A-Za-z][A-Za-z .'-]*\s+(?:ZIP|POSTAL(?:\s+CODE)?)$/i.test(value)) return true;
+  if (!/^\s*\d{1,6}\s+[A-Za-z]/.test(value)) return false;
+  const words = value.match(/[A-Za-z]{2,}/g) ?? [];
+  const postalAtEnd = /\b\d{4,6}(?:-\d{4})?\s*$/.test(value);
+  const addressTerm = /\b(st|street|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|city|province|state|county|district|highway|hwy|barangay|brgy)\b/i.test(value);
+  return (postalAtEnd && (words.length >= 3 || addressTerm || value.includes(","))) ||
+    (addressTerm && words.length >= 2) || (value.includes(",") && words.length >= 3);
 }
 
 function isMerchantHeaderLine(line: string, followingLines: string[]): boolean {
