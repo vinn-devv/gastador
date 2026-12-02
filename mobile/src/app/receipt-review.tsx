@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -19,6 +19,8 @@ type ReviewState = {
   discount: string; items: ReceiptItem[]; address: string; source: "receipt" | "screenshot";
   externalReference: string | null; extractionStatus?: "ok" | "partial" | "unreadable";
   extractionIssues?: string[]; retakeTip?: string | null; needsReview?: boolean;
+  ambiguousDate?: boolean; adjustments?: { id: string; type: string; label: string; amount: string; sourceLines: number[] }[];
+  warnings?: string[]; suspiciousRows?: string[];
 };
 
 export default function ReceiptReviewScreen() {
@@ -34,12 +36,20 @@ export default function ReceiptReviewScreen() {
   const review = parsed;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [dateConfirmed, setDateConfirmed] = useState(false);
+  useEffect(() => {
+    setDateConfirmed(!review?.ambiguousDate);
+  }, [review?.ambiguousDate, review?.date]);
   const receiptUri = typeof params.receiptUri === "string" && params.receiptUri ? params.receiptUri : null;
   const receiptUsesDollar = !!review && /\$/.test(review.rawText) && !/₱|\bPHP\b/i.test(review.rawText);
   const currencySymbol = receiptUsesDollar ? "$" : "₱";
 
   async function addToAllowance(force = false) {
     if (!review || saving) return;
+    if (review.ambiguousDate && !dateConfirmed) {
+      setError("Please confirm the interpreted receipt date before deducting this expense.");
+      return;
+    }
     const amountCentavos = parseMoney(review.amount);
     if (amountCentavos === null || amountCentavos <= 0) {
       setError("Check the receipt total. Enter an amount greater than zero.");
@@ -162,6 +172,15 @@ export default function ReceiptReviewScreen() {
             <View style={styles.totalInputWrap}><ThemedText style={styles.currency}>{currencySymbol}</ThemedText><ThemedText style={styles.totalInput}>{review.amount}</ThemedText></View>
           </View>
         </View>
+        {review.ambiguousDate ? (
+          <View style={styles.dateWarning}>
+            <ThemedText style={styles.dateWarningTitle}>Confirm receipt date</ThemedText>
+            <ThemedText style={styles.dateWarningText}>The printed date format is ambiguous. Gastador interpreted it as {review.date}. Confirm that this date is correct before deducting the expense.</ThemedText>
+            <Pressable onPress={() => { setDateConfirmed(true); setError(""); }} style={[styles.dateConfirmButton, { backgroundColor: dateConfirmed ? "#DCFCE7" : "#FEF3C7" }]}>
+              <ThemedText style={[styles.dateConfirmText, { color: dateConfirmed ? "#166534" : "#92400E" }]}>{dateConfirmed ? "Date confirmed" : "Confirm this date"}</ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
         <View style={styles.scannerNote}>
           <ThemedText style={styles.scannerNoteText}>The scanner can make mistakes, so please check the details before saving.</ThemedText>
         </View>
@@ -206,6 +225,11 @@ const styles = StyleSheet.create({
   totalInputWrap: { flexDirection: "row", alignItems: "center" },
   currency: { color: "#111111", fontSize: 19, fontFamily: "IBMPlexSans_700Bold" },
   totalInput: { minWidth: 90, textAlign: "right", color: "#111111", fontSize: 22, fontFamily: "IBMPlexSans_700Bold", paddingVertical: 2 },
+  dateWarning: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, gap: 8 },
+  dateWarningTitle: { color: "#92400E", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
+  dateWarningText: { color: "#78350F", fontSize: 12, lineHeight: 18 },
+  dateConfirmButton: { minHeight: 40, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+  dateConfirmText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 12 },
   scannerNote: { backgroundColor: "#EFF6FF", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11 },
   scannerNoteText: { color: "#1E40AF", fontSize: 13, lineHeight: 19, textAlign: "center" },
   decision: { gap: 10 },
