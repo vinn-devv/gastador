@@ -51,6 +51,19 @@ test("joins wrapped names above a separate quantity and unit price line", () => 
   assert.deepEqual(result.items[0].sourceLines, [1, 2, 3, 4]);
 });
 
+test("does not join an unpriced name across a blank line", () => {
+  const result = parseGeneralReceipt([
+    "Local Shop",
+    "Organic Whole Grain",
+    "",
+    "Bread 85.00",
+    "SUBTOTAL 85.00",
+    "TOTAL 85.00",
+  ].join("\n"));
+  assert.deepEqual(result.items.map((item) => item.name), ["Bread"]);
+  assert.deepEqual(result.items[0].sourceLines, [3]);
+});
+
 test("does not join metadata above an item into its name", () => {
   const result = parseGeneralReceipt([
     "Local Shop",
