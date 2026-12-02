@@ -37,7 +37,7 @@ import Reanimated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, G, Path } from "react-native-svg";
+import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { ThemedText } from "@/components/themed-text";
 import {
@@ -77,7 +77,7 @@ const C = 28;
 const SVG_PAD = 16;
 const RING_SIZE = 220;
 const RING_STROKE = 16;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
+const RING_RADIUS = (RING_SIZE - RING_STROKE - 24) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function buildPath(p: number, W: number, H: number) {
@@ -412,8 +412,8 @@ export default function HomeScreen() {
   useEffect(() => {
     glowPulse.set(withRepeat(
       withSequence(
-        withTiming(0.42, { duration: 1450, easing: Easing.inOut(Easing.quad) }),
-        withTiming(0.18, { duration: 1450, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.48, { duration: 1650, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.16, { duration: 1650, easing: Easing.inOut(Easing.quad) }),
       ),
       -1,
       false,
@@ -718,6 +718,18 @@ export default function HomeScreen() {
                           height={RING_SIZE}
                           viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
                         >
+                          <Defs>
+                            <LinearGradient
+                              id="insightRingGradient"
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="100%"
+                            >
+                              <Stop offset="0%" stopColor="#FF354F" />
+                              <Stop offset="100%" stopColor="#FF9F1C" />
+                            </LinearGradient>
+                          </Defs>
                           <G
                             rotation={-90}
                             origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
@@ -726,7 +738,7 @@ export default function HomeScreen() {
                               cx={RING_SIZE / 2}
                               cy={RING_SIZE / 2}
                               r={RING_RADIUS}
-                              stroke="#2563EB"
+                              stroke="#111111"
                               strokeWidth={RING_STROKE}
                               fill="none"
                             />
@@ -736,8 +748,9 @@ export default function HomeScreen() {
                                   cx={RING_SIZE / 2}
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
-                                  stroke="#FDE047"
-                                  strokeWidth={34}
+                                  stroke="url(#insightRingGradient)"
+                                  strokeWidth={28}
+                                  strokeLinecap="round"
                                   fill="none"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
                                   animatedProps={glowRingAnimatedProps}
@@ -746,7 +759,7 @@ export default function HomeScreen() {
                                   cx={RING_SIZE / 2}
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
-                                  stroke="#FACC15"
+                                  stroke="url(#insightRingGradient)"
                                   strokeWidth={RING_STROKE}
                                   strokeLinecap="round"
                                   fill="none"
@@ -968,6 +981,8 @@ const styles = StyleSheet.create({
   ringWrap: {
     width: RING_SIZE,
     height: RING_SIZE,
+    borderRadius: RING_SIZE / 2,
+    backgroundColor: "#242424",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -979,13 +994,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ringPercent: {
+    color: "#FFFFFF",
     fontFamily: "IBMPlexSans_800ExtraBold",
     fontSize: 56,
     lineHeight: 66,
     textAlign: "center",
   },
   ringLabel: {
-    color: "#475569",
+    color: "#D1D5DB",
     fontFamily: "IBMPlexSans_600SemiBold",
     fontSize: 16,
     lineHeight: 20,
