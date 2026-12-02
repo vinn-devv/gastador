@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSQLiteContext } from "expo-sqlite";
@@ -27,11 +28,11 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
   { code: "EUR", label: "EUR · €" }, { code: "SGD", label: "SGD · $" },
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return <View style={styles.section}>
+function Section({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
+  return <Reanimated.View entering={FadeInDown.duration(320).delay(delay)} style={styles.section}>
     <ThemedText style={styles.sectionHeading}>{title.toUpperCase()}</ThemedText>
     <View style={styles.card}>{children}</View>
-  </View>;
+  </Reanimated.View>;
 }
 
 function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, disabled = false }: {
@@ -133,7 +134,7 @@ export default function SettingsScreen() {
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 72 }]}>
       {loading || !settings ? <ThemedText style={styles.loading}>Loading settings…</ThemedText> : <>
-        <Section title="Preferences">
+        <Section title="Preferences" delay={0}>
           <SettingRow title="Currency" value={currencyOptions.find((item) => item.code === settings.currency)?.label ?? settings.currency} onPress={chooseCurrency} />
           <SettingRow title="Number format" value={value("numberFormat")} onPress={() => choose("numberFormat", "Number format", ["comma", "dot"])} />
           <SettingRow title="Currency symbol" value={value("symbolPlacement")} onPress={() => choose("symbolPlacement", "Currency symbol", ["before", "after", "hidden"])} />
@@ -141,12 +142,12 @@ export default function SettingsScreen() {
           <SettingRow title="Date format" value={value("dateFormat")} onPress={() => choose("dateFormat", "Date format", ["DMY", "MDY", "YMD", "DMMM"])} />
           <SettingRow title="Week starts on" value={value("firstDayOfWeek")} onPress={() => choose("firstDayOfWeek", "Week starts on", ["sunday", "monday"])} />
         </Section>
-        <Section title="Expenses">
+        <Section title="Expenses" delay={80}>
           <SettingRow title="Payment methods" subtitle="Manage custom payment methods" onPress={() => void openMethods()} />
           <SettingRow title="Default category" value={settings.preferences.defaultCategoryId || "First available"} onPress={() => void chooseCategory()} />
           <SettingRow title="Default payment" value={methods.find((item) => settings.preferences.defaultPaymentMethod === "custom:" + item.id)?.name ?? value("defaultPaymentMethod")} onPress={chooseDefaultMethod} />
         </Section>
-        <Section title="About">
+        <Section title="About" delay={160}>
           <SettingRow title="How Gastador works" onPress={() => router.push("/how-it-works")} />
           <SettingRow title="Open-source licenses" onPress={() => Alert.alert("Open-source licenses", "License details are available from the third-party packages used by Gastador.")} />
           <View style={styles.versionRow}>
