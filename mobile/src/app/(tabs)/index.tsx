@@ -414,14 +414,14 @@ export default function HomeScreen() {
   useEffect(() => {
     glowPulse.set(withRepeat(
       withSequence(
-        withTiming(0.72, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0.48, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
+        withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.58, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
       ),
       -1,
       false,
     ));
     return () => {
-      glowPulse.set(0.58);
+      glowPulse.set(0.78);
     };
   }, [glowPulse]);
 
@@ -734,12 +734,12 @@ export default function HomeScreen() {
                             </LinearGradient>
                             <Filter
                               id="insightRingGlow"
-                              x="-50%"
-                              y="-50%"
-                              width="200%"
-                              height="200%"
+                              x="-75%"
+                              y="-75%"
+                              width="250%"
+                              height="250%"
                             >
-                              <FeGaussianBlur stdDeviation="9" />
+                              <FeGaussianBlur stdDeviation="12" />
                             </Filter>
                           </Defs>
                           <G
@@ -762,7 +762,7 @@ export default function HomeScreen() {
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
                                   stroke="url(#insightRingGradient)"
-                                  strokeWidth={20}
+                                  strokeWidth={30}
                                   strokeLinecap="round"
                                   fill="none"
                                   filter="url(#insightRingGlow)"
