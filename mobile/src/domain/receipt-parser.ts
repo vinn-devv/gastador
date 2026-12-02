@@ -340,10 +340,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
       cursor -= 1;
     }
     if (prefixCount > 0) {
-      const preceding = cursor >= 0 ? lines[cursor] : "";
-      const precedingIsHeader = preceding.length > 0 && !isMetadata(preceding) && !isSummary(preceding) &&
-        moneyFromLine(preceding, locale) === null && /[A-Za-z]{2,}/.test(preceding);
-      firstItemIndex = precedingIsHeader ? cursor + 1 : cursor + 1;
+      firstItemIndex = cursor + 1;
     }
   }
   const merchantCandidates = lines
