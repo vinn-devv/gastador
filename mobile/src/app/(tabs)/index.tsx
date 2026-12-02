@@ -37,7 +37,7 @@ import Reanimated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { ThemedText } from "@/components/themed-text";
 import {
@@ -275,11 +275,6 @@ export default function HomeScreen() {
   const [balanceLabelOpacity] = useState(() => new RNAnimated.Value(0));
   const [animatedRemaining, setAnimatedRemaining] = useState(0);
   const ringProgress = useSharedValue(0);
-  const glowPulse = useSharedValue(0.22);
-  const glowRingAnimatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, ringProgress.value))),
-    opacity: glowPulse.value,
-  }));
   const ringAnimatedProps = useAnimatedProps(() => {
     const raw = Math.max(0, Math.min(1, ringProgress.value));
     return { strokeDashoffset: RING_CIRCUMFERENCE * (1 - raw) };
@@ -410,22 +405,9 @@ export default function HomeScreen() {
   }, [balanceLabelOpacity, balanceProgress, displayRemaining, loading]);
 
   useEffect(() => {
-    glowPulse.set(withRepeat(
-      withSequence(
-        withTiming(0.18, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0.10, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
-      ),
-      -1,
-      false,
-    ));
-    return () => { glowPulse.set(0.22); };
-  }, [glowPulse]);
-
-  useEffect(() => {
-    ringProgress.set(withSpring(hasAllowance ? spentPercent / 100 : 0, {
-      damping: 16,
-      stiffness: 90,
-      mass: 0.8,
+    ringProgress.set(withTiming(hasAllowance ? spentPercent / 100 : 0, {
+      duration: 900,
+      easing: Easing.out(Easing.cubic),
     }));
   }, [hasAllowance, ringProgress, spentPercent]);
 
@@ -722,13 +704,22 @@ export default function HomeScreen() {
                             <LinearGradient
                               id="insightRingGradient"
                               x1="0%"
-                              y1="0%"
+                              y1="100%"
                               x2="100%"
-                              y2="100%"
+                              y2="0%"
                             >
-                              <Stop offset="0%" stopColor="#FDE047" />
+                              <Stop offset="0%" stopColor="#FCD93B" />
                               <Stop offset="100%" stopColor="#F59E0B" />
                             </LinearGradient>
+                            <Filter
+                              id="insightRingGlow"
+                              x="-50%"
+                              y="-50%"
+                              width="200%"
+                              height="200%"
+                            >
+                              <FeGaussianBlur stdDeviation="5" />
+                            </Filter>
                           </Defs>
                           <G
                             rotation={-90}
@@ -748,30 +739,21 @@ export default function HomeScreen() {
                                   cx={RING_SIZE / 2}
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
-                                  stroke="#FACC15"
-                                  strokeWidth={36}
-                                  strokeLinecap="round"
-                                  fill="none"
-                                  strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-                                  animatedProps={glowRingAnimatedProps}
-                                />
-                                <AnimatedCircle
-                                  cx={RING_SIZE / 2}
-                                  cy={RING_SIZE / 2}
-                                  r={RING_RADIUS}
-                                  stroke="#FACC15"
+                                  stroke="url(#insightRingGradient)"
                                   strokeWidth={28}
                                   strokeLinecap="round"
                                   fill="none"
+                                  opacity={0.4}
+                                  filter="url(#insightRingGlow)"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-                                  animatedProps={glowRingAnimatedProps}
+                                  animatedProps={ringAnimatedProps}
                                 />
                                 <AnimatedCircle
                                   cx={RING_SIZE / 2}
                                   cy={RING_SIZE / 2}
                                   r={RING_RADIUS}
                                   stroke="url(#insightRingGradient)"
-                                  strokeWidth={RING_STROKE}
+                                  strokeWidth={28}
                                   strokeLinecap="round"
                                   fill="none"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
