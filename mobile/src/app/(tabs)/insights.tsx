@@ -88,7 +88,7 @@ export default function InsightsScreen() {
   const largest = breakdown[0];
 
   return (
-    <ScreenLayout title="Insights" subtitle="A simple view of where your allowance goes.">
+    <ScreenLayout title="Insights" subtitle="A simple view of where your allowance goes." insetSheet>
     <ScrollView
       contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
     >
