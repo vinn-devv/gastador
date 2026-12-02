@@ -110,7 +110,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
   const barWidth = width - DOCK_SIDE_INSET * 2;
   const centerX = barWidth / 2;
   const backgroundInset = 8;
-  const backgroundBottom = dockHeight - backgroundInset;
+  const backgroundBottom = dockHeight;
   const backgroundRadius = 24;
   const notchPath = `M ${backgroundInset} 0 L ${centerX - 52} 0 C ${centerX - 34} 0 ${centerX - 34} 25 ${centerX} 25 C ${centerX + 34} 25 ${centerX + 34} 0 ${centerX + 52} 0 L ${barWidth - backgroundInset} 0 L ${barWidth - backgroundInset} ${backgroundBottom - backgroundRadius} Q ${barWidth - backgroundInset} ${backgroundBottom} ${barWidth - backgroundInset - backgroundRadius} ${backgroundBottom} L ${backgroundInset + backgroundRadius} ${backgroundBottom} Q ${backgroundInset} ${backgroundBottom} ${backgroundInset} ${backgroundBottom - backgroundRadius} Z`;
   const rotate = buttonRotation.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] });
