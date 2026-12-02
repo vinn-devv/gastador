@@ -321,28 +321,31 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const locale = options.locale ?? "PH";
   const threshold = options.itemScoreThreshold ?? 6;
   const tolerance = options.reconciliationTolerance ?? 0.02;
-  const lines = rawText.split(/\r?\n/).map(normalizeReceiptLine).filter(Boolean);
+  const lines = rawText.split(/\r?\n/).map(normalizeReceiptLine);
   const dateTime = parseDateAndTime(rawText, locale);
   const summaryIndex = lines.findIndex((line) => isSummary(line) && !isMetadata(line));
   const itemEnd = summaryIndex < 0 ? lines.length : summaryIndex;
   const firstPricedIndex = lines.findIndex((line, index) =>
-    index < itemEnd && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
-  let wrappedNameStart = -1;
-  if (firstPricedIndex > 1) {
+    index < itemEnd && line.length > 0 && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
+  let firstItemIndex = firstPricedIndex;
+  if (firstPricedIndex >= 0) {
     let cursor = firstPricedIndex - 1;
-    const textRun: number[] = [];
-    while (cursor >= 0 && !isMetadata(lines[cursor]) && !isSummary(lines[cursor]) &&
-      moneyFromLine(lines[cursor], locale) === null && /[A-Za-z]{3,}/.test(lines[cursor])) {
-      textRun.unshift(cursor);
+    let prefixCount = 0;
+    while (cursor >= 0 && prefixCount < 3) {
+      const candidate = lines[cursor];
+      if (!candidate || isMetadata(candidate) || isSummary(candidate) || moneyFromLine(candidate, locale) !== null ||
+        /^\s*(?:(?:qty|quantity)\s*[:=]?\s*)?\d{1,3}\s*(?:x|×|@)\b/i.test(candidate) ||
+        /^\s*(?:qty|quantity)\s*[:=]?\s*\d+\s*$/i.test(candidate) || !/[A-Za-z]{3,}/.test(candidate)) break;
+      prefixCount += 1;
       cursor -= 1;
     }
-    if (textRun.length >= 2) wrappedNameStart = textRun[1];
-    else if (textRun.length === 1 && firstPricedIndex > 0 &&
-      (isMetadata(lines[firstPricedIndex - 2] ?? "") || firstPricedIndex - 2 < 0)) {
-      wrappedNameStart = textRun[0];
+    if (prefixCount > 0) {
+      const preceding = cursor >= 0 ? lines[cursor] : "";
+      const precedingIsHeader = preceding.length > 0 && !isMetadata(preceding) && !isSummary(preceding) &&
+        moneyFromLine(preceding, locale) === null && /[A-Za-z]{2,}/.test(preceding);
+      firstItemIndex = precedingIsHeader ? cursor + 1 : cursor + 1;
     }
   }
-  const firstItemIndex = wrappedNameStart >= 0 ? wrappedNameStart : firstPricedIndex;
   const merchantCandidates = lines
     .map((line, index) => ({ line, index }))
     .filter(({ line, index }) => index < (firstItemIndex >= 0 ? firstItemIndex : itemEnd) &&
@@ -362,7 +365,18 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
 
   for (let i = headerEnd; i < itemEnd; i++) {
     const line = lines[i];
-    if (isMetadata(line) || isSummary(line)) continue;
+    if (!line) {
+      pendingName = "";
+      pendingLines = [];
+      pendingQuantityDetail = null;
+      continue;
+    }
+    if (isMetadata(line) || isSummary(line)) {
+      pendingName = "";
+      pendingLines = [];
+      pendingQuantityDetail = null;
+      continue;
+    }
     if (pendingQuantityDetail) {
       const amountTokens = moneyTokens(line, locale);
       const remainder = line.replace(MONEY_RE, "").trim();
@@ -379,7 +393,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
           unitPrice: pendingQuantityDetail.unitPrice,
           amount: extendedAmount,
           confidence: mismatch ? 0.45 : 0.95,
-          sourceLines: [...pendingLines, i],
+          sourceLines: [...pendingLines, pendingQuantityDetail.sourceLine, i],
         });
         if (mismatch) [...pendingLines, i].forEach((index) => suspiciousRows.push("line-" + index));
         pendingName = "";
@@ -418,7 +432,9 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
       }
       pendingName = "";
       pendingLines = [];
-    } else if (moneyFromLine(line, locale) === null && /[A-Za-z]{3,}/.test(line) && !isMetadata(line)) {
+    } else if (moneyFromLine(line, locale) === null && /[A-Za-z]{3,}/.test(line) &&
+      !isMetadata(line) && !isSummary(line) && !isAddressLine(line) &&
+      !/^\s*(?:qty|quantity)\s*[:=]?\s*\d+\s*$/i.test(line)) {
       if (pendingName) pendingName += " " + line;
       else pendingName = line;
       pendingLines.push(i);
