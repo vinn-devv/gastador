@@ -390,7 +390,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
           unitPrice: pendingQuantityDetail.unitPrice,
           amount: extendedAmount,
           confidence: mismatch ? 0.45 : 0.95,
-          sourceLines: [...pendingLines, pendingQuantityDetail.sourceLine, i],
+          sourceLines: [...pendingLines, i],
         });
         if (mismatch) [...pendingLines, i].forEach((index) => suspiciousRows.push("line-" + index));
         pendingName = "";
