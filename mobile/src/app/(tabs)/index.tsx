@@ -244,7 +244,7 @@ export default function HomeScreen() {
   const [contentDirection, setContentDirection] = useState<1 | -1>(1);
   const progress = useSharedValue(0);
   const stageWidth = width;
-  const sheetInset = SHEET_GAP;
+  const sheetInset = 8;
   const sheetWidth = Math.max(0, stageWidth - sheetInset * 2);
   const sheetBackgroundInset = 8;
   const sheetBackgroundWidth = Math.max(0, sheetWidth - sheetBackgroundInset * 2);
