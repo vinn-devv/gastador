@@ -40,10 +40,6 @@ export default function ReceiptReviewScreen() {
   useEffect(() => {
     setDateConfirmed(!review?.ambiguousDate);
   }, [review?.ambiguousDate, review?.date]);
-  const [dateConfirmed, setDateConfirmed] = useState(false);
-  useEffect(() => {
-    setDateConfirmed(!review?.ambiguousDate);
-  }, [review?.ambiguousDate, review?.date]);
   const receiptUri = typeof params.receiptUri === "string" && params.receiptUri ? params.receiptUri : null;
   const receiptUsesDollar = !!review && /\$/.test(review.rawText) && !/₱|\bPHP\b/i.test(review.rawText);
   const currencySymbol = receiptUsesDollar ? "$" : "₱";
