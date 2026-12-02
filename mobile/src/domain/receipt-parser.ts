@@ -236,6 +236,7 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const warnings: string[] = [];
   if (!merchantCandidate) warnings.push("Merchant name could not be identified from the receipt header.");
   if (!items.length) warnings.push("No confidently identified purchased items were found.");
+  if (!totalCandidates.length) warnings.push("No reliable final total was identified.");
   if (dateTime.ambiguous) warnings.push("The numeric date is ambiguous; the configured locale was used.");
   if (allTotals.length > 1 && allTotals[0].priority === allTotals[1].priority && allTotals[0].amount !== allTotals[1].amount) warnings.push("Conflicting final-total candidates require manual review.");
   if (subtotalCents !== null && Math.abs(itemCents - subtotalCents) > Math.round(tolerance * 100)) {
@@ -244,7 +245,6 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   }
   if (totalCents !== null && subtotalCents !== null) {
     const adjustmentCents = adjustments.reduce((sum, row) => sum + Math.round(Number(row.amount) * 100) * (row.type === "discount" ? -1 : 1), 0);
-    const taxAlreadySeparate = adjustments.some((row) => row.type === "tax" || row.type === "vat");
     const expected = subtotalCents + adjustmentCents;
     const inclusive = subtotalCents + adjustments.filter((row) => row.type !== "tax" && row.type !== "vat").reduce((sum,row) => sum + Math.round(Number(row.amount)*100)*(row.type === "discount" ? -1 : 1),0);
     if (Math.abs(totalCents - expected) > 2 && Math.abs(totalCents - inclusive) > 2) warnings.push("Subtotal, adjustments, and total do not reconcile.");
