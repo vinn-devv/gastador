@@ -32,6 +32,8 @@ import Reanimated, {
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
+  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, LinearGradient, Path, Stop } from "react-native-svg";
@@ -72,7 +74,7 @@ const R = 24;
 const SR = 40;
 const C = 28;
 const SVG_PAD = 16;
-const RING_SIZE = 220;
+const RING_SIZE = 204;
 const RING_STROKE = 16;
 const RING_RADIUS = (RING_SIZE - RING_STROKE - 24) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -272,9 +274,17 @@ export default function HomeScreen() {
   const [balanceLabelOpacity] = useState(() => new RNAnimated.Value(0));
   const [animatedRemaining, setAnimatedRemaining] = useState(0);
   const ringProgress = useSharedValue(0);
+  const glowPulse = useSharedValue(0.3);
   const ringAnimatedProps = useAnimatedProps(() => {
     const raw = Math.max(0, Math.min(1, ringProgress.value));
     return { strokeDashoffset: RING_CIRCUMFERENCE * (1 - raw) };
+  });
+  const glowAnimatedProps = useAnimatedProps(() => {
+    const raw = Math.max(0, Math.min(1, ringProgress.value));
+    return {
+      strokeDashoffset: RING_CIRCUMFERENCE * (1 - raw),
+      opacity: glowPulse.value,
+    };
   });
 
 
@@ -400,6 +410,20 @@ export default function HomeScreen() {
       balanceLabelOpacity.stopAnimation();
     };
   }, [balanceLabelOpacity, balanceProgress, displayRemaining, loading]);
+
+  useEffect(() => {
+    glowPulse.set(withRepeat(
+      withSequence(
+        withTiming(0.42, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.24, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+      ),
+      -1,
+      false,
+    ));
+    return () => {
+      glowPulse.set(0.3);
+    };
+  }, [glowPulse]);
 
   useEffect(() => {
     ringProgress.set(withTiming(hasAllowance ? spentPercent / 100 : 0, {
@@ -715,7 +739,7 @@ export default function HomeScreen() {
                               width="200%"
                               height="200%"
                             >
-                              <FeGaussianBlur stdDeviation="5" />
+                              <FeGaussianBlur stdDeviation="7" />
                             </Filter>
                           </Defs>
                           <G
@@ -741,10 +765,9 @@ export default function HomeScreen() {
                                   strokeWidth={28}
                                   strokeLinecap="round"
                                   fill="none"
-                                  opacity={0.4}
                                   filter="url(#insightRingGlow)"
                                   strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
-                                  animatedProps={ringAnimatedProps}
+                                  animatedProps={glowAnimatedProps}
                                 />
                                 <AnimatedCircle
                                   cx={RING_SIZE / 2}
