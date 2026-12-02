@@ -194,8 +194,8 @@ function currencyOf(text: string): string | null {
   return null;
 }
 
-function scoreItem(line: string, amount: string | null, hasQuantity: boolean): number {
-  const name = line.replace(MONEY_RE, " ").trim();
+function scoreItem(line: string, amount: string | null, hasQuantity: boolean, itemName: string): number {
+  const name = itemName || line.replace(MONEY_RE, " ").trim();
   let score = 0;
   if (amount) score += 3;
   if (/[A-Za-z]{2,}/.test(name) && name.length >= 3) score += 2;
@@ -299,7 +299,7 @@ function parseItemLine(line: string, lineIndex: number, pendingName: string, pen
   if (unitPrice && Math.abs(Math.round(Number(unitPrice) * quantity * 100) - Math.round(Number(amount) * 100)) > 2) unitMismatch = true;
   if (!unitPrice) unitPrice = (Number(amount) / quantity).toFixed(2);
   const hasQuantity = explicitQuantity || quantity > 1;
-  const score = scoreItem(line, amount, hasQuantity);
+  const score = scoreItem(line, amount, hasQuantity, name);
   if (score < threshold) return null;
   return {
     amount,
@@ -326,10 +326,13 @@ export function parseGeneralReceipt(rawText: string, options: GeneralReceiptOpti
   const firstPricedIndex = lines.findIndex((line, index) => index > Math.max(merchantCandidateIndex, -1) &&
     index < itemEnd && !isMetadata(line) && !isSummary(line) && moneyFromLine(line, locale) !== null);
   let headerEnd = firstPricedIndex >= 0 ? firstPricedIndex : Math.min(itemEnd, Math.max(merchantCandidateIndex + 1, 0));
-  if (firstPricedIndex > merchantCandidateIndex + 1 && headerEnd > 0) {
+  let wrappedLines = 0;
+  while (firstPricedIndex > merchantCandidateIndex + 1 && headerEnd > merchantCandidateIndex + 1 && wrappedLines < 2) {
     const previous = lines[headerEnd - 1];
-    if (previous && !isMetadata(previous) && !isSummary(previous) && moneyFromLine(previous, locale) === null &&
-      /[A-Za-z]{3,}/.test(previous) && headerEnd - 1 > merchantCandidateIndex) headerEnd -= 1;
+    if (!previous || isMetadata(previous) || isSummary(previous) || moneyFromLine(previous, locale) !== null ||
+      !/[A-Za-z]{3,}/.test(previous)) break;
+    headerEnd -= 1;
+    wrappedLines += 1;
   }
   const merchantCandidate = merchantCandidateIndex >= 0 ? lines[merchantCandidateIndex] : null;
   const merchant = merchantCandidate ?? "Unknown merchant";
