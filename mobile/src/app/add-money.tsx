@@ -70,13 +70,13 @@ export default function AddMoneyScreen() {
   }
 
   return (
-    <ScreenLayout title="Add money" subtitle="Record extra money received without changing your allowance." onBack={() => router.back()} stackScreen>
+    <ScreenLayout title="Add money" subtitle="Add money received directly to your current allowance." onBack={() => router.back()} stackScreen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.sheet}>
             <View style={[styles.infoPanel, { backgroundColor: theme.primarySoft }]}>
               <ThemedText style={[styles.infoTitle, { color: theme.primary }]}>Extra funds</ThemedText>
-              <ThemedText type="small" themeColor="muted">Money added here increases your available balance without changing your regular allowance.</ThemedText>
+              <ThemedText type="small" themeColor="muted">Money added here is added to your current allowance total.</ThemedText>
             </View>
 
             <View style={styles.amountArea}>
