@@ -443,10 +443,13 @@ export default function OnboardingScreen() {
 
           <View style={[styles.page, styles.welcomePage, { width }]}>
             <View style={styles.welcomeStack}>
-              <View style={styles.welcomeVisual}>
-                <Reanimated.View style={styles.welcomeCoin}>
-                  <Image source={COIN} contentFit="contain" style={styles.sharedCoinImage} accessibilityLabel="3D peso coin" />
-                </Reanimated.View>
+              <View pointerEvents="none" style={styles.welcomeVisual}>
+                <Image
+                  source={COIN}
+                  contentFit="contain"
+                  style={styles.welcomeCoin}
+                  accessibilityLabel="3D peso coin"
+                />
               </View>
               <View style={styles.welcomeCopy}>
                 <Text maxFontSizeMultiplier={1.2} style={styles.welcomeHeadline}>Welcome to</Text>
@@ -553,8 +556,8 @@ const styles = StyleSheet.create({
   allowanceSticky: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, zIndex: 5 },
   welcomePage: { alignItems: "center", justifyContent: "center", paddingVertical: 8 },
   welcomeStack: { width: "100%", alignItems: "center", justifyContent: "center" },
-  welcomeVisual: { width: 230, height: 236, alignItems: "center", justifyContent: "flex-start", overflow: "hidden" },
-  welcomeCoin: { width: 220, height: 220, alignItems: "center", justifyContent: "center" },
+  welcomeVisual: { width: 230, height: 236, alignItems: "center", justifyContent: "center", overflow: "visible", zIndex: 5 },
+  welcomeCoin: { width: 220, height: 220, zIndex: 5 },
   coinOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 3 },
   sharedCoin: { zIndex: 3, alignItems: "center", justifyContent: "center", overflow: "visible" },
   sharedCoinImage: { width: "100%", height: "100%" },
