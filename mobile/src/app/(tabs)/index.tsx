@@ -827,7 +827,7 @@ export default function HomeScreen() {
                                 {displayMoney(insightSpent)}
                               </ThemedText>
                               <ThemedText maxFontSizeMultiplier={1.3} style={styles.insightStatLabel}>
-                                Spent
+                                Spent so far
                               </ThemedText>
                             </View>
                           </Reanimated.View>
@@ -840,7 +840,7 @@ export default function HomeScreen() {
                                 {displayMoney(insightLeft)}
                               </ThemedText>
                               <ThemedText style={styles.insightStatLabel}>
-                                Left
+                                Money left
                               </ThemedText>
                             </View>
                           </Reanimated.View>
