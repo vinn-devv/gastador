@@ -10,13 +10,13 @@ import { SymbolView } from "expo-symbols";
 
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
-import { createTransaction, getAllTransactions, getCategories, getCycles, getCustomPaymentMethods, getSettings, InsufficientFundsError } from "@/data/repository";
+import { createTransaction, getAllTransactions, getCategories, getCycles, getCustomPaymentMethods, getSettings, getIncomeEntries, InsufficientFundsError } from "@/data/repository";
 import { findDuplicate } from "@/domain/duplicates";
 import { expensesInCycle, cycleForDate } from "@/domain/allowance";
 import { remainingCentavos, validateExpense } from "@/domain/spending-limit";
 import { manilaToday, isValidDate } from "@/domain/dates";
 import { formatMoneyWithPreferences, parseMoney } from "@/domain/money";
-import { DEFAULT_PREFERENCES, PAYMENT_METHODS, type Category, type Cycle, type PaymentMethod, type Transaction, type SettingsPreferences } from "@/domain/types";
+import { DEFAULT_PREFERENCES, PAYMENT_METHODS, type Category, type Cycle, type IncomeEntry, type PaymentMethod, type Transaction, type SettingsPreferences } from "@/domain/types";
 import type { RootStackParamList } from "@/types/navigation";
 
 export default function NewExpenseScreen() {
@@ -37,6 +37,7 @@ export default function NewExpenseScreen() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
   const [fundsError, setFundsError] = useState("");
   const invalidHapticSent = useRef(false);
   const [loading, setLoading] = useState(true);
@@ -47,8 +48,8 @@ export default function NewExpenseScreen() {
       let active = true;
       async function load() {
         try {
-          const [items, settings, cycles, transactions, methods] = await Promise.all([
-            getCategories(db), getSettings(db), getCycles(db), getAllTransactions(db), getCustomPaymentMethods(db),
+          const [items, settings, cycles, transactions, methods, incomeEntries] = await Promise.all([
+            getCategories(db), getSettings(db), getCycles(db), getAllTransactions(db), getCustomPaymentMethods(db), getIncomeEntries(db),
           ]);
           if (!active) return;
           setCategories(items.filter((item) => !item.archivedAt));
@@ -57,6 +58,7 @@ export default function NewExpenseScreen() {
           setCustomMethods(methods);
           setCycles(cycles);
           setTransactions(transactions);
+          setIncomeEntries(incomeEntries);
           setCategoryId((current) => current || (settings.preferences.defaultCategoryId && items.some((item) => item.id === settings.preferences.defaultCategoryId && !item.archivedAt) ? settings.preferences.defaultCategoryId : items.find((item) => !item.archivedAt)?.id) || "");
           setPaymentMethod(settings.preferences.defaultPaymentMethod);
 
@@ -75,7 +77,7 @@ export default function NewExpenseScreen() {
   const displayMoney = (amount: number) => formatMoneyWithPreferences(amount, currency, displayPreferences);
   const selectedCycle = cycleForDate(cycles, date);
   const selectedCycleRemaining = selectedCycle
-    ? remainingCentavos(selectedCycle, expensesInCycle(selectedCycle, transactions))
+    ? remainingCentavos(selectedCycle, expensesInCycle(selectedCycle, transactions), incomeEntries.reduce((sum, item) => item.date >= selectedCycle.startDate && item.date <= selectedCycle.endDate ? sum + item.amountCentavos : sum, 0))
     : null;
   const parsedAmount = parseMoney(amount);
   const amountIsInvalid = parsedAmount === null || parsedAmount <= 0;
