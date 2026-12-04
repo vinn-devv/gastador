@@ -5,6 +5,7 @@ export type RootStackParamList = {
   expenses: undefined;
   "receipt-details": { id: string };
   "new-cycle": undefined;
+  "add-money": undefined;
 };
 
 export type TabParamList = {
