@@ -75,8 +75,8 @@ export default function AddMoneyScreen() {
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.sheet}>
             <View style={[styles.infoPanel, { backgroundColor: theme.primarySoft }]}>
-              <ThemedText style={[styles.infoTitle, { color: theme.primary }]}>Additional money</ThemedText>
-              <ThemedText type="small" themeColor="muted">This is tracked separately and added to the available balance for the cycle covering the date you choose. Your original allowance stays unchanged.</ThemedText>
+              <ThemedText style={[styles.infoTitle, { color: theme.primary }]}>Extra funds</ThemedText>
+              <ThemedText type="small" themeColor="muted">Money added here increases your available balance without changing your regular allowance.</ThemedText>
             </View>
 
             <View style={styles.amountArea}>
@@ -89,7 +89,7 @@ export default function AddMoneyScreen() {
             </View>
 
             <View style={styles.field}>
-              <ThemedText style={[styles.label, { color: theme.text }]}>Where did it come from?</ThemedText>
+              <ThemedText style={[styles.label, { color: theme.text }]}>Where did this money come from?</ThemedText>
               <View style={styles.options}>
                 {SOURCES.map((item) => {
                   const selected = source === item.value;
