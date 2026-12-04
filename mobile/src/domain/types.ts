@@ -72,6 +72,17 @@ export interface Transaction {
   updatedAt: string;
 }
 
+export type IncomeSource = "extra_money" | "gift" | "refund" | "side_income" | "other";
+
+export interface IncomeEntry {
+  id: string;
+  amountCentavos: Centavos;
+  date: string;
+  source: IncomeSource;
+  note: string | null;
+  createdAt: string;
+}
+
 export interface SavingsGoal {
   id: string;
   name: string;
