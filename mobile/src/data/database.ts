@@ -4,7 +4,7 @@ import { defaultSettings } from "../domain/types";
 import { convertLegacyCycleDate, rangesOverlapInclusive } from "../domain/cycle-dates";
 
 export const DB_NAME = "gastador.db";
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`
@@ -59,6 +59,15 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       PRIMARY KEY (cycleId, categoryId),
       FOREIGN KEY (cycleId) REFERENCES cycles(id) ON DELETE CASCADE,
       FOREIGN KEY (categoryId) REFERENCES categories(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS income_entries (
+      id TEXT PRIMARY KEY NOT NULL,
+      amountCentavos INTEGER NOT NULL CHECK (amountCentavos > 0),
+      date TEXT NOT NULL,
+      source TEXT NOT NULL,
+      note TEXT,
+      createdAt TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS transactions (
