@@ -1,7 +1,7 @@
 import { addDays, addMonths, compareDates, daysInclusive, diffDays } from './dates';
 import { cycleContainsDate, rangesOverlapInclusive } from './cycle-dates';
 import { divFloor, divRoundHalfUp, ratioPercent, type Centavos } from './money';
-import type { Cycle, Frequency, Transaction } from './types';
+import type { Cycle, Frequency, IncomeEntry, Transaction } from './types';
 
 export type CycleStatus = 'upcoming' | 'active' | 'ended';
 export type PaceState = 'not_started' | 'on_track' | 'above_pace' | 'over_budget' | 'ended';
@@ -47,13 +47,14 @@ export function expensesInCycle(cycle: Pick<Cycle, 'startDate' | 'endDate'>, txs
   return total;
 }
 
-export function summarizeCycle(cycle: Cycle, txs: Transaction[], today: string): CycleSummary {
+export function summarizeCycle(cycle: Cycle, txs: Transaction[], today: string, income: IncomeEntry[] = []): CycleSummary {
   const status = cycleStatus(cycle, today);
   const totalDays = cycleLengthDays(cycle);
   const daysElapsed = status === 'upcoming' ? 0 : Math.min(totalDays, daysInclusive(cycle.startDate, today));
   const daysRemaining = status === 'ended' ? 0 : status === 'upcoming' ? totalDays : daysInclusive(today, cycle.endDate);
   const daysUntilStart = status === 'upcoming' ? diffDays(today, cycle.startDate) : 0;
-  const spendable = spendableCentavos(cycle);
+  const addedFunds = income.reduce((total, item) => item.date >= cycle.startDate && item.date <= cycle.endDate ? total + item.amountCentavos : total, 0);
+  const spendable = spendableCentavos(cycle) + addedFunds;
   const inCycle = transactionsInCycle(cycle, txs);
   let spent = 0;
   let spentToday = 0;
