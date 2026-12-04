@@ -42,6 +42,7 @@ import { ThemedText } from "@/components/themed-text";
 import {
   consumeCycleReviewNotice,
   getAllTransactions,
+  getIncomeEntries,
   getCycles,
   getRecentTransactions,
   getSettings,
@@ -308,12 +309,13 @@ export default function HomeScreen() {
         setLoading(true);
         setLoadError(false);
         try {
-          const [recent, cycles, allTransactions, appSettings] =
+          const [recent, cycles, allTransactions, appSettings, incomeEntries] =
             await Promise.all([
               getRecentTransactions(db),
               getCycles(db),
               getAllTransactions(db),
               getSettings(db),
+              getIncomeEntries(db),
             ]);
           const reviewNotice = await consumeCycleReviewNotice(db);
           if (active && reviewNotice) Alert.alert(
@@ -332,6 +334,7 @@ export default function HomeScreen() {
                     current.cycle,
                     allTransactions,
                     manilaToday(),
+                    incomeEntries,
                   ),
                   cycleName: current.cycle.name,
                   startDate: current.cycle.startDate,
@@ -515,7 +518,7 @@ export default function HomeScreen() {
                   </>}
                 </RNAnimated.Text>
               </Pressable>
-              <Pressable onPress={() => router.push("/new-cycle")} accessibilityRole="button" accessibilityLabel="Add money" accessibilityHint="Opens the form to add money to your allowance." hitSlop={8} style={styles.addMoneyButton}>
+              <Pressable onPress={() => router.push("/add-money")} accessibilityRole="button" accessibilityLabel="Add money" accessibilityHint="Opens the form to add money to your allowance." hitSlop={8} style={styles.addMoneyButton}>
                 <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#2563EB" size={22} />
               </Pressable>
             </View>
