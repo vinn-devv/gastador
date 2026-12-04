@@ -162,7 +162,7 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       await db.execAsync("ALTER TABLE transactions ADD COLUMN " + name + " " + definition);
     }
   }
-  await db.execAsync("PRAGMA user_version = 4");
+  await db.execAsync("PRAGMA user_version = 5");
 
   const categoryColumns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(categories)");
   if (!categoryColumns.some((column) => column.name === "color")) {
@@ -271,7 +271,7 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     }
   }
 
-  await db.execAsync("PRAGMA user_version = 4");
+  await db.execAsync("PRAGMA user_version = 5");
 
   for (const [index, category] of STANDARD_CATEGORIES.entries()) {
     await db.runAsync(
