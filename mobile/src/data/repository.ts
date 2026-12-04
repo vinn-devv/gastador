@@ -186,10 +186,24 @@ export async function createIncomeEntry(
     throw new RangeError("Choose a valid date.");
   }
   const id = `income-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  await db.runAsync(
-    "INSERT INTO income_entries (id, amountCentavos, date, source, note, createdAt) VALUES (?, ?, ?, ?, ?, ?)",
-    id, input.amountCentavos, input.date, input.source, input.note?.trim() || null, new Date().toISOString(),
-  );
+  await db.withTransactionAsync(async () => {
+    const cycle = await db.getFirstAsync<{ id: string }>(
+      "SELECT id FROM cycles WHERE startDate <= ? AND endDate >= ? ORDER BY startDate DESC LIMIT 1",
+      input.date,
+      input.date,
+    );
+    if (cycle) {
+      await db.runAsync(
+        "UPDATE cycles SET allowanceCentavos = allowanceCentavos + ? WHERE id = ?",
+        input.amountCentavos,
+        cycle.id,
+      );
+    }
+    await db.runAsync(
+      "INSERT INTO income_entries (id, amountCentavos, date, source, note, createdAt) VALUES (?, ?, ?, ?, ?, ?)",
+      id, input.amountCentavos, input.date, input.source, input.note?.trim() || null, new Date().toISOString(),
+    );
+  });
 }
 
 export async function getAllTransactions(
