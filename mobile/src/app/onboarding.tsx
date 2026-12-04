@@ -179,7 +179,6 @@ export default function OnboardingScreen() {
   const periodIndex = period === "weekly" ? 0 : period === "biweekly" ? 1 : 2;
   const [startDate, setStartDate] = useState(manilaToday());
   const [allowanceSaved, setAllowanceSaved] = useState(false);
-  const [confettiPending, setConfettiPending] = useState(false);
   const [savedAmount, setSavedAmount] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -282,7 +281,6 @@ export default function OnboardingScreen() {
       });
       setAllowanceSaved(true);
       confettiPlayed.current = false;
-      setConfettiPending(true);
       setSavedAmount(Math.round(numericAmount * 100));
       const refreshedCycles = await getCycles(db);
       const today = manilaToday();
