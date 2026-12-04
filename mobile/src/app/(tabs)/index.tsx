@@ -63,8 +63,6 @@ type Dashboard = {
   cycleName: string;
   startDate: string;
   endDate: string;
-  allowanceCentavos: number;
-  extraMoneyCentavos: number;
 };
 
 type WalletSymbolName = ComponentProps<typeof SymbolView>["name"];
@@ -336,24 +334,17 @@ export default function HomeScreen() {
           setSettings(appSettings);
           setDashboard(
             current
-              ? (() => {
-                  const cycleIncome = incomeEntries
-                    .filter((entry) => entry.date >= current.cycle.startDate && entry.date <= current.cycle.endDate)
-                    .reduce((total, entry) => total + entry.amountCentavos, 0);
-                  return {
-                    summary: summarizeCycle(
-                      current.cycle,
-                      allTransactions,
-                      manilaToday(),
-                      incomeEntries,
-                    ),
-                    cycleName: current.cycle.name,
-                    startDate: current.cycle.startDate,
-                    endDate: current.cycle.endDate,
-                    allowanceCentavos: Math.max(0, current.cycle.allowanceCentavos - cycleIncome),
-                    extraMoneyCentavos: cycleIncome,
-                  };
-                })()
+              ? {
+                  summary: summarizeCycle(
+                    current.cycle,
+                    allTransactions,
+                    manilaToday(),
+                    incomeEntries,
+                  ),
+                  cycleName: current.cycle.name,
+                  startDate: current.cycle.startDate,
+                  endDate: current.cycle.endDate,
+                }
               : null,
           );
         } catch (error) {
@@ -543,17 +534,6 @@ export default function HomeScreen() {
               </Pressable>
             </View>
             <ThemedText style={styles.balancePeriod}>{cyclePeriodLabel}</ThemedText>
-            {dashboard ? (
-              <View style={styles.fundsBreakdown}>
-                <ThemedText style={styles.fundsBreakdownText}>
-                  Allowance {settings?.preferences.hideBalance && !balanceRevealed ? "••••" : displayMoney(dashboard.allowanceCentavos)}
-                </ThemedText>
-                <ThemedText style={styles.fundsBreakdownSeparator}>+</ThemedText>
-                <ThemedText style={styles.fundsBreakdownText}>
-                  Extra money {settings?.preferences.hideBalance && !balanceRevealed ? "••••" : displayMoney(dashboard.extraMoneyCentavos)}
-                </ThemedText>
-              </View>
-            ) : null}
           </View>
         </View>
 
@@ -950,27 +930,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     textAlign: "center",
     marginTop: 2,
-  },
-  fundsBreakdown: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    flexWrap: "wrap",
-    gap: 7,
-    marginTop: 3,
-    paddingHorizontal: 12,
-  },
-  fundsBreakdownText: {
-    color: "rgba(255,255,255,0.92)",
-    fontFamily: "IBMPlexSans_600SemiBold",
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  fundsBreakdownSeparator: {
-    color: "rgba(255,255,255,0.7)",
-    fontFamily: "IBMPlexSans_400Regular",
-    fontSize: 12,
-    lineHeight: 17,
   },
   addMoneyButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 4 },
   balanceAmount: {
