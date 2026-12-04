@@ -158,7 +158,7 @@ export default function NewExpenseScreen() {
         <View style={styles.sheet}>
           <View style={[styles.balancePanel, { backgroundColor: theme.background }]}>
             <View style={{ flex: 1 }}>
-              <ThemedText style={[styles.balanceLabel, { color: theme.muted }]}>Current allowance balance</ThemedText>
+              <ThemedText style={[styles.balanceLabel, { color: theme.muted }]}>Available to spend</ThemedText>
               <ThemedText style={[styles.balanceValue, { color: theme.text }]}>{selectedCycleRemaining === null ? "No allowance for this date" : displayMoney(selectedCycleRemaining)}</ThemedText>
             </View>
             <Pressable onPress={() => router.push("/new-cycle")} accessibilityRole="button" accessibilityLabel="Set up allowance" style={styles.balanceAdd}>
@@ -167,7 +167,7 @@ export default function NewExpenseScreen() {
           </View>
 
           <View style={styles.amountArea}>
-            <ThemedText style={[styles.amountLabel, { color: theme.text }]}>Expense amount</ThemedText>
+            <ThemedText style={[styles.amountLabel, { color: theme.text }]}>How much did you spend?</ThemedText>
             <View style={[styles.amountInputWrap, { borderColor: theme.line, backgroundColor: theme.surface }]}>
               <ThemedText style={[styles.currencyPrefix, { color: theme.primary }]}>{currency === "PHP" ? "₱" : currency}</ThemedText>
               <TextInput value={amount} onChangeText={(value) => { setAmount(value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")); setError(""); setFundsError(""); }} placeholder="0.00" placeholderTextColor={theme.muted} keyboardType="decimal-pad" accessibilityLabel="Expense amount" style={[styles.amountInput, { color: theme.text }]} />
@@ -176,12 +176,12 @@ export default function NewExpenseScreen() {
           </View>
 
           <View style={styles.field}>
-            <ThemedText style={[styles.label, { color: theme.text }]}>What did you spend on?</ThemedText>
+            <ThemedText style={[styles.label, { color: theme.text }]}>What was it for?</ThemedText>
             <TextInput value={merchant} onChangeText={setMerchant} placeholder="e.g. Lunch, Jeepney fare" placeholderTextColor={theme.muted} accessibilityLabel="Merchant or expense description" style={fieldStyle} />
           </View>
 
           <View style={styles.field}>
-            <ThemedText style={[styles.label, { color: theme.text }]}>Category</ThemedText>
+            <View style={styles.fieldHeading}><ThemedText style={[styles.label, { color: theme.text }]}>Category</ThemedText><ThemedText style={styles.fieldHint}>Choose the closest match.</ThemedText></View>
             {loading ? <ThemedText style={styles.muted}>Loading categories…</ThemedText> : (
               <View style={styles.optionGrid}>
                 {categories.map((category) => {
@@ -237,6 +237,8 @@ const styles = StyleSheet.create({
   amountInput: { flex: 1, minWidth: 0, fontFamily: "IBMPlexSans_700Bold", fontSize: 25, paddingVertical: 8 },
   fundsError: { color: "#DC2626", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
   field: { marginBottom: 18, gap: 8 },
+  fieldHeading: { gap: 3 },
+  fieldHint: { color: "#68747D", fontFamily: "IBMPlexSans_400Regular", fontSize: 12 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
   optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
