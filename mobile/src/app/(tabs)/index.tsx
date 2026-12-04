@@ -389,7 +389,11 @@ export default function HomeScreen() {
   const balanceSign = /^[∁E]/.test(balancePrefix.trim())
     ? balancePrefix.trim().slice(0, 1)
     : "";
-  const balanceCurrencySymbol = balancePrefix.replace(balanceSign, "").trim();
+  const balanceCurrencySymbol =
+    balancePrefix.replace(balanceSign, "").trim() ||
+    (balanceFirstDigit >= 0
+      ? formattedBalance.slice(balanceFirstDigit).replace(/[\\d.,\\s]/g, "").trim()
+      : "");
   const balancePreferences = settings?.preferences ?? DEFAULT_PREFERENCES;
   const compactBalance = displayRemaining >= 10_000_000
     ? new Intl.NumberFormat(
