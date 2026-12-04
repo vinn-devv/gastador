@@ -21,11 +21,10 @@ function AppNavigator() {
       const settings = await getSettings(db);
       if (settings.hasOnboarded || settings.onboardingCompleted) return;
 
-      const [cycles, transactions] = await Promise.all([
-        db.getFirstAsync<{ count: number }>("SELECT COUNT(*) AS count FROM cycles"),
-        db.getFirstAsync<{ count: number }>("SELECT COUNT(*) AS count FROM transactions"),
-      ]);
-      if ((cycles?.count ?? 0) > 0 || (transactions?.count ?? 0) > 0) {
+      const cycles = await db.getFirstAsync<{ count: number }>(
+        "SELECT COUNT(*) AS count FROM cycles",
+      );
+      if ((cycles?.count ?? 0) > 0) {
         await saveSettings(db, { ...settings, hasOnboarded: true, onboardingCompleted: true });
         return;
       }
