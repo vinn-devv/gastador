@@ -359,6 +359,9 @@ export default function HomeScreen() {
   const currency = settings?.currency ?? "PHP";
   const displayMoney = (amount: number) => formatMoneyWithPreferences(amount, currency, settings?.preferences ?? DEFAULT_PREFERENCES);
   const displayDate = (date: string) => formatDateWithPreference(date, settings?.preferences.dateFormat ?? "DMMM");
+  const cyclePeriodLabel = dashboard
+    ? `${displayDate(dashboard.startDate)} – ${displayDate(dashboard.endDate)}`
+    : "Set up an allowance to start tracking";
   const summary = dashboard?.summary;
   const remaining = summary?.remainingCentavos ?? 0;
   const displayRemaining = Math.max(0, remaining);
@@ -522,6 +525,7 @@ export default function HomeScreen() {
                 <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#2563EB" size={22} />
               </Pressable>
             </View>
+            <ThemedText style={styles.balancePeriod}>{cyclePeriodLabel}</ThemedText>
           </View>
         </View>
 
@@ -622,10 +626,10 @@ export default function HomeScreen() {
                     <View style={styles.sectionHeader}>
                       <View>
                         <ThemedText style={styles.sectionTitle}>
-                          Recent expenses
+                          Recent activity
                         </ThemedText>
                         <ThemedText style={styles.sectionSubtitle}>
-                          Your latest spending activity
+                          Your latest expenses
                         </ThemedText>
                       </View>
                       <Pressable onPress={() => router.push("/expenses")} accessibilityRole="link" accessibilityLabel="See all expenses" hitSlop={8} style={styles.seeAllLink}>
@@ -849,12 +853,14 @@ export default function HomeScreen() {
                                 {displayMoney(insightBudgetValue)}
                               </ThemedText>
                               <ThemedText style={styles.insightStatLabel}>
-                                {insightBudgetLabel}
+                                {insightBudgetLabel === "Safe per day" ? "Daily guide" : insightBudgetLabel}
                               </ThemedText>
                             </View>
                           </Reanimated.View>
                         </View>
-
+                        <ThemedText style={styles.insightHelper}>
+                          A suggested amount to help your allowance last until the end of this period.
+                        </ThemedText>
                       </>
                     ) : null}
 
@@ -909,6 +915,14 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   balanceAmountRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12 },
+  balancePeriod: {
+    color: "rgba(255,255,255,0.82)",
+    fontFamily: "IBMPlexSans_400Regular",
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginTop: 2,
+  },
   addMoneyButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 4 },
   balanceAmount: {
     color: "#FFFFFF",
@@ -1025,6 +1039,15 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   insightStatsRow: { width: "100%", flexDirection: "row", gap: 12 },
+  insightHelper: {
+    color: "#64748B",
+    fontFamily: "IBMPlexSans_400Regular",
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: "center",
+    paddingHorizontal: 14,
+    marginTop: -4,
+  },
   insightStatSlot: { flex: 1, minWidth: 0 },
   insightStatChip: {
     flex: 1,
