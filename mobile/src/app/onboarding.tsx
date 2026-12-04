@@ -14,7 +14,6 @@ import {
 import { useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Image } from "expo-image";
-import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { StatusBar } from "expo-status-bar";
@@ -30,7 +29,6 @@ import Reanimated, {
   withRepeat,
   withSpring,
   withTiming,
-  withSequence,
   interpolate,
   useAnimatedScrollHandler,
   LinearTransition,
@@ -162,13 +160,9 @@ export default function OnboardingScreen() {
   const tilt = useSharedValue(0);
   const entryScale = useSharedValue(0.85);
   const entryOpacity = useSharedValue(0);
-  const pulse = useSharedValue(0);
-  const confettiProgress = useSharedValue(0);
-  const confettiPlayed = useRef(false);
   const buttonScale = useSharedValue(1);
   const [page, setPage] = useState(0);
   const [amountFocused, setAmountFocused] = useState(false);
-  const [skippedAllowance, setSkippedAllowance] = useState(false);
   const [savedCycle, setSavedCycle] = useState<Cycle | null>(null);
   const [amount, setAmount] = useState("");
   const [amountSelection, setAmountSelection] = useState({ start: 0, end: 0 });
@@ -215,28 +209,15 @@ export default function OnboardingScreen() {
     if (page === 2 && allowanceSaved) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [page, allowanceSaved]);
 
-  useEffect(() => {
-    if (page === 2 && confettiPending && !confettiPlayed.current && !reducedMotion) {
-      confettiPlayed.current = true;
-      confettiProgress.set(withSequence(withTiming(1, { duration: 1200 }), withTiming(0, { duration: 500 })));
-      setConfettiPending(false);
-    }
-  }, [page, confettiPending, confettiProgress, reducedMotion]);
-
-  useEffect(() => {
-    if ((page === 0 || page === 2) && !reducedMotion) pulse.set(withRepeat(withTiming(1, { duration: 1200 }), -1, true));
-    else pulse.set(0);
-  }, [page, pulse, reducedMotion]);
-
-  const moveTo = useCallback((next: number, allowForward = false) => {
+  const moveTo = useCallback((next: number) => {
     const safe = Math.max(0, Math.min(2, next));
-    if (safe > 1 && !allowForward && !allowanceSaved && !skippedAllowance) return;
+    if (safe > 1 && !allowanceSaved) return;
     Keyboard.dismiss();
     setPage(safe);
     pageProgress.set(withTiming(safe, { duration: reducedMotion ? 180 : 600 }));
     pager.current?.scrollTo({ x: safe * width, animated: true });
     void Haptics.selectionAsync();
-  }, [allowanceSaved, skippedAllowance, reducedMotion, width, pageProgress]);
+  }, [allowanceSaved, reducedMotion, width, pageProgress]);
 
   useEffect(() => {
     let active = true;
@@ -270,6 +251,11 @@ export default function OnboardingScreen() {
   }, [page, moveTo]);
 
   const finish = useCallback(async () => {
+    if (!allowanceSaved) {
+      setError("Please set your allowance before starting Gastador.");
+      moveTo(1);
+      return;
+    }
     try {
       const current = await getSettings(db);
       await saveSettings(db, { ...current, hasOnboarded: true, onboardingCompleted: true });
@@ -279,17 +265,7 @@ export default function OnboardingScreen() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't finish setup. Please try again.");
     }
-  }, [db, fade, router]);
-
-  const skip = () => {
-    Keyboard.dismiss();
-    if (page === 1) {
-      setSkippedAllowance(true);
-      moveTo(2, true);
-      return;
-    }
-    void finish();
-  };
+  }, [allowanceSaved, moveTo, db, fade, router]);
 
   const saveAllowanceWithMode = async (mode: "edit_current" | "start_next" = "edit_current") => {
     if (numericAmount <= 0 || saving) return;
@@ -308,11 +284,10 @@ export default function OnboardingScreen() {
       confettiPlayed.current = false;
       setConfettiPending(true);
       setSavedAmount(Math.round(numericAmount * 100));
-      setSkippedAllowance(false);
       const refreshedCycles = await getCycles(db);
       const today = manilaToday();
       setSavedCycle(refreshedCycles.find((cycle) => cycle.startDate <= today && today <= cycle.endDate) ?? null);
-      moveTo(2, true);
+      moveTo(2);
     } catch (e) {
       if (e instanceof CycleOverlapError) {
         setError("You already have an allowance for these dates. Update it or start the next cycle.");
@@ -347,23 +322,6 @@ export default function OnboardingScreen() {
     return { width: segmentWidth, transform: [{ translateX: withTiming(periodIndex * (segmentWidth + 2), { duration: 250 }) }] };
   });
 
-  const ringStyle = useAnimatedStyle(() => {
-    const p = pageProgress.get();
-    const visibility = reducedMotion ? 0 : interpolate(p, [0, 0.5, 1, 1.5, 2], [1, 0, 0, 0, 1]);
-    return { transform: [{ scale: reducedMotion ? 1 : 0.8 + pulse.get() * 0.6 }], opacity: (0.18 + pulse.get() * 0.22) * visibility };
-  });
-
-  const confettiStyle = useAnimatedStyle(() => ({
-    opacity: confettiProgress.get(),
-    transform: [{ scale: 0.75 + confettiProgress.get() * 0.3 }],
-  }));
-
-  const shadowStyle = useAnimatedStyle(() => {
-    const lift = reducedMotion ? 0 : Math.max(0, -Math.sin(float.get() * Math.PI * 2));
-    const visibility = reducedMotion ? 0 : interpolate(pageProgress.get(), [0, 0.5, 1, 1.5, 2], [1, 0, 0, 0, 1]);
-    return { transform: [{ scaleX: 1 - lift * 0.08 }, { scaleY: 1 - lift * 0.06 }], opacity: (0.85 - lift * 0.12) * visibility };
-  });
-
   const formattedAmount = formatAllowanceInput(amount);
   const shortScreen = height < 700;
   const amountFontSize = shortScreen ? 48 : formattedAmount.length > 11 ? 42 : formattedAmount.length > 9 ? 52 : formattedAmount.length > 7 ? 62 : 72;
@@ -385,9 +343,7 @@ export default function OnboardingScreen() {
         <View style={styles.progress} accessibilityRole="progressbar" accessibilityLabel={`Onboarding page ${page + 1} of 3`} accessibilityValue={{ min: 1, max: 3, now: page + 1 }}>
           {[0, 1, 2].map((item) => <ProgressSegment key={item} index={item} progress={progressValue} active={item <= page} onPress={() => moveTo(item)} />)}
         </View>
-        {page < 2 ? <Pressable onPress={skip} accessibilityRole="button" accessibilityLabel={page === 1 ? "Skip allowance" : "Skip onboarding"} hitSlop={8} style={styles.skip}>
-          <Text maxFontSizeMultiplier={1.2} style={styles.skipText}>Skip</Text>
-        </Pressable> : <View style={styles.skipPlaceholder} />}
+        <View style={styles.skipPlaceholder} />
       </View>
 
       <Reanimated.View layout={LinearTransition.duration(200)} style={styles.pagerHost}>
@@ -404,7 +360,7 @@ export default function OnboardingScreen() {
           bounces={false}
           onMomentumScrollEnd={(event) => {
             const next = Math.round(event.nativeEvent.contentOffset.x / width);
-            if (next > 1 && !allowanceSaved && !skippedAllowance) {
+            if (next > 1 && !allowanceSaved) {
               pager.current?.scrollTo({ x: width, animated: true });
               setPage(1);
               return;
@@ -509,10 +465,7 @@ export default function OnboardingScreen() {
 
       <View pointerEvents="none" style={styles.coinOverlay}>
         <Reanimated.View style={[styles.sharedCoin, sharedCoinStyle]}>
-          <Reanimated.View style={[styles.sharedRing, ringStyle]} />
-          <Reanimated.View style={[styles.sharedShadow, shadowStyle]}><Svg width="100%" height="100%" viewBox="0 0 100 20"><Defs><RadialGradient id="sharedCoinContact" cx="50%" cy="50%" rx="50%" ry="50%"><Stop offset="0" stopColor="#050F32" stopOpacity="0.35" /><Stop offset="1" stopColor="#050F32" stopOpacity="0" /></RadialGradient></Defs><Ellipse cx="50" cy="10" rx="50" ry="10" fill="url(#sharedCoinContact)" /></Svg></Reanimated.View>
           <Image source={COIN} contentFit="contain" style={styles.sharedCoinImage} accessibilityLabel="3D peso coin" />
-          <Reanimated.View style={[styles.confetti, confettiStyle]}>{[[0,-42], [34,-22], [-38,-14], [45,22], [-48,34], [4,48]].map(([x,y],i) => <View key={i} style={[styles.confettiDot, { transform: [{ translateX: x }, { translateY: y }] }]} />)}</Reanimated.View>
         </Reanimated.View>
       </View>
 
@@ -603,14 +556,9 @@ const styles = StyleSheet.create({
   welcomeStack: { width: "100%", alignItems: "center", justifyContent: "center" },
   welcomeVisual: { width: 230, height: 236, alignItems: "center", justifyContent: "flex-start", overflow: "hidden" },
   welcomeCoinSlot: { width: 230, height: 236 },
-  ring: { position: "absolute", top: 22, width: 176, height: 176, borderRadius: 999, borderWidth: 3, borderColor: "rgba(142,197,255,0.35)", backgroundColor: "rgba(142,197,255,0.05)" },
-  confetti: { position: "absolute", top: 0, width: 220, height: 220, alignItems: "center", justifyContent: "center" },
-  confettiDot: { position: "absolute", width: 7, height: 7, borderRadius: 4, backgroundColor: SKY },
   coinOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 3 },
   sharedCoin: { zIndex: 3, alignItems: "center", justifyContent: "center", overflow: "visible" },
   sharedCoinImage: { width: "100%", height: "100%" },
-  sharedRing: { position: "absolute", width: "82%", height: "82%", borderRadius: 999, borderWidth: 3, borderColor: "rgba(142,197,255,0.35)", backgroundColor: "rgba(142,197,255,0.05)" },
-  sharedShadow: { position: "absolute", bottom: "-6%", width: "70%", height: "12%" },
 
   welcomeCopy: { width: "100%", alignItems: "center", paddingHorizontal: 8, marginTop: 32 },
   welcomeHeadline: { color: WHITE, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40, lineHeight: 46, textAlign: "center" },
