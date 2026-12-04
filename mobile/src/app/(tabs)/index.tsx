@@ -396,10 +396,13 @@ export default function HomeScreen() {
       : "");
   const balancePreferences = settings?.preferences ?? DEFAULT_PREFERENCES;
   const compactBalance = displayRemaining >= 10_000_000
-    ? new Intl.NumberFormat(
-        balancePreferences.numberFormat === "comma" ? "en-US" : "de-DE",
-        { notation: "compact", maximumFractionDigits: 1 },
-      ).format(animatedRemaining / 100)
+    ? (() => {
+        const amount = animatedRemaining / 100;
+        const divisor = amount >= 1_000_000 ? 1_000_000 : 1_000;
+        const suffix = amount >= 1_000_000 ? "M" : "K";
+        const compact = (amount / divisor).toFixed(1).replace(/\\.0$/, "");
+        return compact + suffix;
+      })()
     : null;
   const compactBalanceDisplay = compactBalance === null
     ? null
