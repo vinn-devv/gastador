@@ -11,6 +11,7 @@ import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import {
   getAllTransactions,
+  getIncomeEntries,
   getCategories,
   getCycles,
   getSettings,
@@ -39,11 +40,12 @@ export default function InsightsScreen() {
       async function load() {
         setLoading(true);
         try {
-          const [all, categoryList, cycles, settings] = await Promise.all([
+          const [all, categoryList, cycles, settings, incomeEntries] = await Promise.all([
             getAllTransactions(db),
             getCategories(db),
             getCycles(db),
             getSettings(db),
+            getIncomeEntries(db),
           ]);
           if (!active) return;
           const current = pickCurrentCycle(cycles, manilaToday());
@@ -51,7 +53,7 @@ export default function InsightsScreen() {
           setCategories(categoryList);
           setCurrency(settings.currency);
           setCycleSummary(
-            current ? summarizeCycle(current.cycle, all, manilaToday()) : null,
+            current ? summarizeCycle(current.cycle, all, manilaToday(), incomeEntries) : null,
           );
         } catch (error) {
           console.error("Failed to load insights:", error);
