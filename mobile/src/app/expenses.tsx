@@ -13,6 +13,7 @@ import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import {
   getAllTransactions,
+  getIncomeEntries,
   getCategories,
   getSettings,
 } from "@/data/repository";
@@ -23,6 +24,7 @@ import {
   type Category,
   type CurrencyCode,
   type Transaction,
+  type IncomeEntry,
 } from "@/domain/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Reanimated, { FadeInDown } from "react-native-reanimated";
@@ -35,6 +37,7 @@ export default function ActivityScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [currency, setCurrency] = useState<CurrencyCode>("PHP");
   const [query, setQuery] = useState("");
@@ -48,13 +51,15 @@ export default function ActivityScreen() {
         setLoading(true);
         setLoadError(false);
         try {
-          const [all, categoryList, settings] = await Promise.all([
+          const [all, categoryList, settings, income] = await Promise.all([
             getAllTransactions(db),
             getCategories(db),
             getSettings(db),
+            getIncomeEntries(db),
           ]);
           if (!active) return;
           setTransactions(all);
+          setIncomeEntries(income);
           setCategories(categoryList);
           setCurrency(settings.currency);
         } catch (error) {
@@ -136,6 +141,22 @@ export default function ActivityScreen() {
       </View>
       </Reanimated.View>
 
+      {incomeEntries.length > 0 && (
+        <View style={styles.incomeSection}>
+          <ThemedText style={styles.sectionTitle}>Money added</ThemedText>
+          {incomeEntries.filter((item) => !query.trim() || `${item.source} ${item.note ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())).map((item, index, visible) => (
+            <View key={item.id} style={[styles.incomeRow, index < visible.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.line }]}>
+              <View style={[styles.incomeDot, { backgroundColor: "#16A34A" }]} />
+              <View style={styles.info}>
+                <ThemedText style={styles.merchant}>{item.source === "extra_money" ? "Extra money" : item.source === "side_income" ? "Side income" : item.source === "refund" ? "Refund" : item.source === "gift" ? "Gift" : "Other income"}</ThemedText>
+                <ThemedText type="small" themeColor="muted">{formatDate(item.date, false)}{item.note ? ` · ${item.note}` : ""}</ThemedText>
+              </View>
+              <ThemedText style={[styles.amount, { color: "#16A34A" }]}>+{formatMoney(item.amountCentavos, currency)}</ThemedText>
+            </View>
+          ))}
+        </View>
+      )}
+
       {loadError ? (
         <ThemedText type="small" themeColor="muted">
           We couldn&apos;t load your expenses. Please try again.
@@ -212,6 +233,10 @@ export default function ActivityScreen() {
 
 const styles = StyleSheet.create({
   rowRule: { width: 3, height: 34, borderRadius: 2 },
+  incomeSection: { marginBottom: 18, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, backgroundColor: "#F0FDF4" },
+  sectionTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 14, marginBottom: 8, color: "#166534" },
+  incomeRow: { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 },
+  incomeDot: { width: 9, height: 9, borderRadius: 5 },
   screen: { flex: 1 },
   content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24 },
   header: { gap: 3, marginBottom: 20 },
