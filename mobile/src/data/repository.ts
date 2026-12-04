@@ -4,6 +4,8 @@ import type {
   AppSettings,
   Category,
   Cycle,
+  IncomeEntry,
+  IncomeSource,
   Transaction,
 } from "../domain/types";
 import { defaultSettings, DEFAULT_PREFERENCES } from "../domain/types";
@@ -167,6 +169,29 @@ export async function getCycles(db: SQLiteDatabase): Promise<Cycle[]> {
   );
 }
 
+export async function getIncomeEntries(db: SQLiteDatabase): Promise<IncomeEntry[]> {
+  return db.getAllAsync<IncomeEntry>(
+    "SELECT id, amountCentavos, date, source, note, createdAt FROM income_entries ORDER BY date DESC, createdAt DESC",
+  );
+}
+
+export async function createIncomeEntry(
+  db: SQLiteDatabase,
+  input: { amountCentavos: number; date: string; source: IncomeSource; note?: string | null },
+): Promise<void> {
+  if (!Number.isSafeInteger(input.amountCentavos) || input.amountCentavos <= 0) {
+    throw new RangeError("Enter an amount greater than zero.");
+  }
+  if (!isValidDate(input.date) || input.date > manilaToday()) {
+    throw new RangeError("Choose a valid date.");
+  }
+  const id = `income-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  await db.runAsync(
+    "INSERT INTO income_entries (id, amountCentavos, date, source, note, createdAt) VALUES (?, ?, ?, ?, ?, ?)",
+    id, input.amountCentavos, input.date, input.source, input.note?.trim() || null, new Date().toISOString(),
+  );
+}
+
 export async function getAllTransactions(
   db: SQLiteDatabase,
 ): Promise<Transaction[]> {
@@ -266,13 +291,19 @@ async function assertExpenseWithinCycle(
     targetCycle.endDate,
   );
   const spent = spentRow?.spentCentavos ?? 0;
+  const incomeRow = await txn.getFirstAsync<{ addedFundsCentavos: number }>(
+    "SELECT COALESCE(SUM(amountCentavos), 0) AS addedFundsCentavos FROM income_entries WHERE date >= ? AND date <= ?",
+    targetCycle.startDate,
+    targetCycle.endDate,
+  );
+  const addedFunds = incomeRow?.addedFundsCentavos ?? 0;
   const replacingCentavos =
     replacing && cycleContainsDate(targetCycle, replacing.date)
       ? replacing.amountCentavos
       : 0;
   const validation = validateExpense({
     amountCentavos: input.amountCentavos,
-    remainingCentavos: remainingCentavos(targetCycle, spent),
+    remainingCentavos: remainingCentavos(targetCycle, spent, addedFunds),
     replacingCentavos,
   });
   if (!validation.ok) throw new InsufficientFundsError(validation.remainingCentavos);
