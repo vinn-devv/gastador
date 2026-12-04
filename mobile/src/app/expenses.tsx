@@ -94,7 +94,7 @@ export default function ActivityScreen() {
   const total = filtered.reduce((sum, item) => sum + item.amountCentavos, 0);
 
   return (
-    <ScreenLayout title="Activity" subtitle="Your complete spending history." insetSheet headerAccessory={<TextInput
+    <ScreenLayout title="Activity" subtitle="Your complete spending history." onBack={() => router.back()} insetSheet headerAccessory={<TextInput
         value={query}
         onChangeText={setQuery}
         placeholder="Search merchant, category, or note"
