@@ -945,7 +945,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 0,
   },
-  balanceAmountRow: { width: "100%", paddingHorizontal: 4, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  balanceAmountRow: { width: "100%", paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   balanceAmountPressable: { flex: 1, minWidth: 0, alignItems: "center" },
   balancePeriod: {
     color: "rgba(255,255,255,0.82)",
@@ -955,7 +955,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 2,
   },
-  addMoneyButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 4 },
+  addMoneyButton: { width: 42, height: 42, flexShrink: 0, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 0, marginRight: 2 },
   balanceAmount: {
     color: "#FFFFFF",
     textAlign: "center",
