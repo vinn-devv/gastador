@@ -309,15 +309,20 @@ export default function HomeScreen() {
         setLoading(true);
         setLoadError(false);
         try {
-          const [recent, cycles, allTransactions, appSettings, incomeEntries] =
-            await Promise.all([
-              getRecentTransactions(db),
-              getCycles(db),
-              getAllTransactions(db),
-              getSettings(db),
-              getIncomeEntries(db),
-            ]);
+          // Read through the shared SQLite connection sequentially. If the screen
+          // loses focus while a read is pending, stop before starting another one.
+          const recent = await getRecentTransactions(db);
+          if (!active) return;
+          const cycles = await getCycles(db);
+          if (!active) return;
+          const allTransactions = await getAllTransactions(db);
+          if (!active) return;
+          const appSettings = await getSettings(db);
+          if (!active) return;
+          const incomeEntries = await getIncomeEntries(db);
+          if (!active) return;
           const reviewNotice = await consumeCycleReviewNotice(db);
+          if (!active) return;
           if (active && reviewNotice) Alert.alert(
             "Allowance cycles need review",
             "Some allowance dates overlap after date normalization. Open Allowance management to review the flagged cycles.",
@@ -343,8 +348,11 @@ export default function HomeScreen() {
               : null,
           );
         } catch (error) {
+          // A focus cleanup can dispose the provider connection while a read is
+          // in flight. Ignore that stale result; only report errors for this screen.
+          if (!active) return;
           console.error("Failed to load Gastador dashboard:", error);
-          if (active) setLoadError(true);
+          setLoadError(true);
         } finally {
           if (active) setLoading(false);
         }
