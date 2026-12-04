@@ -12,22 +12,26 @@ export type ExpenseValidation =
 export function remainingCentavos(
   cycle: SpendingCycle,
   spentCentavos: number,
+  addedFundsCentavos = 0,
 ): number {
   if (
     !Number.isSafeInteger(cycle.allowanceCentavos) ||
     !Number.isSafeInteger(cycle.carryoverCentavos) ||
     !Number.isSafeInteger(cycle.plannedSavingsCentavos) ||
     !Number.isSafeInteger(spentCentavos) ||
+    !Number.isSafeInteger(addedFundsCentavos) ||
     cycle.allowanceCentavos < 0 ||
     cycle.carryoverCentavos < 0 ||
     cycle.plannedSavingsCentavos < 0 ||
-    spentCentavos < 0
+    spentCentavos < 0 ||
+    addedFundsCentavos < 0
   ) {
     throw new RangeError("Allowance and spending must use non-negative integer centavos.");
   }
   const spendable =
     cycle.allowanceCentavos +
-    cycle.carryoverCentavos -
+    cycle.carryoverCentavos +
+    addedFundsCentavos -
     cycle.plannedSavingsCentavos;
   return Math.max(0, spendable - spentCentavos);
 }
