@@ -4,7 +4,7 @@ import { defaultSettings } from "../domain/types";
 import { convertLegacyCycleDate, rangesOverlapInclusive } from "../domain/cycle-dates";
 
 export const DB_NAME = "gastador.db";
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`
@@ -21,7 +21,8 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       alertsJson TEXT NOT NULL,
       createdAt TEXT NOT NULL,
       cycleDateMigrationVersion INTEGER NOT NULL DEFAULT 0,
-      cycleReviewNoticePending INTEGER NOT NULL DEFAULT 0
+      cycleReviewNoticePending INTEGER NOT NULL DEFAULT 0,
+      incomeAllowanceMigrationVersion INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS categories (
@@ -144,6 +145,9 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   if (!settingColumns.some((column) => column.name === "cycleReviewNoticePending")) {
     await db.execAsync("ALTER TABLE settings ADD COLUMN cycleReviewNoticePending INTEGER NOT NULL DEFAULT 0");
   }
+  if (!settingColumns.some((column) => column.name === "incomeAllowanceMigrationVersion")) {
+    await db.execAsync("ALTER TABLE settings ADD COLUMN incomeAllowanceMigrationVersion INTEGER NOT NULL DEFAULT 0");
+  }
   const transactionColumns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(transactions)");
   const transactionColumnNames = new Set(transactionColumns.map((column) => column.name));
   const receiptColumns: [string, string][] = [
@@ -162,7 +166,7 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
       await db.execAsync("ALTER TABLE transactions ADD COLUMN " + name + " " + definition);
     }
   }
-  await db.execAsync("PRAGMA user_version = 5");
+  await db.execAsync("PRAGMA user_version = 6");
 
   const categoryColumns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(categories)");
   if (!categoryColumns.some((column) => column.name === "color")) {
@@ -271,7 +275,27 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
     }
   }
 
-  await db.execAsync("PRAGMA user_version = 5");
+  await db.execAsync("PRAGMA user_version = 6");
+
+  const incomeMigration = await db.getFirstAsync<{ incomeAllowanceMigrationVersion: number }>(
+    "SELECT incomeAllowanceMigrationVersion FROM settings WHERE id = 1",
+  );
+  if ((incomeMigration?.incomeAllowanceMigrationVersion ?? 0) < 1) {
+    await db.withTransactionAsync(async () => {
+      await db.runAsync(
+        `UPDATE cycles
+         SET allowanceCentavos = allowanceCentavos + COALESCE((
+           SELECT SUM(amountCentavos)
+           FROM income_entries
+           WHERE income_entries.date >= cycles.startDate
+             AND income_entries.date <= cycles.endDate
+         ), 0)`,
+      );
+      await db.runAsync(
+        "UPDATE settings SET incomeAllowanceMigrationVersion = 1 WHERE id = 1",
+      );
+    });
+  }
 
   for (const [index, category] of STANDARD_CATEGORIES.entries()) {
     await db.runAsync(
