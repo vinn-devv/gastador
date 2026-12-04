@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
@@ -36,13 +36,15 @@ export default function AddMoneyScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useState(() => {
+  useEffect(() => {
+    let active = true;
     void getSettings(db).then((settings) => {
+      if (!active) return;
       setCurrency(settings.currency);
       setPreferences(settings.preferences);
     }).catch((loadError) => console.error("Could not load money preferences:", loadError));
-    return null;
-  });
+    return () => { active = false; };
+  }, [db]);
 
   const cents = parseMoney(amount);
   const invalidAmount = cents === null || cents <= 0;
