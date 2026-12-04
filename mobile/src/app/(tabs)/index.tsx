@@ -390,6 +390,20 @@ export default function HomeScreen() {
     ? balancePrefix.trim().slice(0, 1)
     : "";
   const balanceCurrencySymbol = balancePrefix.replace(balanceSign, "").trim();
+  const balancePreferences = settings?.preferences ?? DEFAULT_PREFERENCES;
+  const compactBalance = displayRemaining >= 10_000_000
+    ? new Intl.NumberFormat(
+        balancePreferences.numberFormat === "comma" ? "en-US" : "de-DE",
+        { notation: "compact", maximumFractionDigits: 1 },
+      ).format(animatedRemaining / 100)
+    : null;
+  const compactBalanceDisplay = compactBalance === null
+    ? null
+    : balancePreferences.symbolPlacement === "hidden"
+      ? compactBalance
+      : balancePreferences.symbolPlacement === "after"
+        ? `${compactBalance} ${balanceCurrencySymbol}`
+        : `${balanceCurrencySymbol}${compactBalance}`;
   const hasAllowance = Boolean(summary);
   const insightSpent = summary?.spentCentavos ?? 0;
   const insightLeft = Math.max(0, summary?.remainingCentavos ?? 0);
@@ -520,12 +534,14 @@ export default function HomeScreen() {
               Available to spend
             </RNAnimated.Text>
             <View style={styles.balanceAmountRow}>
-              <Pressable onPressIn={() => setBalanceRevealed(true)} onPressOut={() => setBalanceRevealed(false)} accessibilityRole="button" accessibilityLabel={settings?.preferences.hideBalance && !balanceRevealed ? "Hidden balance. Hold to reveal." : "Available balance"}>
-                <RNAnimated.Text style={styles.balanceAmount}>
+              <Pressable style={styles.balanceAmountPressable} onPressIn={() => setBalanceRevealed(true)} onPressOut={() => setBalanceRevealed(false)} accessibilityRole="button" accessibilityLabel={settings?.preferences.hideBalance && !balanceRevealed ? "Hidden balance. Hold to reveal." : "Available balance"}>
+                <RNAnimated.Text style={styles.balanceAmount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.52}>
                   {settings?.preferences.hideBalance && !balanceRevealed ? "₱•••••" : <>
-                    {balanceSign ? <Text style={styles.balanceSign}>{balanceSign}</Text> : null}
-                    {balanceCurrencySymbol ? <Text style={styles.pesoSign}>{balanceCurrencySymbol}</Text> : null}
-                    {balanceDigits}
+                    {compactBalanceDisplay ?? <>
+                      {balanceSign ? <Text style={styles.balanceSign}>{balanceSign}</Text> : null}
+                      {balanceCurrencySymbol ? <Text style={styles.pesoSign}>{balanceCurrencySymbol}</Text> : null}
+                      {balanceDigits}
+                    </>}
                   </>}
                 </RNAnimated.Text>
               </Pressable>
@@ -922,7 +938,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 0,
   },
-  balanceAmountRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12 },
+  balanceAmountRow: { width: "100%", paddingHorizontal: 4, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  balanceAmountPressable: { flex: 1, minWidth: 0, alignItems: "center" },
   balancePeriod: {
     color: "rgba(255,255,255,0.82)",
     fontFamily: "IBMPlexSans_400Regular",
@@ -940,6 +957,7 @@ const styles = StyleSheet.create({
     lineHeight: 84,
     letterSpacing: -1.5,
     includeFontPadding: false,
+    flexShrink: 1,
   },
   balanceSign: {
     color: "#FFFFFF",
