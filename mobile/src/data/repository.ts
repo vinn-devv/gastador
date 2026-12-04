@@ -305,19 +305,13 @@ async function assertExpenseWithinCycle(
     targetCycle.endDate,
   );
   const spent = spentRow?.spentCentavos ?? 0;
-  const incomeRow = await txn.getFirstAsync<{ addedFundsCentavos: number }>(
-    "SELECT COALESCE(SUM(amountCentavos), 0) AS addedFundsCentavos FROM income_entries WHERE date >= ? AND date <= ?",
-    targetCycle.startDate,
-    targetCycle.endDate,
-  );
-  const addedFunds = incomeRow?.addedFundsCentavos ?? 0;
   const replacingCentavos =
     replacing && cycleContainsDate(targetCycle, replacing.date)
       ? replacing.amountCentavos
       : 0;
   const validation = validateExpense({
     amountCentavos: input.amountCentavos,
-    remainingCentavos: remainingCentavos(targetCycle, spent, addedFunds),
+    remainingCentavos: remainingCentavos(targetCycle, spent),
     replacingCentavos,
   });
   if (!validation.ok) throw new InsufficientFundsError(validation.remainingCentavos);
