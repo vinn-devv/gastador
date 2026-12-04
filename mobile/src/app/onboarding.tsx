@@ -280,7 +280,6 @@ export default function OnboardingScreen() {
         mode,
       });
       setAllowanceSaved(true);
-      confettiPlayed.current = false;
       setSavedAmount(Math.round(numericAmount * 100));
       const refreshedCycles = await getCycles(db);
       const today = manilaToday();
