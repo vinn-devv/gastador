@@ -312,7 +312,7 @@ export default function OnboardingScreen() {
     const rotation = reducedMotion ? 0 : -8 + (tilt.get() - 0.5) * (idle ? 6 : 1.2);
     const spin = reducedMotion ? 0 : interpolate(p, [0, 1, 2], [0, 360, 360]);
     const scale = reducedMotion ? 1 : entryScale.get() * (p > 1 && p < 2 ? 1 + Math.sin((p - 1) * Math.PI) * 0.08 : 1);
-    return { position: "absolute" as const, left: x - size / 2, top: y - size / 2, width: size, height: size, opacity: 1, transform: [{ perspective: 800 }, { translateX: 0 }, { translateY: bob }, { scale }, { rotateY: `${spin}deg` }, { rotateZ: `${rotation}deg` }] };
+    return { position: "absolute" as const, left: x - size / 2, top: y - size / 2, width: size, height: size, opacity: p > 1.5 ? 0 : 1, transform: [{ perspective: 800 }, { translateX: 0 }, { translateY: bob }, { scale }, { rotateY: `${spin}deg` }, { rotateZ: `${rotation}deg` }] };
   });
   const periodIndicatorStyle = useAnimatedStyle(() => {
     const segmentWidth = Math.max(0, (periodWidth - 12) / 3);
@@ -444,7 +444,9 @@ export default function OnboardingScreen() {
           <View style={[styles.page, styles.welcomePage, { width }]}>
             <View style={styles.welcomeStack}>
               <View style={styles.welcomeVisual}>
-                <View style={styles.welcomeCoinSlot} />
+                <Reanimated.View style={styles.welcomeCoin}>
+                  <Image source={COIN} contentFit="contain" style={styles.sharedCoinImage} accessibilityLabel="3D peso coin" />
+                </Reanimated.View>
               </View>
               <View style={styles.welcomeCopy}>
                 <Text maxFontSizeMultiplier={1.2} style={styles.welcomeHeadline}>Welcome to</Text>
@@ -552,7 +554,7 @@ const styles = StyleSheet.create({
   welcomePage: { alignItems: "center", justifyContent: "center", paddingVertical: 8 },
   welcomeStack: { width: "100%", alignItems: "center", justifyContent: "center" },
   welcomeVisual: { width: 230, height: 236, alignItems: "center", justifyContent: "flex-start", overflow: "hidden" },
-  welcomeCoinSlot: { width: 230, height: 236 },
+  welcomeCoin: { width: 220, height: 220, alignItems: "center", justifyContent: "center" },
   coinOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 3 },
   sharedCoin: { zIndex: 3, alignItems: "center", justifyContent: "center", overflow: "visible" },
   sharedCoinImage: { width: "100%", height: "100%" },
