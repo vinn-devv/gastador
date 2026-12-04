@@ -61,6 +61,7 @@ function AppNavigator() {
         <Stack.Screen name="expenses" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="receipt-details" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="new-cycle" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="add-money" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="how-it-works" options={{ animation: "slide_from_right" }} />
       </Stack>
       <IntroOverlay onFinished={afterIntro} />
