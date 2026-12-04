@@ -47,14 +47,13 @@ export function expensesInCycle(cycle: Pick<Cycle, 'startDate' | 'endDate'>, txs
   return total;
 }
 
-export function summarizeCycle(cycle: Cycle, txs: Transaction[], today: string, income: IncomeEntry[] = []): CycleSummary {
+export function summarizeCycle(cycle: Cycle, txs: Transaction[], today: string, _income: IncomeEntry[] = []): CycleSummary {
   const status = cycleStatus(cycle, today);
   const totalDays = cycleLengthDays(cycle);
   const daysElapsed = status === 'upcoming' ? 0 : Math.min(totalDays, daysInclusive(cycle.startDate, today));
   const daysRemaining = status === 'ended' ? 0 : status === 'upcoming' ? totalDays : daysInclusive(today, cycle.endDate);
   const daysUntilStart = status === 'upcoming' ? diffDays(today, cycle.startDate) : 0;
-  const addedFunds = income.reduce((total, item) => item.date >= cycle.startDate && item.date <= cycle.endDate ? total + item.amountCentavos : total, 0);
-  const spendable = spendableCentavos(cycle) + addedFunds;
+  const spendable = spendableCentavos(cycle);
   const inCycle = transactionsInCycle(cycle, txs);
   let spent = 0;
   let spentToday = 0;
