@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ScreenLayout } from "@/components/screen-layout";
+import { useAppAlert } from "@/components/app-alert";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { navBarSpace } from "@/constants/layout";
@@ -24,6 +25,7 @@ const frequencyLabel: Record<Cycle["frequency"], string> = {
 export default function AllowanceScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
+  const showAlert = useAppAlert();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [cycles, setCycles] = useState<Cycle[]>([]);
@@ -37,7 +39,7 @@ export default function AllowanceScreen() {
       setCycles(items);
       setCurrency(settings.currency);
       const reviewNotice = await consumeCycleReviewNotice(db);
-      if (active && reviewNotice) Alert.alert("Allowance cycles need review", "Some allowance dates overlap after date normalization. Flagged cycles below are marked “Needs review.”");
+      if (active && reviewNotice) showAlert("Allowance cycles need review", "Some allowance dates overlap after date normalization. Flagged cycles below are marked “Needs review.”");
     }).catch((error) => console.error("Could not load allowance cycles:", error))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
