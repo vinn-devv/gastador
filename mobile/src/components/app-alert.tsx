@@ -25,7 +25,7 @@ const AlertContext = createContext<AlertContextValue | null>(null);
 export function AppAlertProvider({ children }: { children: ReactNode }) {
   const [alert, setAlert] = useState<AlertState | null>(null);
   const showAlert = useCallback((title: string, message?: string, buttons?: AppAlertButton[]) => {
-    setAlert({ title, message, buttons: buttons?.length ? buttons : [{ text: "OK" }] });
+    setAlert({ title, message, buttons: buttons?.length ? buttons.map((button) => ({ ...button, text: button.text.trim().toLowerCase() === "ok" ? "Confirm" : button.text })) : [{ text: "Confirm" }] });
   }, []);
   const value = useMemo(() => ({ showAlert }), [showAlert]);
 
