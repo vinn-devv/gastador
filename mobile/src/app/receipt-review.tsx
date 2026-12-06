@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
+import { useAppAlert } from "@/components/app-alert";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { createTransaction, getAllTransactions, type NewTransactionInput } from "@/data/repository";
@@ -26,6 +27,7 @@ type ReviewState = {
 export default function ReceiptReviewScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
+  const showAlert = useAppAlert();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ review?: string; receiptUri?: string }>();
@@ -92,7 +94,7 @@ export default function ReceiptReviewScreen() {
         paymentMethod: review.paymentMethod, externalReference: null,
       });
       if (duplicate && !force) {
-        Alert.alert("Possible duplicate", "This looks like one you already added. Do you still want to save it?", [
+        showAlert("Possible duplicate", "This looks like one you already added. Do you still want to save it?", [
           { text: "Cancel", style: "cancel" },
           { text: "Save anyway", onPress: () => void addToAllowance(true) },
         ]);
@@ -109,7 +111,7 @@ export default function ReceiptReviewScreen() {
         input.receiptImageUri = persistentUri;
       }
       await createTransaction(db, input);
-      Alert.alert("Expense saved", (review.merchant || "Your receipt") + " was deducted from your allowance.", [
+      showAlert("Expense saved", (review.merchant || "Your receipt") + " was deducted from your allowance.", [
         { text: "Done", onPress: () => router.dismissAll() },
       ]);
     } catch (saveError) {
@@ -120,7 +122,7 @@ export default function ReceiptReviewScreen() {
   }
 
   function skipDeduction() {
-    Alert.alert("Don't deduct from allowance?", "This receipt will not be saved as an expense, so your allowance will stay the same.", [
+    showAlert("Don't deduct from allowance?", "This receipt will not be saved as an expense, so your allowance will stay the same.", [
       { text: "Keep reviewing", style: "cancel" },
       { text: "Don't deduct", style: "destructive", onPress: () => router.dismissAll() },
     ]);
