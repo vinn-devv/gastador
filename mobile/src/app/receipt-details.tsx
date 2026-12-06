@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { ScreenLayout } from "@/components/screen-layout";
+import { useAppAlert } from "@/components/app-alert";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { getAllTransactions, getCategories, getSettings, updateTransaction } from "@/data/repository";
@@ -13,6 +14,7 @@ import { methodLabel, type Category, type ReceiptItem, type Transaction } from "
 export default function ReceiptDetailsScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
+  const showAlert = useAppAlert();
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [transaction, setTransaction] = useState<Transaction | null>(null);
@@ -104,7 +106,7 @@ export default function ReceiptDetailsScreen() {
         ocrRawText: transaction.ocrRawText,
         ocrConfidence: transaction.ocrConfidence,
       });
-      Alert.alert("Receipt updated", "Your receipt expense has been updated.", [{ text: "Done", onPress: () => router.back() }]);
+      showAlert("Receipt updated", "Your receipt expense has been updated.", [{ text: "Done", onPress: () => router.back() }]);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Could not update receipt expense.");
     } finally {
