@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { createCustomPaymentMethod, deleteCustomPaymentMethod, getCategories, getCustomPaymentMethods, renameCustomPaymentMethod } from "@/data/repository";
 import Constants from "expo-constants";
 import { ScreenLayout } from "@/components/screen-layout";
+import { useAppAlert } from "@/components/app-alert";
 import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
 import { useSettings } from "@/hooks/use-settings";
@@ -66,6 +67,7 @@ function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, d
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const showAlert = useAppAlert();
   const db = useSQLiteContext();
   const { settings, loading, update } = useSettings();
   const [methodsOpen, setMethodsOpen] = useState(false);
@@ -78,7 +80,7 @@ export default function SettingsScreen() {
   const choose = (key: PrefKey, title: string, values: string[]) => {
     if (!settings) return;
     const current = String(settings.preferences[key]);
-    Alert.alert(title, "Choose your preferred setting.", [
+    showAlert(title, "Choose your preferred setting.", [
       ...values.map((value) => ({
         text: (labels[key]?.[value] ?? value) + (value === current ? "  ✓" : ""),
         onPress: () => void update({ preferences: { ...settings.preferences, [key]: value } }),
@@ -88,14 +90,14 @@ export default function SettingsScreen() {
   };
   const openMethods = async () => {
     try { setMethods(await getCustomPaymentMethods(db)); setMethodName(""); setEditingMethod(null); setMethodsOpen(true); }
-    catch (error) { console.error("Could not load payment methods:", error); Alert.alert("Payment methods unavailable", "Please try again."); }
+    catch (error) { console.error("Could not load payment methods:", error); showAlert("Payment methods unavailable", "Please try again."); }
   };
   const saveMethod = async () => {
     try {
       if (editingMethod) await renameCustomPaymentMethod(db, editingMethod, methodName);
       else await createCustomPaymentMethod(db, methodName);
       setMethods(await getCustomPaymentMethods(db)); setMethodName(""); setEditingMethod(null);
-    } catch (error) { Alert.alert("Could not save payment method", error instanceof Error ? error.message : "Please try again."); }
+    } catch (error) { showAlert("Could not save payment method", error instanceof Error ? error.message : "Please try again."); }
   };
   const chooseDefaultMethod = () => {
     const options = [
@@ -103,7 +105,7 @@ export default function SettingsScreen() {
       { value: "maya", label: "Maya" }, { value: "bank_transfer", label: "Bank" }, { value: "other", label: "Other" },
       ...methods.map((item) => ({ value: "custom:" + item.id, label: item.name })),
     ];
-    Alert.alert("Default payment method", "Choose the method preselected for new expenses.", [
+    showAlert("Default payment method", "Choose the method preselected for new expenses.", [
       ...options.map((item) => ({ text: item.label + (settings?.preferences.defaultPaymentMethod === item.value ? "  ✓" : ""), onPress: () => settings && void update({ preferences: { ...settings.preferences, defaultPaymentMethod: item.value as SettingsPreferences["defaultPaymentMethod"] } }) })),
       { text: "Cancel", style: "cancel" },
     ]);
@@ -112,16 +114,16 @@ export default function SettingsScreen() {
     if (!settings) return;
     try {
       const categories = (await getCategories(db)).filter((item) => !item.archivedAt);
-      Alert.alert("Default category", "Choose the category preselected for new expenses.", [
+      showAlert("Default category", "Choose the category preselected for new expenses.", [
         ...categories.map((item) => ({ text: item.name + (settings.preferences.defaultCategoryId === item.id ? "  ✓" : ""), onPress: () => void update({ preferences: { ...settings.preferences, defaultCategoryId: item.id } }) })),
         { text: "Cancel", style: "cancel" },
       ]);
     } catch (error) {
       console.error("Could not load categories:", error);
-      Alert.alert("Categories unavailable", "Please try again.");
+      showAlert("Categories unavailable", "Please try again.");
     }
   };
-  const chooseCurrency = () => Alert.alert("Currency", "Choose the currency used to display amounts.", [
+  const chooseCurrency = () => showAlert("Currency", "Choose the currency used to display amounts.", [
     ...currencyOptions.map((item) => ({ text: item.label + (settings?.currency === item.code ? "  ✓" : ""), onPress: () => void update({ currency: item.code }) })),
     { text: "Cancel", style: "cancel" },
   ]);
@@ -149,7 +151,7 @@ export default function SettingsScreen() {
         </Section>
         <Section title="About" delay={160}>
           <SettingRow title="How Gastador works" onPress={() => router.push("/how-it-works")} />
-          <SettingRow title="Open-source licenses" onPress={() => Alert.alert("Open-source licenses", "License details are available from the third-party packages used by Gastador.")} />
+          <SettingRow title="Open-source licenses" onPress={() => showAlert("Open-source licenses", "License details are available from the third-party packages used by Gastador.")} />
           <View style={styles.versionRow}>
             <ThemedText style={styles.rowTitle}>Version</ThemedText><ThemedText style={styles.rowValue}>{version}</ThemedText>
           </View>
@@ -163,7 +165,7 @@ export default function SettingsScreen() {
         <ThemedText style={styles.note}>Built-in methods: Cash, GCash, Maya, Bank and Other. Add your own below.</ThemedText>
         {methods.map((item) => <View key={item.id} style={styles.categoryItem}>
           <Pressable style={styles.categoryNameArea} accessibilityRole="button" accessibilityLabel={"Rename " + item.name} onPress={() => { setEditingMethod(item.id); setMethodName(item.name); }}><ThemedText style={styles.rowTitle}>{item.name}</ThemedText></Pressable>
-          <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => Alert.alert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><SymbolView name="trash" size={17} tintColor="#DC2626" /></Pressable>
+          <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => showAlert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><SymbolView name="trash" size={17} tintColor="#DC2626" /></Pressable>
         </View>)}
         <ThemedText style={styles.editorHeading}>{editingMethod ? "RENAME METHOD" : "NEW METHOD"}</ThemedText>
         <TextInput value={methodName} onChangeText={setMethodName} placeholder="e.g. Credit card" placeholderTextColor="#94A3B8" style={styles.categoryInput} maxLength={32} accessibilityLabel="Payment method name" />
