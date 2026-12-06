@@ -11,7 +11,6 @@ import { SymbolView } from "expo-symbols";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  Alert,
   Animated as RNAnimated,
   Easing as RNEasing,
   Pressable,
@@ -39,6 +38,7 @@ import Reanimated, {
 import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { ThemedText } from "@/components/themed-text";
+import { useAppAlert } from "@/components/app-alert";
 import {
   consumeCycleReviewNotice,
   getAllTransactions,
@@ -232,6 +232,7 @@ function StaggeredRow({
 
 export default function HomeScreen() {
   const router = useRouter();
+  const showAlert = useAppAlert();
   const routeParams = useLocalSearchParams<{ panel?: string }>();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
@@ -323,7 +324,7 @@ export default function HomeScreen() {
           if (!active) return;
           const reviewNotice = await consumeCycleReviewNotice(db);
           if (!active) return;
-          if (active && reviewNotice) Alert.alert(
+          if (active && reviewNotice) showAlert(
             "Allowance cycles need review",
             "Some allowance dates overlap after date normalization. Open Allowance management to review the flagged cycles.",
             [{ text: "Open Allowance management", onPress: () => router.navigate("/allowance") }, { text: "Later" }],
