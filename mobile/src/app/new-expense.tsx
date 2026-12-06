@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
 import { ScreenLayout } from "@/components/screen-layout";
+import { useAppAlert } from "@/components/app-alert";
 import { SymbolView } from "expo-symbols";
 
 import { ThemedText } from "@/components/themed-text";
@@ -22,6 +23,7 @@ import type { RootStackParamList } from "@/types/navigation";
 export default function NewExpenseScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
+  const showAlert = useAppAlert();
   const params = useLocalSearchParams<NonNullable<RootStackParamList["new-expense"]>>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -109,7 +111,7 @@ export default function NewExpenseScreen() {
     const cents = parsedAmount;
     if (cents === null || cents <= 0) { setError("Enter an amount greater than zero."); return; }
     if (selectedCycle && cents !== null && cents > 0 && insufficientFunds) {
-      Alert.alert("Expense not allowed", `This expense exceeds your available allowance of ${displayMoney(selectedCycleRemaining ?? 0)}. Reduce the amount to continue.`, [{ text: "OK" }]);
+      showAlert("Expense not allowed", `This expense exceeds your available allowance of ${displayMoney(selectedCycleRemaining ?? 0)}. Reduce the amount to continue.`, [{ text: "OK" }]);
       return;
     }
     if (!categoryId) { setError("Choose a category."); return; }
@@ -127,14 +129,14 @@ export default function NewExpenseScreen() {
         externalReference: params.externalReference ?? null,
       });
       if (duplicate && !force) {
-        Alert.alert("Possible duplicate", "This looks like one you already added. Do you still want to save it?", [
+        showAlert("Possible duplicate", "This looks like one you already added. Do you still want to save it?", [
           { text: "Cancel", style: "cancel" },
           { text: "Save anyway", onPress: () => void save(true) },
         ]);
         return;
       }
       await createTransaction(db, { amountCentavos: cents, date, merchant, categoryId, paymentMethod, description, externalReference: params.externalReference ?? null });
-      Alert.alert("Expense saved", "Your expense has been added.", [{ text: "OK", onPress: () => router.back() }]);
+      showAlert("Expense saved", "Your expense has been added.", [{ text: "OK", onPress: () => router.back() }]);
     } catch (saveError) {
       if (saveError instanceof InsufficientFundsError) {
         setFundsError(saveError.remainingCentavos === 0
