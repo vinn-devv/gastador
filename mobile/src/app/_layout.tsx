@@ -8,6 +8,7 @@ import { Image as ExpoImage } from "expo-image";
 import { DB_NAME, initializeDatabase } from "@/data/database";
 import { getSettings, saveSettings } from "@/data/repository";
 import { IntroOverlay } from "@/components/intro-overlay";
+import { AppAlertProvider } from "@/components/app-alert";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 void SplashScreen.preventAutoHideAsync();
@@ -85,7 +86,9 @@ export default function TabLayout() {
       <ThemeProvider value={DefaultTheme}>
         <View style={{ flex: 1, backgroundColor: "#2563EB" }} onLayout={() => { void SplashScreen.hideAsync(); }}>
           <SQLiteProvider databaseName={DB_NAME} onInit={initializeDatabase}>
-            <AppNavigator />
+            <AppAlertProvider>
+              <AppNavigator />
+            </AppAlertProvider>
           </SQLiteProvider>
         </View>
       </ThemeProvider>
