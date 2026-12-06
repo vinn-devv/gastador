@@ -48,11 +48,9 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
         onRequestClose={dismiss}
       >
         {alert ? (
-          <View style={styles.overlay} accessibilityViewIsModal>
-            <Reanimated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(160)} style={StyleSheet.absoluteFill}>
-              <Pressable style={styles.backdrop} onPress={dismiss} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
-            </Reanimated.View>
-            <Reanimated.View entering={ZoomIn.duration(260).springify().damping(19).stiffness(190)} exiting={ZoomOut.duration(160)} style={styles.card} accessibilityRole="alert">
+          <Reanimated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} style={styles.overlay} accessibilityViewIsModal>
+            <Pressable style={styles.backdrop} onPress={dismiss} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
+            <Reanimated.View entering={ZoomIn.duration(280).springify().damping(18).stiffness(180)} exiting={ZoomOut.duration(160)} style={styles.card} accessibilityRole="alert">
               <View style={[styles.iconWrap, tone === "success" ? styles.successIcon : tone === "warning" ? styles.warningIcon : styles.infoIcon]}>
                 <SymbolView
                   name={tone === "success"
@@ -60,7 +58,7 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
                     : tone === "warning"
                       ? { ios: "exclamationmark", android: "warning", web: "warning" }
                       : { ios: "info", android: "info", web: "info" }}
-                  tintColor={tone === "success" ? "#1D4ED8" : tone === "warning" ? "#A16207" : "#2563EB"}
+                  tintColor={tone === "warning" ? "#A16207" : "#1D4ED8"}
                   size={21}
                 />
               </View>
@@ -97,7 +95,7 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
                 })}
               </View>
             </Reanimated.View>
-          </View>
+          </Reanimated.View>
         ) : null}
       </Modal>
     </AlertContext.Provider>
@@ -117,9 +115,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 24,
-    backgroundColor: "transparent",
+    backgroundColor: "rgba(3, 15, 42, 0.82)",
   },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(10, 32, 76, 0.62)" },
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "transparent" },
   card: {
     width: "100%",
     maxWidth: 390,
@@ -127,10 +125,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 23,
     paddingTop: 24,
     paddingBottom: 17,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#2563EB",
     borderWidth: 1,
-    borderColor: "#DBEAFE",
-    shadowColor: "#0B2F75",
+    borderColor: "#60A5FA",
+    shadowColor: "#071A3C",
     shadowOpacity: 0.24,
     shadowRadius: 32,
     shadowOffset: { width: 0, height: 16 },
@@ -139,17 +137,17 @@ const styles = StyleSheet.create({
   iconWrap: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", marginBottom: 15 },
   successIcon: { backgroundColor: "#DBEAFE" },
   warningIcon: { backgroundColor: "#FEF3C7" },
-  infoIcon: { backgroundColor: "#DCEBFF" },
-  title: { color: "#A16207", fontFamily: "IBMPlexSans_700Bold", fontSize: 22, lineHeight: 29 },
-  message: { color: "#475569", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 23, marginTop: 8 },
+  infoIcon: { backgroundColor: "#DBEAFE" },
+  title: { color: "#FDE68A", fontFamily: "IBMPlexSans_700Bold", fontSize: 22, lineHeight: 29 },
+  message: { color: "#EFF6FF", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 23, marginTop: 8 },
   actions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 22 },
   stackedActions: { flexDirection: "column", alignItems: "stretch" },
   action: { minHeight: 46, minWidth: 72, borderRadius: 15, paddingHorizontal: 17, alignItems: "center", justifyContent: "center" },
   stackedAction: { width: "100%" },
-  primaryAction: { backgroundColor: "#2563EB" },
+  primaryAction: { backgroundColor: "#FDE68A" },
   pressed: { opacity: 0.78, transform: [{ scale: 0.975 }] },
-  actionText: { color: "#1D4ED8", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
-  primaryActionText: { color: "#FFFFFF" },
-  cancelText: { color: "#64748B" },
+  actionText: { color: "#FDE68A", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
+  primaryActionText: { color: "#1E40AF" },
+  cancelText: { color: "#DBEAFE" },
   destructiveText: { color: "#DC2626" },
 });
