@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   title: { color: "#172033", fontFamily: "IBMPlexSans_700Bold", fontSize: 21, lineHeight: 28 },
   message: { color: "#64748B", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 22, marginTop: 7 },
   actions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 20 },
-  stackedActions: { flexDirection: "column-reverse", alignItems: "stretch" },
+  stackedActions: { flexDirection: "column", alignItems: "stretch" },
   action: { minHeight: 44, minWidth: 64, borderRadius: 14, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
   stackedAction: { width: "100%" },
   primaryAction: { backgroundColor: "#2563EB" },
