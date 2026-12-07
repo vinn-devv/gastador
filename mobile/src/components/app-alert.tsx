@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
-import Reanimated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from "react-native-reanimated";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import Reanimated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { ThemedText } from "@/components/themed-text";
 
 export type AppAlertButton = {
@@ -41,7 +41,7 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
         onRequestClose={dismiss}
       >
         {alert ? (
-          <Reanimated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)} style={styles.overlay} accessibilityViewIsModal>
+          <Reanimated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={styles.overlay} accessibilityViewIsModal>
             <Pressable style={styles.backdrop} onPress={dismiss} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
             <Reanimated.View entering={ZoomIn.duration(280).springify().damping(18).stiffness(180)} exiting={ZoomOut.duration(160)} style={styles.card} accessibilityRole="alert">
               <ThemedText style={styles.title}>{alert.title}</ThemedText>
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-    paddingVertical: 24,
+    paddingVertical: 32,
     backgroundColor: "rgba(2, 10, 32, 0.88)",
   },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "transparent" },
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 24 },
     elevation: 36,
   },
-  title: { color: "#FFEA00", fontFamily: "IBMPlexSans_700Bold", fontSize: 23, lineHeight: 30, textAlign: "center" },
+  cardScroll: { flexShrink: 1 },\n  cardContent: { paddingHorizontal: 25, paddingTop: 28, paddingBottom: 24 },\n  title: { color: "#FFEA00", fontFamily: "IBMPlexSans_700Bold", fontSize: 23, lineHeight: 30, textAlign: "center" },
   message: { color: "#FFFFFF", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 23, marginTop: 9, textAlign: "center" },
   actions: { flexDirection: "column", justifyContent: "center", alignItems: "stretch", gap: 10, marginTop: 25 },
   stackedActions: { flexDirection: "column", alignItems: "stretch" },
