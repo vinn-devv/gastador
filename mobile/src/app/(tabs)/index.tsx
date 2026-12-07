@@ -868,10 +868,10 @@ export default function HomeScreen() {
                             entering={FadeInDown.duration(240).delay(100)}
                           >
                             <View style={styles.insightStatChip}>
-                              <ThemedText style={styles.insightStatValue}>
+                              <ThemedText maxFontSizeMultiplier={1.3} adjustsFontSizeToFit numberOfLines={1} style={styles.insightStatValue}>
                                 {displayMoney(insightLeft)}
                               </ThemedText>
-                              <ThemedText style={styles.insightStatLabel}>
+                              <ThemedText numberOfLines={1} style={styles.insightStatLabel}>
                                 Money left
                               </ThemedText>
                             </View>
@@ -881,10 +881,10 @@ export default function HomeScreen() {
                             entering={FadeInDown.duration(240).delay(150)}
                           >
                             <View style={styles.insightStatChip}>
-                              <ThemedText style={styles.insightStatValue}>
+                              <ThemedText maxFontSizeMultiplier={1.3} adjustsFontSizeToFit numberOfLines={1} style={styles.insightStatValue}>
                                 {displayMoney(insightBudgetValue)}
                               </ThemedText>
-                              <ThemedText style={styles.insightStatLabel}>
+                              <ThemedText numberOfLines={1} style={styles.insightStatLabel}>
                                 {insightBudgetLabel === "Safe per day" ? "Daily guide" : insightBudgetLabel}
                               </ThemedText>
                             </View>
@@ -1033,7 +1033,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     paddingTop: 0,
     paddingBottom: 24,
-    gap: 14,
+    gap: 16,
   },
   noAllowanceText: {
     color: "#6B7280",
@@ -1047,7 +1047,9 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(234,243,255,0.42)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.96)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1086,28 +1088,34 @@ const styles = StyleSheet.create({
   insightStatChip: {
     flex: 1,
     minWidth: 0,
-    height: 92,
-    minHeight: 92,
-    borderRadius: 24,
-    backgroundColor: "#EEF4FF",
+    height: 96,
+    minHeight: 96,
+    borderRadius: 20,
+    backgroundColor: "rgba(232,242,255,0.78)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.98)",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 5,
+    paddingHorizontal: 7,
     paddingVertical: 10,
-    gap: 3,
+    gap: 5,
   },
   insightStatValue: {
     color: "#1E3A8A",
     fontFamily: "IBMPlexSans_800ExtraBold",
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 19,
+    lineHeight: 24,
     textAlign: "center",
+    width: "100%",
+    includeFontPadding: false,
   },
   insightStatLabel: {
     color: "#475569",
     fontFamily: "IBMPlexSans_600SemiBold",
-    fontSize: 14,
-    lineHeight: 19,
+    fontSize: 12,
+    lineHeight: 16,
+    textAlign: "center",
+    width: "100%",
   },
   sectionHeader: {
     flexDirection: "row",
