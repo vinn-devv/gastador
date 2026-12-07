@@ -29,12 +29,6 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ showAlert }), [showAlert]);
 
   const dismiss = useCallback(() => setAlert(null), []);
-  const tone = /saved|success|complete|added|updated/i.test(alert?.title ?? "")
-    ? "success"
-    : /not allowed|unavailable|could not|failed|error|remove|delete|don't/i.test(alert?.title ?? "")
-      ? "warning"
-      : "info";
-
   return (
     <AlertContext.Provider value={value}>
       {children}
@@ -56,7 +50,6 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
                 {alert.buttons.map((button, index) => {
                   const destructive = button.style === "destructive";
                   const cancel = button.style === "cancel";
-                  const single = alert.buttons.length === 1;
                   return (
                     <Pressable
                       key={button.text + index}
@@ -79,7 +72,6 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
                         destructive && styles.destructiveText,
                         cancel && styles.cancelText,
                         !cancel && !destructive && styles.primaryActionText,
-                        destructive && styles.destructiveText,
                       ]}>{button.text}</ThemedText>
                     </Pressable>
                   );
