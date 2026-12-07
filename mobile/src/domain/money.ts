@@ -44,6 +44,19 @@ export function formatMoney(value: Centavos, currency = 'PHP'): string {
   return new Intl.NumberFormat('en-PH', { style: 'currency', currency }).format(value / 100);
 }
 
+export function formatMoneyAbbreviated(value: Centavos, currency = 'PHP'): string {
+  const amount = value / 100;
+  if (Math.abs(amount) < 1_000_000) return formatMoney(value, currency);
+  return new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    compactDisplay: 'short',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(amount);
+}
+
 export function formatMoneyCompact(value: Centavos, currency = 'PHP'): string {
   const whole = Math.abs(value) % 100 === 0;
   return new Intl.NumberFormat('en-PH', {
