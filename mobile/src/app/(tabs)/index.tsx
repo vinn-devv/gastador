@@ -639,7 +639,7 @@ export default function HomeScreen() {
                 styles.contentScrollInner,
                 { paddingBottom: 12 },
               ]}
-              scrollEnabled={false}
+              scrollEnabled={sheetTab === "insight"}
               showsVerticalScrollIndicator={false}
             >
               <Reanimated.View
@@ -742,17 +742,7 @@ export default function HomeScreen() {
                     )}
                   </>
                 ) : (
-                  <View
-                    style={[
-                      styles.insightContent,
-                      {
-                        paddingTop: Math.max(
-                          0,
-                          (insightViewportHeight - RING_SIZE) / 2 - 78,
-                        ),
-                      },
-                    ]}
-                  >
+                  <View style={styles.insightContent}>
                     <StaggeredRow index={0}>
                       <View style={styles.ringWrap}>
                         <Svg
@@ -1013,7 +1003,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   contentScroll: { flex: 1, backgroundColor: "transparent" },
-  contentScrollInner: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 0 },
+  contentScrollInner: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 0 },
   sheetTab: {
     flex: 1,
     height: TH,
@@ -1028,11 +1018,12 @@ const styles = StyleSheet.create({
   insightContent: {
     flexGrow: 1,
     width: "100%",
-    marginTop: -8,
+    alignSelf: "center",
+    marginTop: 0,
     alignItems: "center",
-    justifyContent: "flex-start",
-    paddingTop: 0,
-    paddingBottom: 24,
+    justifyContent: "center",
+    paddingTop: 24,
+    paddingBottom: 112,
     gap: 16,
   },
   noAllowanceText: {
@@ -1074,7 +1065,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
-  insightStatsRow: { width: "100%", flexDirection: "row", gap: 10 },
+  insightStatsRow: {
+    width: "100%",
+    alignSelf: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 10,
+  },
   insightHelper: {
     width: "100%",
     color: "#1E3A8A",
@@ -1085,9 +1082,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginTop: -2,
-    backgroundColor: "#DCEBFF",
-    borderWidth: 1.5,
-    borderColor: "#82B2FF",
+    backgroundColor: "#D4E6FF",
+    borderWidth: 2,
+    borderColor: "#5798F5",
     borderRadius: 16,
     overflow: "hidden",
   },
@@ -1098,9 +1095,9 @@ const styles = StyleSheet.create({
     height: 108,
     minHeight: 108,
     borderRadius: 20,
-    backgroundColor: "#DCEBFF",
+    backgroundColor: "#D4E6FF",
     borderWidth: 2,
-    borderColor: "#82B2FF",
+    borderColor: "#5798F5",
     alignItems: "center",
     justifyContent: "flex-start",
     paddingHorizontal: 7,
