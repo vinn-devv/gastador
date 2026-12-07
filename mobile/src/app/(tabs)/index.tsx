@@ -1,3 +1,4 @@
+import { BlurView } from "expo-blur";
 import {
   useCallback,
   useEffect,
@@ -744,6 +745,7 @@ export default function HomeScreen() {
                 ) : (
                   <View style={styles.insightContent}>
                     <View style={styles.insightGraphCard}>
+                    <BlurView intensity={32} tint="light" style={styles.insightGlassBlur} />
                     <StaggeredRow index={0}>
                       <View style={styles.ringWrap}>
                         <Svg
@@ -840,6 +842,7 @@ export default function HomeScreen() {
                     </View>
                     {hasAllowance ? (
                       <View style={styles.insightInfoCard}>
+                        <BlurView intensity={32} tint="light" style={styles.insightGlassBlur} />
                         <View style={styles.insightStatsRow}>
                           <Reanimated.View
                             style={styles.insightStatSlot}
@@ -1026,6 +1029,10 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 112,
     gap: 18,
+  },
+  insightGlassBlur: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 20,
   },
   insightGraphCard: {
     width: "100%",
