@@ -743,6 +743,7 @@ export default function HomeScreen() {
                   </>
                 ) : (
                   <View style={styles.insightContent}>
+                    <View style={styles.insightGraphCard}>
                     <StaggeredRow index={0}>
                       <View style={styles.ringWrap}>
                         <Svg
@@ -836,9 +837,9 @@ export default function HomeScreen() {
                         </View>
                       </View>
                     </StaggeredRow>
+                    </View>
                     {hasAllowance ? (
-
-                      <>
+                      <View style={styles.insightInfoCard}>
                         <View style={styles.insightStatsRow}>
                           <Reanimated.View
                             style={styles.insightStatSlot}
@@ -883,7 +884,7 @@ export default function HomeScreen() {
                         <ThemedText style={styles.insightHelper}>
                           A suggested amount to help your allowance last until the end of this period.
                         </ThemedText>
-                      </>
+                      </View>
                     ) : null}
 
                   </View>
@@ -1021,10 +1022,41 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: 0,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "flex-start",
     paddingTop: 24,
     paddingBottom: 112,
-    gap: 16,
+    gap: 18,
+  },
+  insightGraphCard: {
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.62)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.88)",
+    shadowColor: "#1E3A8A",
+    shadowOpacity: 0.10,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
+  insightInfoCard: {
+    width: "100%",
+    alignItems: "center",
+    gap: 14,
+    padding: 14,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.58)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.82)",
+    shadowColor: "#1E3A8A",
+    shadowOpacity: 0.10,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   noAllowanceText: {
     color: "#6B7280",
@@ -1038,9 +1070,9 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
-    backgroundColor: "rgba(226,239,255,0.72)",
-    borderWidth: 2,
-    borderColor: "#C7DCFF",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.27)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1082,9 +1114,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginTop: -2,
-    backgroundColor: "#D4E6FF",
-    borderWidth: 2,
-    borderColor: "#5798F5",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.27)",
     borderRadius: 16,
     overflow: "hidden",
   },
@@ -1095,9 +1127,9 @@ const styles = StyleSheet.create({
     height: 108,
     minHeight: 108,
     borderRadius: 20,
-    backgroundColor: "#D4E6FF",
-    borderWidth: 2,
-    borderColor: "#5798F5",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.27)",
     alignItems: "center",
     justifyContent: "flex-start",
     paddingHorizontal: 7,
