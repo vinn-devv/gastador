@@ -24,7 +24,16 @@ const AlertContext = createContext<AlertContextValue | null>(null);
 export function AppAlertProvider({ children }: { children: ReactNode }) {
   const [alert, setAlert] = useState<AlertState | null>(null);
   const showAlert = useCallback((title: string, message?: string, buttons?: AppAlertButton[]) => {
-    setAlert({ title, message, buttons: buttons?.length ? buttons.map((button) => ({ ...button, text: button.text.trim().toLowerCase() === "ok" ? "Confirm" : button.text })) : [{ text: "Confirm" }] });
+    setAlert({
+      title,
+      message,
+      buttons: buttons?.length
+        ? buttons.map((button) => ({
+            ...button,
+            text: button.text.trim().toLowerCase() === "ok" ? "Confirm" : button.text,
+          }))
+        : [{ text: "Confirm" }],
+    });
   }, []);
   const value = useMemo(() => ({ showAlert }), [showAlert]);
 
@@ -41,42 +50,68 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
         onRequestClose={dismiss}
       >
         {alert ? (
-          <Reanimated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={styles.overlay} accessibilityViewIsModal>
-            <Pressable style={styles.backdrop} onPress={dismiss} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
-            <Reanimated.View entering={ZoomIn.duration(280).springify().damping(18).stiffness(180)} exiting={ZoomOut.duration(160)} style={styles.card} accessibilityRole="alert">
-              <ThemedText style={styles.title}>{alert.title}</ThemedText>
-              {alert.message ? <ThemedText style={styles.message}>{alert.message}</ThemedText> : null}
-              <View style={[styles.actions, alert.buttons.length > 2 && styles.stackedActions]}>
-                {alert.buttons.map((button, index) => {
-                  const destructive = button.style === "destructive";
-                  const cancel = button.style === "cancel";
-                  return (
-                    <Pressable
-                      key={button.text + index}
-                      onPress={() => {
-                        dismiss();
-                        button.onPress?.();
-                      }}
-                      accessibilityRole="button"
-                      style={({ pressed }) => [
-                        styles.action,
-                        alert.buttons.length > 2 && styles.stackedAction,
-                        !cancel && !destructive && styles.primaryAction,
-                        cancel && styles.cancelAction,
-                        destructive && styles.destructiveAction,
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <ThemedText style={[
-                        styles.actionText,
-                        destructive && styles.destructiveText,
-                        cancel && styles.cancelText,
-                        !cancel && !destructive && styles.primaryActionText,
-                      ]}>{button.text}</ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </View>
+          <Reanimated.View
+            entering={FadeIn.duration(150)}
+            exiting={FadeOut.duration(110)}
+            style={styles.overlay}
+            accessibilityViewIsModal
+          >
+            <Pressable
+              style={styles.backdrop}
+              onPress={dismiss}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss dialog"
+            />
+            <Reanimated.View
+              entering={FadeIn.duration(170)}
+              exiting={FadeOut.duration(110)}
+              style={styles.card}
+              accessibilityRole="alert"
+            >
+              <ScrollView
+                style={styles.cardScroll}
+                contentContainerStyle={styles.cardContent}
+                showsVerticalScrollIndicator={false}
+                bounces={false}
+              >
+                <ThemedText style={styles.title}>{alert.title}</ThemedText>
+                {alert.message ? <ThemedText style={styles.message}>{alert.message}</ThemedText> : null}
+                <View style={[styles.actions, alert.buttons.length > 2 && styles.stackedActions]}>
+                  {alert.buttons.map((button, index) => {
+                    const destructive = button.style === "destructive";
+                    const cancel = button.style === "cancel";
+                    return (
+                      <Pressable
+                        key={button.text + index}
+                        onPress={() => {
+                          dismiss();
+                          button.onPress?.();
+                        }}
+                        accessibilityRole="button"
+                        style={({ pressed }) => [
+                          styles.action,
+                          alert.buttons.length > 2 && styles.stackedAction,
+                          !cancel && !destructive && styles.primaryAction,
+                          cancel && styles.cancelAction,
+                          destructive && styles.destructiveAction,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <ThemedText
+                          style={[
+                            styles.actionText,
+                            destructive && styles.destructiveText,
+                            cancel && styles.cancelText,
+                            !cancel && !destructive && styles.primaryActionText,
+                          ]}
+                        >
+                          {button.text}
+                        </ThemedText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </ScrollView>
             </Reanimated.View>
           </Reanimated.View>
         ) : null}
@@ -104,10 +139,10 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 390,
+    maxHeight: "85%",
+    flexShrink: 1,
     borderRadius: 30,
-    paddingHorizontal: 25,
-    paddingTop: 30,
-    paddingBottom: 24,
+    overflow: "hidden",
     backgroundColor: "#1D4ED8",
     shadowColor: "#020817",
     shadowOpacity: 0.58,
@@ -115,7 +150,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 24 },
     elevation: 36,
   },
-  cardScroll: { flexShrink: 1 },\n  cardContent: { paddingHorizontal: 25, paddingTop: 28, paddingBottom: 24 },\n  title: { color: "#FFEA00", fontFamily: "IBMPlexSans_700Bold", fontSize: 23, lineHeight: 30, textAlign: "center" },
+  cardScroll: { flexShrink: 1 },
+  cardContent: { paddingHorizontal: 25, paddingTop: 28, paddingBottom: 24 },
+  title: { color: "#FFEA00", fontFamily: "IBMPlexSans_700Bold", fontSize: 23, lineHeight: 30, textAlign: "center" },
   message: { color: "#FFFFFF", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 23, marginTop: 9, textAlign: "center" },
   actions: { flexDirection: "column", justifyContent: "center", alignItems: "stretch", gap: 10, marginTop: 25 },
   stackedActions: { flexDirection: "column", alignItems: "stretch" },
