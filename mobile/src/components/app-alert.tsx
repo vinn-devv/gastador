@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import Reanimated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from "react-native-reanimated";
-import { SymbolView } from "expo-symbols";
 import { ThemedText } from "@/components/themed-text";
 
 export type AppAlertButton = {
@@ -69,7 +68,9 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
                       style={({ pressed }) => [
                         styles.action,
                         alert.buttons.length > 2 && styles.stackedAction,
-                        !cancel && !destructive && !single && styles.primaryAction,
+                        !cancel && !destructive && styles.primaryAction,
+                        cancel && styles.cancelAction,
+                        destructive && styles.destructiveAction,
                         pressed && styles.pressed,
                       ]}
                     >
@@ -77,7 +78,8 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
                         styles.actionText,
                         destructive && styles.destructiveText,
                         cancel && styles.cancelText,
-                        !cancel && !destructive && !single && styles.primaryActionText,
+                        !cancel && !destructive && styles.primaryActionText,
+                        destructive && styles.destructiveText,
                       ]}>{button.text}</ThemedText>
                     </Pressable>
                   );
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 24,
-    backgroundColor: "rgba(3, 15, 42, 0.82)",
+    backgroundColor: "rgba(2, 10, 32, 0.88)",
   },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "transparent" },
   card: {
@@ -114,23 +116,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     paddingTop: 30,
     paddingBottom: 24,
-    backgroundColor: "#2563EB",
-    shadowColor: "#061A42",
-    shadowOpacity: 0.42,
-    shadowRadius: 38,
-    shadowOffset: { width: 0, height: 20 },
-    elevation: 32,
+    backgroundColor: "#1D4ED8",
+    shadowColor: "#020817",
+    shadowOpacity: 0.58,
+    shadowRadius: 42,
+    shadowOffset: { width: 0, height: 24 },
+    elevation: 36,
   },
-  title: { color: "#FDE68A", fontFamily: "IBMPlexSans_700Bold", fontSize: 23, lineHeight: 30, textAlign: "center" },
-  message: { color: "#EFF6FF", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 23, marginTop: 9, textAlign: "center" },
+  title: { color: "#FFEA00", fontFamily: "IBMPlexSans_700Bold", fontSize: 23, lineHeight: 30, textAlign: "center" },
+  message: { color: "#FFFFFF", fontFamily: "IBMPlexSans_400Regular", fontSize: 15, lineHeight: 23, marginTop: 9, textAlign: "center" },
   actions: { flexDirection: "column", justifyContent: "center", alignItems: "stretch", gap: 10, marginTop: 25 },
   stackedActions: { flexDirection: "column", alignItems: "stretch" },
-  action: { width: "100%", minHeight: 50, borderRadius: 16, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  action: { width: "100%", minHeight: 54, borderRadius: 16, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", borderWidth: 2 },
   stackedAction: { width: "100%" },
-  primaryAction: { backgroundColor: "#FDE68A" },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
-  actionText: { color: "#FDE68A", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
-  primaryActionText: { color: "#1E40AF" },
-  cancelText: { color: "#DBEAFE" },
-  destructiveText: { color: "#FECACA" },
+  primaryAction: { backgroundColor: "#FFD600", borderColor: "#FFF176", shadowColor: "#FACC15", shadowOpacity: 0.38, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
+  cancelAction: { backgroundColor: "#1E40AF", borderColor: "#93C5FD" },
+  destructiveAction: { backgroundColor: "#B91C1C", borderColor: "#FCA5A5" },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },
+  actionText: { color: "#FFEA00", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
+  primaryActionText: { color: "#172554" },
+  cancelText: { color: "#FFFFFF" },
+  destructiveText: { color: "#FFFFFF" },
 });
