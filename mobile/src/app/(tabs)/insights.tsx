@@ -17,7 +17,7 @@ import {
   getSettings,
 } from "@/data/repository";
 import { pickCurrentCycle, summarizeCycle } from "@/domain/allowance";
-import { formatMoney } from "@/domain/money";
+import { formatMoney, formatMoneyAbbreviated } from "@/domain/money";
 import { manilaToday } from "@/domain/dates";
 import type { Category, CurrencyCode, Transaction } from "@/domain/types";
 
@@ -102,7 +102,7 @@ export default function InsightsScreen() {
                 All expenses
               </ThemedText>
               <ThemedText style={[styles.summaryValue, { color: theme.text }]}>
-                {formatMoney(totalSpent, currency)}
+                {formatMoneyAbbreviated(totalSpent, currency)}
               </ThemedText>
             </View>
             <View style={[styles.divider, { backgroundColor: theme.line }]} />
