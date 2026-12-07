@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import Reanimated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Reanimated, { FadeIn, FadeInDown, FadeOut, FadeOutUp } from "react-native-reanimated";
 import { ThemedText } from "@/components/themed-text";
 
 export type AppAlertButton = {
@@ -63,8 +63,8 @@ export function AppAlertProvider({ children }: { children: ReactNode }) {
               accessibilityLabel="Dismiss dialog"
             />
             <Reanimated.View
-              entering={FadeIn.duration(170)}
-              exiting={FadeOut.duration(110)}
+              entering={FadeInDown.duration(180)}
+              exiting={FadeOutUp.duration(130)}
               style={styles.card}
               accessibilityRole="alert"
             >
