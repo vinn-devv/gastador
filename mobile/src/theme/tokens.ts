@@ -82,6 +82,7 @@ export const light = {
   warning: "#B45309",
   track: "#E3E8F2",
   ripple: "rgba(18,48,107,0.10)",
+  scrim: "rgba(15,23,42,0.38)",
 } as const;
 
 export const dark = {
@@ -101,6 +102,7 @@ export const dark = {
   warning: "#F2A65A",
   track: "#1F2C4D",
   ripple: "rgba(255,255,255,0.10)",
+  scrim: "rgba(0,0,0,0.55)",
 } as const;
 
 export type Colors = { [K in keyof typeof light]: string };
