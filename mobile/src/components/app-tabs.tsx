@@ -31,7 +31,7 @@ function WalletTabItem({ focused, label, icon, onPress, accessibilityLabel }: { 
   return (
     <Pressable accessibilityRole="tab" accessibilityLabel={accessibilityLabel} accessibilityState={focused ? { selected: true } : {}} hitSlop={8} onPress={onPress} style={styles.tab}>
       <View style={{ alignItems: "center", justifyContent: "center" }}>
-        {icon}
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{icon}</View>
         <ThemedText style={[styles.tabLabel, { color, fontFamily: focused ? "IBMPlexSans_700Bold" : "IBMPlexSans_600SemiBold" }]}>{label}</ThemedText>
       </View>
     </Pressable>
@@ -86,15 +86,15 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           <Pressable accessibilityRole="button" accessibilityLabel="Close add expense menu" onPress={() => closeMenu()} style={[styles.dismissLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
           <View pointerEvents="box-none" style={[styles.menuStack, { bottom: insets.bottom + 104 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Scan QR" onPress={() => chooseAction("/scan")} style={styles.menuPill}>
-              <QrCode size={20} color="#2563EB" strokeWidth={1.75} />
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><QrCode size={20} color="#2563EB" strokeWidth={1.75} /></View>
               <ThemedText style={styles.menuText}>Scan QR</ThemedText>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Add expense" onPress={() => chooseAction("/new-expense")} style={styles.menuPill}>
-              <Receipt size={20} color="#2563EB" strokeWidth={1.75} />
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Receipt size={20} color="#2563EB" strokeWidth={1.75} /></View>
               <ThemedText style={styles.menuText}>Add expense</ThemedText>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Add allowance" onPress={() => chooseAction("/new-cycle")} style={styles.menuPill}>
-              <Wallet size={20} color="#2563EB" strokeWidth={1.75} />
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Wallet size={20} color="#2563EB" strokeWidth={1.75} /></View>
               <ThemedText style={styles.menuText}>Add allowance</ThemedText>
             </Pressable>
           </View>
@@ -159,7 +159,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           android_ripple={{ color: "rgba(18,48,107,0.12)", borderless: true }}
           style={({ pressed }) => [styles.scanButton, pressed && styles.scanButtonPressed]}
         >
-          <Plus size={28} color="#12306B" strokeWidth={1.75} />
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Plus size={28} color="#12306B" strokeWidth={1.75} /></View>
         </Pressable>
       </View>
     </View>
