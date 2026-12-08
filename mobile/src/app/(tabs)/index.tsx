@@ -258,7 +258,7 @@ export default function HomeScreen() {
                     title={item.merchant?.trim() || item.categoryName || "Expense"}
                     meta={`${item.categoryName} · ${paymentLabel(item.paymentMethod)} · ${formatDateWithPreference(item.date, preferences.dateFormat)}, ${formatTime(item.occurredAt)}`}
                     amount={`−${displayMoney(item.amountCentavos)}`}
-                    icon={{categoryIcon(item.categoryName, colors.inkSecondary)}}
+                    icon={categoryIcon(item.categoryName, colors.inkSecondary)}
                     onPress={item.source === "receipt" ? () => router.push({ pathname: "/receipt-details", params: { id: item.id } }) : undefined}
                   />
                 </EnterItem>
