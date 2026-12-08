@@ -22,6 +22,7 @@ import { addDays, diffDays, formatDate, isValidDate, manilaToday } from "@/domai
 import { cycleForDate, nextAllowanceDate } from "@/domain/allowance";
 import { parseMoney } from "@/domain/money";
 import type { Cycle, Frequency } from "@/domain/types";
+import { TOUCH_TARGET } from "@/theme/tokens";
 
 const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: "weekly", label: "Weekly" },
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 15 },
   amountInput: { minHeight: 58, fontFamily: "IBMPlexSans_700Bold", fontSize: 25 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  option: { minHeight: 44, borderWidth: 1, borderRadius: 8, paddingHorizontal: 13, justifyContent: "center" },
+  option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 8, paddingHorizontal: 13, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
   error: { padding: 12, borderRadius: 10, marginBottom: 14, gap: 10 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
