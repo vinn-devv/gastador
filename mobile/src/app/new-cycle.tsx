@@ -24,7 +24,7 @@ import { addDays, diffDays, formatDate, isValidDate, manilaToday } from "@/domai
 import { cycleForDate, nextAllowanceDate } from "@/domain/allowance";
 import { parseMoney } from "@/domain/money";
 import type { Cycle, Frequency } from "@/domain/types";
-import { TOUCH_TARGET } from "@/theme/tokens";
+import { TOUCH_TARGET, radius, space } from "@/theme/tokens";
 
 const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: "weekly", label: "Weekly" },
@@ -156,7 +156,7 @@ export default function NewCycleScreen() {
   return (
     <ScreenLayout title={mode === "edit_current" ? "Edit allowance" : "New allowance cycle"} subtitle={mode === "edit_current" ? "Update the current cycle without removing its expenses." : "Set up the next allowance period."} onBack={() => router.back()} stackScreen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
           <Group padding="lg">
           <Field label="Allowance amount (PHP)" value={allowance} onChangeText={setAllowance} placeholder="e.g. 3000" keyboardType="decimal-pad" style={[...fieldStyle, styles.amountInput]} />
 
@@ -210,15 +210,15 @@ export default function NewCycleScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 22, paddingTop: 10, paddingBottom: 24 },
-  field: { marginBottom: 19, gap: 8 },
+  content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xl },
+  field: { marginBottom: space.lg, gap: space.sm },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  input: { minHeight: 56, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 15 },
+  input: { minHeight: 56, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg, fontFamily: "IBMPlexSans_400Regular", fontSize: 16 },
   amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40 },
-  options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  option: { minHeight: TOUCH_TARGET, borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 16, justifyContent: "center" },
+  options: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  option: { minHeight: TOUCH_TARGET, borderWidth: 1.5, borderRadius: radius.full, paddingHorizontal: space.lg, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
-  error: { padding: 12, borderRadius: 10, marginBottom: 14, gap: 10 },
+  error: { padding: space.md, borderRadius: radius.sm, marginBottom: space.md, gap: space.sm },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
-  footer: { paddingHorizontal: 22, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
 });
