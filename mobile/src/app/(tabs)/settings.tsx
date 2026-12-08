@@ -59,7 +59,7 @@ function SettingIcon({ title }: { title: string }) {
                       : value.includes("help")
                         ? CircleHelp
                         : SlidersHorizontal;
-  return <Icon size={20} color={theme.muted} strokeWidth={1.75} />;
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icon size={20} color={theme.muted} strokeWidth={1.75} /></View>;
 }
 
 function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, disabled = false }: {
