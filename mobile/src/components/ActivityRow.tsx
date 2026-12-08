@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Animated, Pressable, View } from "react-native";
-import { space } from "@/theme/tokens";
+import { size, space } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { AppText } from "./AppText";
@@ -50,7 +50,7 @@ export function ActivityRow({
   const content = (
     <Animated.View
       style={{
-        minHeight: 72,
+        minHeight: size.activityRow,
         paddingHorizontal: space.lg,
         paddingVertical: space.md,
         flexDirection: "row",
@@ -63,9 +63,9 @@ export function ActivityRow({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
+          width: size.iconCircle,
+          height: size.iconCircle,
+          borderRadius: size.iconCircle / 2,
           backgroundColor: colors.surfaceMuted,
           alignItems: "center",
           justifyContent: "center",
