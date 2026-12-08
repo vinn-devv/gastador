@@ -5,6 +5,7 @@ export function useTheme() {
   const dark = scheme === "dark";
 
   return {
+    scheme,
     text: colors.ink,
     background: colors.canvas,
     backgroundElement: colors.surface,
