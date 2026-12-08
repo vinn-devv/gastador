@@ -85,7 +85,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
     <View pointerEvents="box-none" style={[styles.host, { height: NAV_HEIGHT + safeBottom }]}>
       {menuOpen ? (
         <>
-          <View pointerEvents="none" style={[styles.dimLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
+          <View pointerEvents="none" style={[styles.dimLayer, { top: -height + dockHeight, bottom: -dockHeight, backgroundColor: colors.scrim }]} />
           <Pressable accessibilityRole="button" accessibilityLabel="Close add expense menu" onPress={() => closeMenu()} style={[styles.dismissLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
           <View pointerEvents="box-none" style={[styles.menuStack, { bottom: insets.bottom + 104 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Scan QR" onPress={() => chooseAction("/scan")} style={[styles.menuPill, { backgroundColor: colors.surface }]}>
