@@ -28,6 +28,7 @@ function mapColors(tokens: TokenColors, darkMode: boolean) {
     accent: tokens.accent,
     orange: tokens.accent,
     onAccent: tokens.ink,
+    scrim: tokens.scrim,
   };
 }
 
