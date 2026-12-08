@@ -205,7 +205,7 @@ export default function HomeScreen() {
         <View style={styles.progressSection}>
           <View style={styles.progressHeading}>
             <AppText variant="bodyStrong">Spent so far</AppText>
-            <AppText variant="amount">{displayMoney(spent)}</AppText>
+            <AppText variant="amount" adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1}>{displayMoney(spent)}</AppText>
           </View>
           <View style={[styles.progressTrack, { backgroundColor: colors.track }]}>
             <View
