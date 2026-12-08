@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
-import { TOUCH_TARGET } from "@/theme/tokens";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
 import { Button } from "@/components/Button";
@@ -233,8 +232,6 @@ const styles = StyleSheet.create({
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
   optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 9, paddingHorizontal: 13, justifyContent: "center" },
-  optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
   muted: { color: "#68747D", fontSize: 12 },
   noteInput: { minHeight: 56, paddingTop: 14 },
   noteInputExpanded: { minHeight: 100, textAlignVertical: "top" },
