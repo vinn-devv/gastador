@@ -17,16 +17,21 @@ export function Group({ children, padding }: GroupProps) {
     <View
       style={{
         backgroundColor: colors.surface,
-        borderColor: colors.hairlineStrong,
         borderRadius: radius.md,
-        borderWidth: StyleSheet.hairlineWidth,
         overflow: "hidden",
         padding: padding ? space[padding] : 0,
       }}
     >
       {items.map((child, index) => (
         <View key={index}>
-          {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.hairline }]} /> : null}
+          {index > 0 ? (
+            <View
+              style={[
+                styles.divider,
+                { backgroundColor: colors.hairline },
+              ]}
+            />
+          ) : null}
           {child}
         </View>
       ))}
@@ -34,14 +39,24 @@ export function Group({ children, padding }: GroupProps) {
   );
 }
 
-export function Section({ title, children }: { title?: string; children: ReactNode }) {
+export function Section({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
   return (
     <View style={{ gap: space.sm }}>
       {title ? (
         <AppText
           variant="caption"
-          tone="secondary"
-          style={{ textTransform: "uppercase", letterSpacing: 0.8, paddingHorizontal: space.xs }}
+          tone="tertiary"
+          style={{
+            textTransform: "uppercase",
+            letterSpacing: 0.8,
+            paddingHorizontal: space.xs,
+          }}
           accessibilityRole="header"
         >
           {title}
