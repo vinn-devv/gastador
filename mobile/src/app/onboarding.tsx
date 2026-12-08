@@ -222,8 +222,7 @@ export default function OnboardingScreen() {
     let active = true;
     void getCycles(db).then((cycles) => {
       if (!active) return;
-      const today = manilaToday();
-      const current = cycles.find((cycle) => cycle.startDate <= today && today <= cycle.endDate) ?? null;
+      const current = cycles[0] ?? null;
       if (!current) return;
       setSavedCycle(current);
       setAllowanceSaved(true);
