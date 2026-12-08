@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   note: { fontFamily: "IBMPlexSans_400Regular", fontSize: typography.caption.fontSize, paddingVertical: space.sm },
   versionRow: { minHeight: NAV_HEIGHT, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xs },
   loading: { padding: space.xl },
-  modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
+  modalBackdrop: { flex: 1, justifyContent: "flex-end" },
   modalCard: { maxHeight: "88%", borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.xl, gap: space.sm },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   modalTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.heading.fontSize },
@@ -233,6 +233,6 @@ const styles = StyleSheet.create({
   modalActions: { flexDirection: "row", gap: space.sm },
   secondaryButton: { minHeight: TOUCH_TARGET, minWidth: 72, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   secondaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.label.fontSize },
-  primaryButton: { flex: 1, minHeight: 48, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  primaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
+  primaryButton: { flex: 1, minHeight: TOUCH_TARGET, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  primaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.label.fontSize },
 });
