@@ -48,6 +48,7 @@ export const type = {
 } satisfies Record<string, TextStyle>;
 
 export const NAV_HEIGHT = 64;
+export const TOUCH_TARGET = 48;
 
 export const light = {
   brand: "#12306B",
