@@ -124,7 +124,7 @@ export default function InsightsScreen() {
                 <AppText variant="body">Set up an allowance cycle to see your progress.</AppText>
                 <Pressable
                   onPress={() => router.push("/new-cycle")}
-                  style={[styles.action, { backgroundColor: theme.primary }]}
+                  style={[styles.action, { backgroundColor: theme.brand }]}
                   accessibilityRole="button"
                   accessibilityLabel="Set up allowance"
                 >
@@ -164,7 +164,7 @@ export default function InsightsScreen() {
                   <AppText variant="body" tone="secondary">Your category breakdown will appear after you record an expense.</AppText>
                   <Pressable
                     onPress={() => router.push("/new-expense")}
-                    style={[styles.action, { backgroundColor: theme.primary }]}
+                    style={[styles.action, { backgroundColor: theme.brand }]}
                     accessibilityRole="button"
                     accessibilityLabel="Add an expense"
                   >
@@ -181,8 +181,8 @@ export default function InsightsScreen() {
                           <AppText variant="bodyStrong" style={styles.categoryName}>{item.name}</AppText>
                           <AppText variant="amount" style={styles.categoryAmount}>{formatMoney(item.amount, currency)}</AppText>
                         </View>
-                        <View style={[styles.track, { backgroundColor: theme.sunken }]}>
-                          <View style={[styles.fill, { width: `${Math.max(0, Math.min(100, percent * 100))}%`, backgroundColor: theme.primary }]} />
+                        <View style={[styles.track, { backgroundColor: theme.track }]}>
+                          <View style={[styles.fill, { width: `${Math.max(0, Math.min(100, percent * 100))}%`, backgroundColor: theme.brand }]} />
                         </View>
                         <AppText variant="caption" tone="secondary">{formatPercent(item.amount, totalSpent)} of recorded spending</AppText>
                       </View>
