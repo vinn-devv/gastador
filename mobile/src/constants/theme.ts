@@ -1,8 +1,8 @@
 import "@/global.css";
 import { Platform } from "react-native";
-import { light as lightTokens, dark as darkTokens } from "@/theme/tokens";
+import { light as lightTokens, dark as darkTokens, type Colors as TokenColors } from "@/theme/tokens";
 
-function mapColors(tokens: typeof lightTokens, darkMode: boolean) {
+function mapColors(tokens: TokenColors, darkMode: boolean) {
   return {
     text: tokens.ink,
     background: tokens.canvas,
