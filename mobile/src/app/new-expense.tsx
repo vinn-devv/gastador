@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   fieldHeading: { gap: 3 },
   fieldHint: { color: "#68747D", fontFamily: "IBMPlexSans_400Regular", fontSize: 12 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
+  input: { minHeight: 56, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
   optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   muted: { color: "#68747D", fontSize: 12 },
   noteInput: { minHeight: 56, paddingTop: 14 },
@@ -238,6 +238,4 @@ const styles = StyleSheet.create({
   error: { padding: 12, borderRadius: 10, marginBottom: 14 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
   footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E8F0" },
-  saveButton: { minHeight: 56, borderRadius: 16, marginTop: 4, alignItems: "center", justifyContent: "center" },
-  saveButtonText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
 });
