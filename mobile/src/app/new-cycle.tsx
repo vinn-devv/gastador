@@ -158,20 +158,6 @@ export default function NewCycleScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
           <Group padding="lg">
-          {currentCycle ? (
-            <View style={styles.field}>
-              <ThemedText style={styles.label}>Allowance action</ThemedText>
-              <View style={styles.options}>
-                <Pressable onPress={() => chooseMode("edit_current")} style={[styles.option, { backgroundColor: mode === "edit_current" ? theme.primary : theme.surface, borderColor: mode === "edit_current" ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: mode === "edit_current" ? theme.onPrimary : theme.text }]}>Edit current cycle</ThemedText>
-                </Pressable>
-                <Pressable onPress={() => chooseMode("start_next")} style={[styles.option, { backgroundColor: mode === "start_next" ? theme.primary : theme.surface, borderColor: mode === "start_next" ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: mode === "start_next" ? theme.onPrimary : theme.text }]}>Start next cycle</ThemedText>
-                </Pressable>
-              </View>
-            </View>
-          ) : null}
-
           <Field label="Allowance amount (PHP)" value={allowance} onChangeText={setAllowance} placeholder="e.g. 3000" keyboardType="decimal-pad" style={[...fieldStyle, styles.amountInput]} />
 
           <View style={styles.field}>
