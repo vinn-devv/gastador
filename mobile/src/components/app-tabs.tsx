@@ -114,7 +114,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
                   focused={focused}
                   label={label}
                   accessibilityLabel={options?.tabBarAccessibilityLabel ?? label}
-                  icon={options?.tabBarIcon?.({ focused, color: focused ? "#2563EB" : "#64748B", size: 24 })}
+                  icon={options?.tabBarIcon?.({ focused, color: focused ? "#12306B" : "#64748B", size: 24 })}
                   onPress={() => {
                     const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                     if (!focused && !event.defaultPrevented) {
@@ -135,7 +135,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
                   focused={focused}
                   label={label}
                   accessibilityLabel={options?.tabBarAccessibilityLabel ?? label}
-                  icon={options?.tabBarIcon?.({ focused, color: focused ? "#2563EB" : "#9A9A9A", size: 24 })}
+                  icon={options?.tabBarIcon?.({ focused, color: focused ? "#12306B" : "#64748B", size: 24 })}
                   onPress={() => {
                     const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                     if (!focused && !event.defaultPrevented) {
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   dimLayer: { position: "absolute", left: 0, right: 0, backgroundColor: "rgba(30,30,30,0.35)", zIndex: 0 },
   dismissLayer: { position: "absolute", left: 0, right: 0, zIndex: 1 },
   menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: 12, zIndex: 4 },
-  menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 24, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
+  menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 24, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12 },
   menuText: { color: "#1E40AF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
   dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: NAV_HEIGHT, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
   barSurface: { width: "100%", backgroundColor: "#FFFFFF", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E7F0", overflow: "hidden" },
