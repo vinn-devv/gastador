@@ -155,7 +155,7 @@ export default function InsightsScreen() {
                 <AppText variant="caption" tone="tertiary" style={styles.sectionTitle}>THIS CYCLE</AppText>
                 <Group>
                   <Row label="Spent so far" value={displayMoney(cycleSummary.spentCentavos)} />
-                  <Row label="Money left" value={displayMoney(Math.max(0, cycleSummary.remainingCentavos))} />
+                  <Row label="Money left" value={displayMoney(cycleSummary.availableCentavos)} />
                   <Row label="Daily guide" value={cycleSummary.dailySafeLimitCentavos === null ? "—" : displayMoney(cycleSummary.dailySafeLimitCentavos)} />
                   <Row label="Transactions" value={String(cycleRange ? transactions.filter((item) => item.date >= cycleRange.startDate && item.date <= cycleRange.endDate).length : transactions.length)} />
                 </Group>
