@@ -169,7 +169,7 @@ export default function NewExpenseScreen() {
             </Pressable>
           </View>
 
-          <Group padding={16}>
+          <Group padding="lg">
           <View style={styles.amountArea}>
             <ThemedText style={[styles.amountLabel, { color: theme.text }]}>How much did you spend?</ThemedText>
             <View style={[styles.amountInputWrap, { borderColor: theme.line, backgroundColor: theme.surface }]}>
