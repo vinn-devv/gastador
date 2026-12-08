@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 22, paddingTop: 18, gap: 18 },
   section: { gap: 8 },
   sectionHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 13, letterSpacing: 0.65, paddingHorizontal: 4 },
-  card: { borderRadius: 24, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#C7D8EB", paddingHorizontal: 16, paddingVertical: 8 },
+  card: { borderRadius: 24, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#9DB9DA", paddingHorizontal: 16, paddingVertical: 8 },
   row: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.55 },
