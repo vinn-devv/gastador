@@ -188,7 +188,7 @@ export default function SettingsScreen() {
     </ScrollView>
 
     <Modal visible={methodsOpen} animationType="slide" transparent onRequestClose={() => setMethodsOpen(false)}>
-      <View style={styles.modalBackdrop}><View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+      <View style={[styles.modalBackdrop, { backgroundColor: theme.scrim }]}><View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
         <View style={styles.modalHeader}><ThemedText style={[styles.modalTitle, { color: theme.text }]}>Payment methods</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Close payment methods" onPress={() => setMethodsOpen(false)}><ThemedText style={[styles.modalClose, { color: theme.primary }]}>Done</ThemedText></Pressable></View>
         <ThemedText style={[styles.note, { color: theme.textSecondary }]}>Built-in methods: Cash, GCash, Maya, Bank and Other. Add your own below.</ThemedText>
         {methods.map((item) => <View key={item.id} style={styles.categoryItem}>
