@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
 import { TOUCH_TARGET } from "@/theme/tokens";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
+import { Button } from "@/components/Button";
+import { Field } from "@/components/Field";
 import { Chip } from "@/components/Chip";
 import { useAppAlert } from "@/components/app-alert";
 
@@ -175,10 +177,7 @@ export default function NewExpenseScreen() {
             {!!liveFundsMessage && <ThemedText accessibilityLiveRegion="polite" style={styles.fundsError}>{liveFundsMessage}</ThemedText>}
           </View>
 
-          <View style={styles.field}>
-            <ThemedText style={[styles.label, { color: theme.text }]}>What was it for?</ThemedText>
-            <TextInput value={merchant} onChangeText={setMerchant} placeholder="e.g. Lunch, Jeepney fare" placeholderTextColor={theme.muted} accessibilityLabel="Merchant or expense description" style={fieldStyle} />
-          </View>
+          <Field label="What was it for?" value={merchant} onChangeText={setMerchant} placeholder="e.g. Lunch, Jeepney fare" style={fieldStyle} />
 
           <View style={styles.field}>
             <View style={styles.fieldHeading}><ThemedText style={[styles.label, { color: theme.text }]}>Category</ThemedText><ThemedText style={styles.fieldHint}>Choose the closest match.</ThemedText></View>
@@ -202,10 +201,7 @@ export default function NewExpenseScreen() {
             </View>
           </View>
 
-          <View style={styles.field}>
-            <ThemedText style={[styles.label, { color: theme.text }]}>Note (optional)</ThemedText>
-            <TextInput value={description} onChangeText={setDescription} placeholder="Add a short note" placeholderTextColor={theme.muted} accessibilityLabel="Optional expense note" onFocus={() => setNoteFocused(true)} onBlur={() => setNoteFocused(false)} style={[...fieldStyle, styles.noteInput, noteFocused && styles.noteInputExpanded]} />
-          </View>
+          <Field label="Note (optional)" value={description} onChangeText={setDescription} placeholder="Add a short note" onFocus={() => setNoteFocused(true)} onBlur={() => setNoteFocused(false)} style={[...fieldStyle, styles.noteInput, noteFocused && styles.noteInputExpanded]} />
 
           {!!error && <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}><ThemedText style={[styles.errorText, { color: theme.danger }]}>{error}</ThemedText></View>}
 
@@ -213,9 +209,7 @@ export default function NewExpenseScreen() {
         </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
-        <Pressable onPress={() => void save()} disabled={saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} accessibilityRole="button" accessibilityLabel="Save expense" style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday() ? 0.55 : 1 }]}>
-          {saving ? <ActivityIndicator color="#FFFFFF" /> : <ThemedText style={styles.saveButtonText}>Save expense</ThemedText>}
-        </Pressable>
+        <Button label="Save expense" onPress={() => void save()} disabled={loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} loading={saving} />
       </View>
       </KeyboardAvoidingView>
     </ScreenLayout>
