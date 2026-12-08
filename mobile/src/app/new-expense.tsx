@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
-import { radius, space } from "@/theme/tokens";
+import { radius, size, space, type as typography } from "@/theme/tokens";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
 import { Button } from "@/components/Button";
@@ -220,23 +220,23 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   sheet: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 24 },
-  availableCaption: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13, marginBottom: 16 },
-  amountArea: { paddingVertical: 4, marginBottom: 18, gap: 8 },
-  amountLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  amountInputWrap: { minHeight: 72, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10 },
+  availableCaption: { fontFamily: "IBMPlexSans_500Medium", fontSize: typography.caption.fontSize, marginBottom: space.lg },
+  amountArea: { paddingVertical: space.xs, marginBottom: space.lg, gap: space.sm },
+  amountLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: typography.label.fontSize },
+  amountInputWrap: { minHeight: size.heroInput, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: space.lg, flexDirection: "row", alignItems: "center", gap: space.sm },
   currencyPrefix: { fontFamily: "IBMPlexSans_700Bold", fontSize: 24 },
-  amountInput: { flex: 1, minWidth: 0, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40, paddingVertical: 8 },
+  amountInput: { flex: 1, minWidth: 0, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: typography.amountHero.fontSize, paddingVertical: space.sm },
   fundsError: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
   field: { marginBottom: 18, gap: 8 },
   fieldHeading: { gap: 3 },
   fieldHint: { fontFamily: "IBMPlexSans_400Regular", fontSize: 12 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  input: { minHeight: 56, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
-  optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  muted: { fontSize: 12 },
-  noteInput: { minHeight: 56, paddingTop: 14 },
-  noteInputExpanded: { minHeight: 100, textAlignVertical: "top" },
-  error: { padding: 12, borderRadius: 10, marginBottom: 14 },
+  input: { minHeight: size.field, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg, fontFamily: "IBMPlexSans_400Regular", fontSize: typography.body.fontSize },
+  optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  muted: { fontSize: typography.caption.fontSize },
+  noteInput: { minHeight: size.field, paddingTop: space.md },
+  noteInputExpanded: { minHeight: space.xxxl * 2, textAlignVertical: "top" },
+  error: { padding: space.md, borderRadius: radius.sm, marginBottom: space.md },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
   footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
 });
