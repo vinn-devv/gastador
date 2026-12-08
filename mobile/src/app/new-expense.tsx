@@ -8,6 +8,7 @@ import { SHEET_GAP } from "@/constants/layout";
 import { TOUCH_TARGET } from "@/theme/tokens";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
+import { Chip } from "@/components/Chip";
 import { useAppAlert } from "@/components/app-alert";
 
 import { ThemedText } from "@/components/themed-text";
@@ -185,9 +186,7 @@ export default function NewExpenseScreen() {
               <View style={styles.optionGrid}>
                 {categories.map((category) => {
                   const selected = categoryId === category.id;
-                  return <Pressable key={category.id} onPress={() => setCategoryId(category.id)} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={category.name} style={[styles.option, { backgroundColor: selected ? theme.primarySoft : theme.surface, borderColor: selected ? theme.primary : theme.line }]}>
-                    <ThemedText style={[styles.optionText, { color: selected ? theme.primary : theme.text }]}>{category.name}</ThemedText>
-                  </Pressable>;
+                  return <Chip key={category.id} label={category.name} selected={selected} onPress={() => setCategoryId(category.id)} />;
                 })}
               </View>
             )}
@@ -198,9 +197,7 @@ export default function NewExpenseScreen() {
             <View style={styles.optionGrid}>
               {[...PAYMENT_METHODS, ...customMethods.map((method) => ({ value: ("custom:" + method.id) as PaymentMethod, label: method.name }))].map((method) => {
                 const selected = paymentMethod === method.value;
-                return <Pressable key={method.value} onPress={() => setPaymentMethod(method.value)} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={method.label} style={[styles.option, { backgroundColor: selected ? theme.primarySoft : theme.surface, borderColor: selected ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: selected ? theme.primary : theme.text }]}>{method.label}</ThemedText>
-                </Pressable>;
+                return <Chip key={method.value} label={method.label} selected={selected} onPress={() => setPaymentMethod(method.value)} />;
               })}
             </View>
           </View>
@@ -239,7 +236,7 @@ const styles = StyleSheet.create({
   field: { marginBottom: 18, gap: 8 },
   fieldHeading: { gap: 3 },
   fieldHint: { color: "#68747D", fontFamily: "IBMPlexSans_400Regular", fontSize: 12 },
-  label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
+  label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
   optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 9, paddingHorizontal: 13, justifyContent: "center" },
