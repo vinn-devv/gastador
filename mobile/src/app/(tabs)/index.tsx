@@ -1,8 +1,8 @@
-import { useCallback, useState, type ComponentProps } from "react";
+import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { Bus, BookOpen, Ellipsis, Receipt, UserRound, UtensilsCrossed } from "lucide-react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
@@ -34,16 +34,20 @@ type Dashboard = {
   endDate: string;
 };
 
-type WalletSymbolName = ComponentProps<typeof SymbolView>["name"];
-
-function categoryIcon(category: string): WalletSymbolName {
+function categoryIcon(category: string, color: string) {
   const value = category.toLowerCase();
-  if (value.includes("food")) return { ios: "fork.knife", android: "restaurant", web: "restaurant" };
-  if (value.includes("transport")) return { ios: "bus", android: "directions_bus", web: "directions_bus" };
-  if (value.includes("school")) return { ios: "book", android: "school", web: "school" };
-  if (value.includes("bill")) return { ios: "receipt", android: "receipt_long", web: "receipt_long" };
-  if (value.includes("personal")) return { ios: "person", android: "person", web: "person" };
-  return { ios: "ellipsis", android: "more_horiz", web: "more_horiz" };
+  const Icon = value.includes("food")
+    ? UtensilsCrossed
+    : value.includes("transport")
+      ? Bus
+      : value.includes("school")
+        ? BookOpen
+        : value.includes("bill")
+          ? Receipt
+          : value.includes("personal")
+            ? UserRound
+            : Ellipsis;
+  return <Icon size={20} color={color} strokeWidth={1.75} />;
 }
 
 function paymentLabel(value: string) {
@@ -248,7 +252,7 @@ export default function HomeScreen() {
                     title={item.merchant?.trim() || item.categoryName || "Expense"}
                     meta={`${item.categoryName} · ${paymentLabel(item.paymentMethod)} · ${formatDateWithPreference(item.date, preferences.dateFormat)}, ${formatTime(item.occurredAt)}`}
                     amount={`−${displayMoney(item.amountCentavos)}`}
-                    icon={<SymbolView name={categoryIcon(item.categoryName)} tintColor={colors.inkSecondary} size={20} />}
+                    icon={{categoryIcon(item.categoryName, colors.inkSecondary)}}
                     onPress={item.source === "receipt" ? () => router.push({ pathname: "/receipt-details", params: { id: item.id } }) : undefined}
                   />
                 </EnterItem>
