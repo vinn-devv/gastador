@@ -216,9 +216,9 @@ const styles = StyleSheet.create({
   input: { minHeight: 56, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 15 },
   amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 8, paddingHorizontal: 13, justifyContent: "center" },
+  option: { minHeight: TOUCH_TARGET, borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 16, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
   error: { padding: 12, borderRadius: 10, marginBottom: 14, gap: 10 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
-  footer: { paddingHorizontal: 22, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E8F0" },
+  footer: { paddingHorizontal: 22, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
 });
