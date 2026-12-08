@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { ChevronRight } from "lucide-react-native";
+import { SymbolView } from "expo-symbols";
 import { ThemedText } from "@/components/themed-text";
 import { formatDateWithPreference, isValidDate, toLocalDateString, type DateDisplayFormat } from "@/domain/dates";
 import { useTheme } from "@/hooks/use-theme";
@@ -76,7 +76,7 @@ export function DateField({ label, value, onChange, maximumDate, minimumDate, er
             <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.rowLabel, { color: theme.text }]}>{label}</ThemedText>
             <View style={styles.rowTrailing}>
               <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.valueText, { color: theme.text }]}>{formatDateWithPreference(value, dateFormat)}</ThemedText>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><ChevronRight size={18} color={theme.muted} strokeWidth={1.75} /></View>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><SymbolView name={{ ios: "chevron.right", android: "chevron_right", web: "chevron_right" }} size={18} tintColor={theme.muted} /></View>
             </View>
           </>
         ) : (
