@@ -21,7 +21,7 @@ export function Row({ label, hint, value, icon, right, chevron, onPress }: Props
   const content = (
     <View
       style={{
-        minHeight: 56,
+        minHeight: space.xxxl + space.sm,
         paddingHorizontal: space.lg,
         paddingVertical: space.md,
         flexDirection: "row",
@@ -29,7 +29,7 @@ export function Row({ label, hint, value, icon, right, chevron, onPress }: Props
         gap: space.md,
       }}
     >
-      {icon}
+      {icon ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{icon}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <AppText variant="bodyStrong">{label}</AppText>
         {hint ? <AppText variant="caption" tone="tertiary">{hint}</AppText> : null}
