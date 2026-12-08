@@ -25,7 +25,7 @@ import { formatMoneyWithPreferences } from "@/domain/money";
 import { formatPercent } from "@/domain/format-percent";
 import { DEFAULT_PREFERENCES, type AppSettings } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
-import { radius, space } from "@/theme/tokens";
+import { radius, size, space } from "@/theme/tokens";
 import { useAppAlert } from "@/components/app-alert";
 
 type Dashboard = {
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   hero: { borderRadius: radius.lg, padding: space.xl, gap: space.sm },
   header: { gap: space.xs, marginBottom: space.md },
   heroActions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.sm },
-  heroAction: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md },
+  heroAction: { minHeight: size.touch, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md },
   progressSection: { gap: space.sm },
   progressHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.sm },
   progressTrack: { height: space.sm, borderRadius: radius.full, overflow: "hidden" },
@@ -285,6 +285,6 @@ const styles = StyleSheet.create({
   dailyGuide: { alignItems: "flex-end", gap: space.xs },
   section: { gap: space.sm },
   sectionHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  seeAll: { minHeight: 48, justifyContent: "center", paddingHorizontal: space.sm },
+  seeAll: { minHeight: size.touch, justifyContent: "center", paddingHorizontal: space.sm },
   emptyState: { justifyContent: "center", gap: space.sm },
 });
