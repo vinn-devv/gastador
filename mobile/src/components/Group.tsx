@@ -45,6 +45,7 @@ export function Section({
 }: {
   title?: string;
   children: ReactNode;
+  delay?: number;
 }) {
   return (
     <View style={{ gap: space.sm }}>
