@@ -6,7 +6,7 @@ import { useFonts } from "@expo-google-fonts/nunito";
 import { Image as NativeImage, View } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { DB_NAME, initializeDatabase } from "@/data/database";
-import { getSettings, saveSettings } from "@/data/repository";
+import { getSettings } from "@/data/repository";
 import { IntroOverlay } from "@/components/intro-overlay";
 import { AppAlertProvider } from "@/components/app-alert";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -22,13 +22,6 @@ function AppNavigator() {
       const settings = await getSettings(db);
       if (settings.hasOnboarded || settings.onboardingCompleted) return;
 
-      const cycles = await db.getFirstAsync<{ count: number }>(
-        "SELECT COUNT(*) AS count FROM cycles",
-      );
-      if ((cycles?.count ?? 0) > 0) {
-        await saveSettings(db, { ...settings, hasOnboarded: true, onboardingCompleted: true });
-        return;
-      }
       const coinAsset = NativeImage.resolveAssetSource(require("@/assets/images/peso-coin.png"));
       if (coinAsset?.uri) {
         try {
