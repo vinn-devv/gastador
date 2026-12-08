@@ -59,6 +59,7 @@ import { formatDateWithPreference, formatTime, manilaToday } from "@/domain/date
 import { formatMoneyWithPreferences } from "@/domain/money";
 import { DEFAULT_PREFERENCES, type AppSettings } from "@/domain/types";
 import { SHEET_GAP } from "@/constants/layout";
+import { TOUCH_TARGET } from "@/theme/tokens";
 
 type Dashboard = {
   summary: CycleSummary;
@@ -915,8 +916,8 @@ const styles = StyleSheet.create({
   },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 10 },
   notificationButton: {
-    width: 38,
-    height: 38,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
     borderRadius: 19,
     backgroundColor: "#EAF3FF",
     alignItems: "center",
@@ -953,7 +954,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 2,
   },
-  addMoneyButton: { width: 42, height: 42, flexShrink: 0, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 0, marginRight: 0 },
+  addMoneyButton: { width: TOUCH_TARGET, height: TOUCH_TARGET, flexShrink: 0, borderRadius: 21, backgroundColor: "#EAF3FF", alignItems: "center", justifyContent: "center", marginTop: 0, marginRight: 0 },
   balanceAmount: {
     color: "#FFFFFF",
     textAlign: "center",
@@ -1170,7 +1171,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 17,
   },
-  seeAllLink: { minHeight: 36, justifyContent: "center", paddingHorizontal: 4 },
+  seeAllLink: { minHeight: TOUCH_TARGET, justifyContent: "center", minHeight: 36, justifyContent: "center", paddingHorizontal: 4 },
   seeAllText: { color: "#2563EB", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   sectionTitle: {
     color: "#202A35",
