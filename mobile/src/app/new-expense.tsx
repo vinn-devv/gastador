@@ -14,8 +14,8 @@ import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { createTransaction, getAllTransactions, getCategories, getCycles, getCustomPaymentMethods, getSettings, getIncomeEntries, InsufficientFundsError } from "@/data/repository";
 import { findDuplicate } from "@/domain/duplicates";
-import { expensesInCycle, cycleForDate } from "@/domain/allowance";
-import { remainingCentavos, validateExpense } from "@/domain/spending-limit";
+import { availableToSpendCentavos, cycleForDate } from "@/domain/allowance";
+import { validateExpense } from "@/domain/spending-limit";
 import { manilaToday, isValidDate } from "@/domain/dates";
 import { formatMoneyWithPreferences, parseMoney } from "@/domain/money";
 import { DEFAULT_PREFERENCES, PAYMENT_METHODS, type Category, type Cycle, type IncomeEntry, type PaymentMethod, type Transaction, type SettingsPreferences } from "@/domain/types";
@@ -81,7 +81,7 @@ export default function NewExpenseScreen() {
   const displayMoney = (amount: number) => formatMoneyWithPreferences(amount, currency, displayPreferences);
   const selectedCycle = cycleForDate(cycles, date);
   const selectedCycleRemaining = selectedCycle
-    ? remainingCentavos(selectedCycle, expensesInCycle(selectedCycle, transactions), incomeEntries.reduce((sum, item) => item.date >= selectedCycle.startDate && item.date <= selectedCycle.endDate ? sum + item.amountCentavos : sum, 0))
+    ? availableToSpendCentavos(selectedCycle, transactions, incomeEntries)
     : null;
   const parsedAmount = parseMoney(amount);
   const amountIsInvalid = parsedAmount === null || parsedAmount <= 0;
