@@ -184,7 +184,7 @@ export default function InsightsScreen() {
                       <View key={item.id} style={styles.category}>
                         <View style={styles.categoryTop}>
                           <AppText variant="bodyStrong" style={styles.categoryName}>{item.name}</AppText>
-                          <AppText variant="amount" style={styles.categoryAmount}>{displayMoney(item.amount)}</AppText>
+                          <AppText variant="amount" adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} style={styles.categoryAmount}>{displayMoney(item.amount)}</AppText>
                         </View>
                         <View style={[styles.track, { backgroundColor: theme.track }]}>
                           <View style={[styles.fill, { width: `${Math.max(0, Math.min(100, percent * 100))}%`, backgroundColor: theme.brand }]} />
