@@ -7,6 +7,7 @@ import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
 import { ProgressRing } from "@/components/ProgressRing";
 import { AppText } from "@/components/AppText";
+import { Row } from "@/components/Row";
 import { navBarSpace } from "@/constants/layout";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme as useAppTheme } from "@/theme/useTheme";
@@ -137,22 +138,10 @@ export default function InsightsScreen() {
               <View style={styles.section}>
                 <AppText variant="caption" tone="tertiary" style={styles.sectionTitle}>THIS CYCLE</AppText>
                 <Group>
-                  <View style={styles.statRow}>
-                    <AppText variant="body">Spent so far</AppText>
-                    <AppText variant="amount">{formatMoney(cycleSummary.spentCentavos, currency)}</AppText>
-                  </View>
-                  <View style={styles.statRow}>
-                    <AppText variant="body">Money left</AppText>
-                    <AppText variant="amount">{formatMoney(Math.max(0, cycleSummary.remainingCentavos), currency)}</AppText>
-                  </View>
-                  <View style={styles.statRow}>
-                    <AppText variant="body">Daily guide</AppText>
-                    <AppText variant="amount">{cycleSummary.dailySafeLimitCentavos === null ? "—" : formatMoney(cycleSummary.dailySafeLimitCentavos, currency)}</AppText>
-                  </View>
-                  <View style={styles.statRow}>
-                    <AppText variant="body">Transactions</AppText>
-                    <AppText variant="amount">{String(transactions.length)}</AppText>
-                  </View>
+                  <Row label="Spent so far" value={formatMoney(cycleSummary.spentCentavos, currency)} />
+                  <Row label="Money left" value={formatMoney(Math.max(0, cycleSummary.remainingCentavos), currency)} />
+                  <Row label="Daily guide" value={cycleSummary.dailySafeLimitCentavos === null ? "—" : formatMoney(cycleSummary.dailySafeLimitCentavos, currency)} />
+                  <Row label="Transactions" value={String(transactions.length)} />
                 </Group>
               </View>
             ) : null}
@@ -205,7 +194,6 @@ const styles = StyleSheet.create({
   ringCenter: { alignItems: "center", justifyContent: "center", gap: 4 },
   section: { gap: 10 },
   sectionTitle: { letterSpacing: 0.8, paddingHorizontal: 4 },
-  statRow: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   category: { paddingVertical: 14, gap: 8 },
   categoryTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   categoryName: { flex: 1 },
