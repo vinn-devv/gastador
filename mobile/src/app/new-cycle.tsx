@@ -176,11 +176,11 @@ export default function NewCycleScreen() {
                   <ThemedText style={styles.label}>Current cycle starts on</ThemedText>
                   <ThemedText type="small" themeColor="muted">{formatDate(currentCycle.startDate)}</ThemedText>
                 </View>
-              : <DateField label="Allowance starts on" value={startDate} onChange={changeStart} />}
+              : <DateField row label="Allowance starts on" value={startDate} onChange={changeStart} />}
           </View>
 
           <View style={styles.field}>
-            <DateField label="Next allowance arrives" value={nextDate} onChange={(value) => { setNextDate(value); setDateError(""); }} minimumDate={isValidDate(startDate) ? addDays(startDate, 1) : undefined} error={dateError} />
+            <DateField row label="Next allowance arrives" value={nextDate} onChange={(value) => { setNextDate(value); setDateError(""); }} minimumDate={isValidDate(startDate) ? addDays(startDate, 1) : undefined} error={dateError} />
             <ThemedText type="small" themeColor="muted">{frequency === "custom" ? "Choose your own next allowance date." : "This date is suggested from your allowance frequency."} Your cycle ends the day before.</ThemedText>
           </View>
 
