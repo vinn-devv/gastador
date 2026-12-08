@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DateField } from "@/components/date-field";
 import { ScreenLayout } from "@/components/screen-layout";
+import { Group } from "@/components/Group";
 import { useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import {
@@ -153,6 +154,7 @@ export default function NewCycleScreen() {
     <ScreenLayout title={mode === "edit_current" ? "Edit allowance" : "New allowance cycle"} subtitle={mode === "edit_current" ? "Update the current cycle without removing its expenses." : "Set up the next allowance period."} onBack={() => router.back()} stackScreen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
+          <Group padding={16}>
           {currentCycle ? (
             <View style={styles.field}>
               <ThemedText style={styles.label}>Allowance action</ThemedText>
@@ -221,6 +223,7 @@ export default function NewCycleScreen() {
           <Pressable onPress={() => void save()} disabled={saving} style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving ? 0.55 : 1 }]}>
             <ThemedText style={[styles.saveText, { color: theme.onPrimary }]}>{saving ? "Saving…" : mode === "edit_current" ? "Update allowance" : "Save allowance cycle"}</ThemedText>
           </Pressable>
+          </Group>
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenLayout>
