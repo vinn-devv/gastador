@@ -8,6 +8,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { createCustomPaymentMethod, deleteCustomPaymentMethod, getCategories, getCustomPaymentMethods, renameCustomPaymentMethod } from "@/data/repository";
 import Constants from "expo-constants";
 import { ScreenLayout } from "@/components/screen-layout";
+import { Group } from "@/components/Group";
 import { useAppAlert } from "@/components/app-alert";
 import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
@@ -32,7 +33,7 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
 function Section({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
   return <Reanimated.View entering={FadeInDown.duration(320).delay(delay)} style={styles.section}>
     <ThemedText style={styles.sectionHeading}>{title.toUpperCase()}</ThemedText>
-    <View style={styles.card}>{children}</View>
+    <Group padding={12}>{children}</Group>
   </Reanimated.View>;
 }
 
@@ -180,7 +181,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 22, paddingTop: 18, gap: 18 },
   section: { gap: 8 },
   sectionHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 13, letterSpacing: 0.65, paddingHorizontal: 4 },
-  card: { borderRadius: 24, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#9DB9DA", paddingHorizontal: 16, paddingVertical: 8 },
   row: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.55 },
