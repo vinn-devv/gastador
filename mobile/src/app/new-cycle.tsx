@@ -158,7 +158,7 @@ export default function NewCycleScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
           <Group padding="lg">
-          <Field label="Allowance amount (PHP)" value={allowance} onChangeText={setAllowance} placeholder="e.g. 3000" keyboardType="decimal-pad" style={[...fieldStyle, styles.amountInput]} />
+          <Field label="Allowance amount (PHP)" value={allowance} onChangeText={setAllowance} placeholder="e.g. 3000" keyboardType="decimal-pad" maxFontSizeMultiplier={1.2} style={[...fieldStyle, styles.amountInput]} />
 
           <View style={styles.field}>
             <ThemedText style={styles.label}>How often do you receive it?</ThemedText>
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   field: { marginBottom: space.lg, gap: space.sm },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   input: { minHeight: 56, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg, fontFamily: "IBMPlexSans_400Regular", fontSize: 16 },
-  amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40 },
+  amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 32 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   option: { minHeight: TOUCH_TARGET, borderWidth: 1.5, borderRadius: radius.full, paddingHorizontal: space.lg, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
