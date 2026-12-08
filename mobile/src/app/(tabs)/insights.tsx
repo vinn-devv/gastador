@@ -9,7 +9,7 @@ import { ProgressRing } from "@/components/ProgressRing";
 import { AppText } from "@/components/AppText";
 import { navBarSpace } from "@/constants/layout";
 import { ThemedText } from "@/components/themed-text";
-import { useTheme } from "@/hooks/use-theme";
+import { useTheme as useAppTheme } from "@/theme/useTheme";
 import {
   getAllTransactions,
   getIncomeEntries,
@@ -26,7 +26,7 @@ import type { Category, CurrencyCode, Transaction } from "@/domain/types";
 export default function InsightsScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
-  const theme = useTheme();
+  const { colors: theme } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -110,8 +110,8 @@ export default function InsightsScreen() {
               <View style={styles.ringSection}>
                 <ProgressRing
                   progress={progress}
-                  trackColor={theme.sunken}
-                  color={theme.accent ?? theme.primary}
+                  trackColor={theme.track}
+                  color={theme.accent ?? theme.brand}
                 >
                   <View style={styles.ringCenter}>
                     <AppText variant="title">{formatPercent(cycleSummary.spentCentavos, spendable)}</AppText>
