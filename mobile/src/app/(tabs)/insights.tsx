@@ -135,7 +135,7 @@ export default function InsightsScreen() {
                 This allowance cycle
               </ThemedText>
               <Group padding={16}>
-                <View style={styles.cyclePanel}>
+                <View>
                 <View style={styles.cycleRow}>
                   <ThemedText type="small" themeColor="muted">
                     Spent so far
@@ -282,13 +282,6 @@ const styles = StyleSheet.create({
     fontFamily: "IBMPlexSans_600SemiBold",
     fontSize: 18,
     marginBottom: 12,
-  },
-  cyclePanel: {
-    borderWidth: 1,
-    borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingTop: 18,
-    paddingBottom: 14,
   },
   cycleRow: {
     minHeight: 48,
