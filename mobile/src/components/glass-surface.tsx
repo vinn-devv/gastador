@@ -23,7 +23,7 @@ export function GlassSurface({
   style,
   children,
 }: Props) {
-  const overlay = fill ?? 0.96;
+  const overlay = fill ?? 0.08;
 
   const details = (
     <>
@@ -65,8 +65,8 @@ export function GlassSurface({
     {
       borderRadius: radius,
       borderWidth: 1,
-      borderColor: "#C7D8EB",
-      backgroundColor: "#FFFFFF",
+      borderColor: "#9DB9DA",
+      backgroundColor: "#EAF3FF",
       overflow: "hidden",
     },
     style,
