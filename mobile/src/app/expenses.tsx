@@ -28,6 +28,7 @@ import {
   type SettingsPreferences,
 } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
+import { radius, space } from "@/theme/tokens";
 
 function categoryIcon(category: string, color: string) {
   const value = category.toLowerCase();
@@ -245,22 +246,22 @@ export default function ActivityScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 24, paddingTop: 16, gap: 24 },
+  content: { paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.xl },
   search: {
     minHeight: 56,
     borderWidth: 1.5,
-    borderRadius: 16,
-    paddingHorizontal: 16,
+    borderRadius: radius.md,
+    paddingHorizontal: space.lg,
     fontSize: 16,
-    marginBottom: 4,
+    marginBottom: space.xs,
   },
   summary: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 8,
+    gap: space.sm,
+    paddingVertical: space.sm,
   },
-  empty: { paddingVertical: 32, alignItems: "center", gap: 8 },
-  addExpense: { minHeight: 56, paddingHorizontal: 24, borderRadius: 16, alignItems: "center", justifyContent: "center", marginTop: 12 },
+  empty: { paddingVertical: space.xxl, alignItems: "center", gap: space.sm },
+  addExpense: { minHeight: 56, paddingHorizontal: space.xl, borderRadius: radius.md, alignItems: "center", justifyContent: "center", marginTop: space.sm },
 });
