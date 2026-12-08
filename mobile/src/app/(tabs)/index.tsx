@@ -123,7 +123,7 @@ export default function HomeScreen() {
   const displayHeroMoney = (amount: number) =>
     formatMoneyWithPreferences(amount, currency, { ...preferences, showDecimals: false });
   const summary = dashboard?.summary;
-  const remaining = Math.max(0, summary?.remainingCentavos ?? 0);
+  const remaining = summary?.availableCentavos ?? 0;
   const spent = summary?.spentCentavos ?? 0;
   const spendable = summary?.spendableCentavos ?? 0;
   const spentRatio = spendable > 0 ? Math.min(1, Math.max(0, spent / spendable)) : 0;
