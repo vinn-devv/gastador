@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { CalendarDays, ChevronRight, CircleHelp, CreditCard, DollarSign, HardDrive, Hash, Info, Lock, Moon, SlidersHorizontal, Tag, Trash2, Type } from "lucide-react-native";
