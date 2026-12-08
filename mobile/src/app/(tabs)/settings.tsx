@@ -7,7 +7,8 @@ import { useSQLiteContext } from "expo-sqlite";
 import { createCustomPaymentMethod, deleteCustomPaymentMethod, getCategories, getCustomPaymentMethods, renameCustomPaymentMethod } from "@/data/repository";
 import Constants from "expo-constants";
 import { ScreenLayout } from "@/components/screen-layout";
-import { Group } from "@/components/Group";
+import { Group, Section } from "@/components/Group";
+import { AppText } from "@/components/AppText";
 import { useAppAlert } from "@/components/app-alert";
 import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
@@ -30,12 +31,6 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
   { code: "EUR", label: "EUR · €" }, { code: "SGD", label: "SGD · $" },
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode; delay?: number }) {
-  return <View style={styles.section}>
-    <ThemedText style={styles.sectionHeading}>{title.toUpperCase()}</ThemedText>
-    <Group>{children}</Group>
-  </View>;
-}
 
 function SettingIcon({ title }: { title: string }) {
   const value = title.toLowerCase();
@@ -74,13 +69,13 @@ function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, d
     <View style={styles.rowText}>
       <View style={styles.rowTitleLine}>
         <SettingIcon title={title} />
-        <ThemedText style={[styles.rowTitle, danger && styles.dangerText]}>{title}</ThemedText>
+        <AppText variant="bodyStrong" style={danger ? styles.dangerText : undefined}>{title}</AppText>
       </View>
-      {subtitle ? <ThemedText style={styles.rowSubtitle}>{subtitle}</ThemedText> : null}
+      {subtitle ? <AppText variant="caption" tone="secondary">{subtitle}</AppText> : null}
     </View>
     {toggle ? <Switch value={toggle.value} onValueChange={toggle.onChange} trackColor={{ false: "#CBD5E1", true: "#93BDFB" }} thumbColor={toggle.value ? "#2563EB" : "#FFFFFF"} /> :
       <View style={styles.trailing}>
-        {value ? <ThemedText style={styles.rowValue}>{value}</ThemedText> : null}
+        {value ? <AppText variant="amount" tone="secondary">{value}</AppText> : null}
         {onPress ? <ChevronRight size={18} color="#94A3B8" strokeWidth={1.75} /> : null}
       </View>}
   </>;
