@@ -39,6 +39,7 @@ import Reanimated, {
 import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { ThemedText } from "@/components/themed-text";
+import { Group } from "@/components/Group";
 import { useAppAlert } from "@/components/app-alert";
 import {
   consumeCycleReviewNotice,
@@ -698,7 +699,8 @@ export default function HomeScreen() {
                         </Pressable>
                       </View>
                     ) : (
-                      <View style={styles.transactionList}>
+                      <Group>
+                        <View style={styles.transactionList}>
                         {transactions.map((item, index) => (
                           <StaggeredRow key={item.id} index={index}>
                             <Pressable
@@ -739,7 +741,8 @@ export default function HomeScreen() {
                             </Pressable>
                           </StaggeredRow>
                         ))}
-                      </View>
+                        </View>
+                      </Group>
                     )}
                   </>
                 ) : (
