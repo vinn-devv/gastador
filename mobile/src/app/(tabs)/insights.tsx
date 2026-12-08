@@ -11,7 +11,7 @@ import { Row } from "@/components/Row";
 import { navBarSpace } from "@/constants/layout";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme as useAppTheme } from "@/theme/useTheme";
-import { radius, space } from "@/theme/tokens";
+import { radius, size, space } from "@/theme/tokens";
 import {
   getAllTransactions,
   getIncomeEntries,
@@ -217,5 +217,5 @@ const styles = StyleSheet.create({
   track: { height: space.sm, borderRadius: radius.full, overflow: "hidden" },
   fill: { height: "100%", borderRadius: radius.full },
   emptyCycle: { gap: space.sm, paddingVertical: space.sm },
-  action: { minHeight: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center", paddingHorizontal: space.lg },
+  action: { minHeight: size.button, borderRadius: radius.md, alignItems: "center", justifyContent: "center", paddingHorizontal: space.lg },
 });
