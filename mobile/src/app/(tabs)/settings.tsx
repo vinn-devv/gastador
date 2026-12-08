@@ -14,7 +14,7 @@ import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
 import { useSettings } from "@/hooks/use-settings";
 import type { CustomPaymentMethod, SettingsPreferences, CurrencyCode } from "@/domain/types";
-import { NAV_HEIGHT, TOUCH_TARGET, radius, space, type as typography } from "@/theme/tokens";
+import { NAV_HEIGHT, TOUCH_TARGET, radius, space, tracking, type as typography } from "@/theme/tokens";
 import { useTheme } from "@/hooks/use-theme";
 
 type PrefKey = keyof SettingsPreferences;
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   categorySwatch: { width: space.md, height: space.md, borderRadius: radius.full },
   categoryNameArea: { flex: 1, justifyContent: "center", minHeight: TOUCH_TARGET },
   smallAction: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
-  editorHeading: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.caption.fontSize, letterSpacing: 0.6 },
+  editorHeading: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.caption.fontSize, letterSpacing: tracking.label },
   categoryInput: { minHeight: TOUCH_TARGET, borderRadius: radius.md, paddingHorizontal: space.md, fontFamily: "IBMPlexSans_600SemiBold", fontSize: typography.body.fontSize },
   palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: space.xs },
   paletteDot: { width: space.xxl - space.xs, height: space.xxl - space.xs, borderRadius: radius.full },
