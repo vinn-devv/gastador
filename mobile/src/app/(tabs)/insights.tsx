@@ -145,7 +145,7 @@ export default function InsightsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Set up allowance"
                 >
-                  <ThemedText style={styles.actionText}>Set up allowance</ThemedText>
+                  <AppText variant="label" tone="onBrand">Set up allowance</AppText>
                 </Pressable>
               </View>
             )}
@@ -218,5 +218,4 @@ const styles = StyleSheet.create({
   fill: { height: "100%", borderRadius: radius.full },
   emptyCycle: { gap: space.sm, paddingVertical: space.sm },
   action: { minHeight: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center", paddingHorizontal: space.lg },
-  actionText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
 });
