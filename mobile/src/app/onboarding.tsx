@@ -266,7 +266,11 @@ export default function OnboardingScreen() {
     }
   }, [allowanceSaved, moveTo, db, fade, router]);
 
-  const saveAllowanceWithMode = async (mode: "edit_current" | "start_next" = "edit_current") => {
+  const saveAllowanceWithMode = async () => {
+    if (allowanceSaved) {
+      moveTo(2);
+      return;
+    }
     if (numericAmount <= 0 || saving) return;
     setSaving(true);
     setError("");
@@ -277,7 +281,6 @@ export default function OnboardingScreen() {
         startDate: savedCycle?.startDate ?? startDate,
         lengthDays: days,
         amountCentavos: Math.round(numericAmount * 100),
-        mode,
       });
       setAllowanceSaved(true);
       setSavedAmount(Math.round(numericAmount * 100));
@@ -296,7 +299,7 @@ export default function OnboardingScreen() {
     }
   };
 
-  const saveAllowanceForOnboarding = () => saveAllowanceWithMode("edit_current");
+  const saveAllowanceForOnboarding = () => saveAllowanceWithMode();
 
   const buttonAnimatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: buttonScale.get() }] }));
   const sharedCoinStyle = useAnimatedStyle(() => {
@@ -434,8 +437,8 @@ export default function OnboardingScreen() {
             {!!error && <Text maxFontSizeMultiplier={1.2} style={styles.error}>{error}</Text>}
             <View style={styles.ctaSpacer} />
             {page === 1 ? <KeyboardStickyView offset={{ closed: 0, opened: 12 }} style={[styles.allowanceSticky, { paddingBottom: Math.max(stableInsets.bottom, 16) + 24 }]}>
-              <AnimatedPressable onPress={() => { Keyboard.dismiss(); void Haptics.selectionAsync(); void saveAllowanceForOnboarding(); }} onPressIn={() => { buttonScale.set(withSpring(0.96)); }} onPressOut={() => { buttonScale.set(withSpring(1)); }} disabled={numericAmount <= 0 || saving} accessibilityRole="button" accessibilityLabel={allowanceSaved ? "Update allowance and continue" : "Set allowance and continue"} style={[styles.cta, buttonAnimatedStyle, (numericAmount <= 0 || saving) && styles.ctaDisabled]}>
-                <Text maxFontSizeMultiplier={1.2} style={[styles.ctaText, (numericAmount <= 0 || saving) && styles.ctaDisabledText]}>{saving ? "Saving…" : allowanceSaved ? "Update Allowance" : "Set Allowance"}</Text>
+              <AnimatedPressable onPress={() => { Keyboard.dismiss(); void Haptics.selectionAsync(); void saveAllowanceForOnboarding(); }} onPressIn={() => { buttonScale.set(withSpring(0.96)); }} onPressOut={() => { buttonScale.set(withSpring(1)); }} disabled={numericAmount <= 0 || saving} accessibilityRole="button" accessibilityLabel={allowanceSaved ? "Continue to welcome page" : "Save allowance and continue"} style={[styles.cta, buttonAnimatedStyle, (numericAmount <= 0 || saving) && styles.ctaDisabled]}>
+                <Text maxFontSizeMultiplier={1.2} style={[styles.ctaText, (numericAmount <= 0 || saving) && styles.ctaDisabledText]}>{saving ? "Saving…" : "Save Allowance"}</Text>
                 <View style={styles.arrowCircle}><SymbolView name={{ ios: "arrow.right", android: "arrow_forward", web: "arrow_right" }} tintColor={BLUE} size={17} /></View>
               </AnimatedPressable>
             </KeyboardStickyView> : null}
