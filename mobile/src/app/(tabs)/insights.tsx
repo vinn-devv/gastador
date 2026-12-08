@@ -173,7 +173,7 @@ export default function InsightsScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Add an expense"
                   >
-                    <ThemedText style={styles.actionText}>Add an expense</ThemedText>
+                    <AppText variant="label" tone="onBrand">Add an expense</AppText>
                   </Pressable>
                 </View>
               ) : (
