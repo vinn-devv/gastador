@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
-import { CalendarDays, ChevronRight, CircleHelp, CreditCard, DollarSign, HardDrive, Hash, Info, Lock, Moon, SlidersHorizontal, Tag, Trash2, Type } from "lucide-react-native";
+import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSQLiteContext } from "expo-sqlite";
 import { createCustomPaymentMethod, deleteCustomPaymentMethod, getCategories, getCustomPaymentMethods, renameCustomPaymentMethod } from "@/data/repository";
@@ -36,30 +36,30 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
 function SettingIcon({ title }: { title: string }) {
   const theme = useTheme();
   const value = title.toLowerCase();
-  const Icon = value.includes("currency")
-    ? DollarSign
+  const name = value.includes("currency")
+    ? "dollarsign.circle"
     : value.includes("number")
-      ? Hash
+      ? "number"
       : value.includes("date") || value.includes("day")
-        ? CalendarDays
+        ? "calendar"
         : value.includes("text")
-          ? Type
+          ? "textformat.size"
           : value.includes("payment") || value.includes("cash")
-            ? CreditCard
+            ? "creditcard"
             : value.includes("category")
-              ? Tag
+              ? "tag"
               : value.includes("backup")
-                ? HardDrive
+                ? "externaldrive"
                 : value.includes("privacy")
-                  ? Lock
+                  ? "lock"
                   : value.includes("about") || value.includes("version")
-                    ? Info
+                    ? "info.circle"
                     : value.includes("appearance")
-                      ? Moon
+                      ? "moon"
                       : value.includes("help")
-                        ? CircleHelp
-                        : SlidersHorizontal;
-  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icon size={20} color={theme.muted} strokeWidth={1.75} /></View>;
+                        ? "questionmark.circle"
+                        : "slider.horizontal.3";
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><SymbolView name={{ ios: name, android: "settings", web: "settings" }} size={20} tintColor={theme.muted} /></View>;
 }
 
 function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, disabled = false }: {
@@ -79,7 +79,7 @@ function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, d
     {toggle ? <Switch value={toggle.value} onValueChange={toggle.onChange} trackColor={{ false: theme.line, true: theme.accentSoft }} thumbColor={toggle.value ? theme.primary : theme.surface} /> :
       <View style={styles.trailing}>
         {value ? <AppText variant="amount" tone="secondary">{value}</AppText> : null}
-        {onPress ? <ChevronRight size={18} color={theme.muted} strokeWidth={1.75} /> : null}
+        {onPress ? <SymbolView name={{ ios: "chevron.right", android: "chevron_right", web: "chevron_right" }} size={18} tintColor={theme.muted} /> : null}
       </View>}
   </>;
   const common = {
@@ -193,7 +193,7 @@ export default function SettingsScreen() {
         <ThemedText style={[styles.note, { color: theme.textSecondary }]}>Built-in methods: Cash, GCash, Maya, Bank and Other. Add your own below.</ThemedText>
         {methods.map((item) => <View key={item.id} style={styles.categoryItem}>
           <Pressable style={styles.categoryNameArea} accessibilityRole="button" accessibilityLabel={"Rename " + item.name} onPress={() => { setEditingMethod(item.id); setMethodName(item.name); }}><AppText variant="bodyStrong">{item.name}</AppText></Pressable>
-          <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => showAlert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><Trash2 size={17} color={theme.danger} strokeWidth={1.75} /></Pressable>
+          <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => showAlert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><SymbolView name={{ ios: "trash", android: "delete", web: "delete" }} size={17} tintColor={theme.danger} /></Pressable>
         </View>)}
         <ThemedText style={[styles.editorHeading, { color: theme.textSecondary }]}>{editingMethod ? "RENAME METHOD" : "NEW METHOD"}</ThemedText>
         <TextInput value={methodName} onChangeText={setMethodName} placeholder="e.g. Credit card" placeholderTextColor={theme.muted} style={[styles.categoryInput, { backgroundColor: theme.surfaceMuted, color: theme.text }]} maxLength={32} accessibilityLabel="Payment method name" />
