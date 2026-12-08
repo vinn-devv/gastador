@@ -163,7 +163,7 @@ export default function NewExpenseScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + SHEET_GAP + space.xl }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.sheet}>
-          <ThemedText style={[styles.availableCaption, { color: theme.muted }]}>
+          <ThemedText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.availableCaption, { color: theme.muted }]}>
             Available to spend · {selectedCycleRemaining === null ? "No allowance for this date" : displayMoney(selectedCycleRemaining)}
           </ThemedText>
 
