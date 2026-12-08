@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { ChevronLeft } from "lucide-react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/AppText";
@@ -44,11 +44,7 @@ export function ScreenLayout({
                 hitSlop={10}
                 style={styles.backButton}
               >
-                <SymbolView
-                  name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }}
-                  tintColor={theme.onPrimary}
-                  size={20}
-                />
+                <ChevronLeft size={20} color={theme.onPrimary} strokeWidth={1.75} />
               </Pressable>
               <ScreenTitle>{title}</ScreenTitle>
             </View>
