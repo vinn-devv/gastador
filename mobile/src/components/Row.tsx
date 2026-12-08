@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
-import { space } from "@/theme/tokens";
+import { size, space } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 import { AppText } from "./AppText";
 
