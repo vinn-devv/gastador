@@ -1,6 +1,6 @@
 import { Tabs, useRouter } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { SymbolView } from "expo-symbols";
+import { Home, List, PieChart, Settings, Plus, QrCode, Receipt, Wallet } from "lucide-react-native";
 import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -86,15 +86,15 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           <Pressable accessibilityRole="button" accessibilityLabel="Close add expense menu" onPress={() => closeMenu()} style={[styles.dismissLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
           <View pointerEvents="box-none" style={[styles.menuStack, { bottom: insets.bottom + 104 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Scan QR" onPress={() => chooseAction("/scan")} style={styles.menuPill}>
-              <SymbolView name={{ ios: "viewfinder", android: "qr_code_scanner", web: "qr_code_scanner" }} tintColor="#2563EB" size={20} />
+              <QrCode size={20} color="#2563EB" strokeWidth={1.75} />
               <ThemedText style={styles.menuText}>Scan QR</ThemedText>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Add expense" onPress={() => chooseAction("/new-expense")} style={styles.menuPill}>
-              <SymbolView name={{ ios: "receipt", android: "receipt_long", web: "receipt_long" }} tintColor="#2563EB" size={20} />
+              <Receipt size={20} color="#2563EB" strokeWidth={1.75} />
               <ThemedText style={styles.menuText}>Add expense</ThemedText>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Add allowance" onPress={() => chooseAction("/new-cycle")} style={styles.menuPill}>
-              <SymbolView name={{ ios: "wallet.bifold", android: "account_balance_wallet", web: "account_balance_wallet" }} tintColor="#2563EB" size={20} />
+              <Wallet size={20} color="#2563EB" strokeWidth={1.75} />
               <ThemedText style={styles.menuText}>Add allowance</ThemedText>
             </Pressable>
           </View>
@@ -159,7 +159,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           android_ripple={{ color: "rgba(18,48,107,0.12)", borderless: true }}
           style={({ pressed }) => [styles.scanButton, pressed && styles.scanButtonPressed]}
         >
-          <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#12306B" size={28} />
+          <Plus size={28} color="#12306B" strokeWidth={1.75} />
         </Pressable>
       </View>
     </View>
@@ -169,10 +169,10 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 export default function AppTabs() {
   return (
     <Tabs tabBar={(props) => <WalletTabBar {...props} />} screenOptions={{ headerShown: false, animation: "fade" }}>
-      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "house.fill" : "house", android: "home", web: "home" }} tintColor={color} size={size} /> }} />
-      <Tabs.Screen name="activity" options={{ title: "Activity", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "list.bullet.rectangle.fill" : "list.bullet", android: "receipt_long", web: "receipt_long" }} tintColor={color} size={size} /> }} />
-      <Tabs.Screen name="insights" options={{ title: "Insights", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "chart.pie.fill" : "chart.pie", android: "pie_chart", web: "pie_chart" }} tintColor={color} size={size} /> }} />
-      <Tabs.Screen name="settings" options={{ title: "Settings", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "gearshape.fill" : "gearshape", android: "settings", web: "settings" }} tintColor={color} size={size} /> }} />
+      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ focused, color, size }) => <Home size={size} color={color} strokeWidth={1.75} fill={focused ? color : "none"} /> }} />
+      <Tabs.Screen name="activity" options={{ title: "Activity", tabBarIcon: ({ focused, color, size }) => <List size={size} color={color} strokeWidth={1.75} /> }} />
+      <Tabs.Screen name="insights" options={{ title: "Insights", tabBarIcon: ({ focused, color, size }) => <PieChart size={size} color={color} strokeWidth={1.75} /> }} />
+      <Tabs.Screen name="settings" options={{ title: "Settings", tabBarIcon: ({ focused, color, size }) => <Settings size={size} color={color} strokeWidth={1.75} /> }} />
     </Tabs>
   );
 }
