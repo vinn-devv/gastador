@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react-native";
 import { ThemedText } from "@/components/themed-text";
 import { formatDateWithPreference, isValidDate, toLocalDateString, type DateDisplayFormat } from "@/domain/dates";
 import { useTheme } from "@/hooks/use-theme";
+import { size, space } from "@/theme/tokens";
 
 type Props = {
   label: string;
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   compactField: { gap: 0 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   value: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  rowValue: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 },
+  rowValue: { minHeight: size.field, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.lg },
   rowLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
   rowTrailing: { flexDirection: "row", alignItems: "center", gap: 8 },
   compactValue: { minHeight: 36, borderRadius: 10, paddingHorizontal: 10 },
