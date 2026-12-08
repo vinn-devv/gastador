@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 22, paddingTop: 18, gap: 18 },
   section: { gap: 8 },
   sectionHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 13, letterSpacing: 0.65, paddingHorizontal: 4 },
-  row: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
+  row: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 5 },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.55 },
   dangerText: { color: "#DC2626" },
