@@ -47,8 +47,22 @@ export const type = {
   caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
 } satisfies Record<string, TextStyle>;
 
+export const size = {
+  touch: 48,
+  field: 56,
+  button: 56,
+  chip: 44,
+  heroInput: 72,
+  row: 56,
+  icon: 20,
+  iconCircle: 40,
+  navIcon: 24,
+  ring: 200,
+  ringStroke: 14,
+} as const;
+
 export const NAV_HEIGHT = 64;
-export const TOUCH_TARGET = 48;
+export const TOUCH_TARGET = size.touch;
 
 export const light = {
   brand: "#12306B",
