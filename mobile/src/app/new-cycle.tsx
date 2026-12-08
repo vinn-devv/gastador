@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DateField } from "@/components/date-field";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
+import { Chip } from "@/components/Chip";
 import { useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import {
@@ -180,9 +181,7 @@ export default function NewCycleScreen() {
             <View style={styles.options}>
               {FREQUENCIES.map((item) => {
                 const selected = frequency === item.value;
-                return <Pressable key={item.value} onPress={() => changeFrequency(item.value)} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={item.label} style={[styles.option, { backgroundColor: selected ? theme.primary : theme.surface, borderColor: selected ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: selected ? theme.onPrimary : theme.text }]}>{item.label}</ThemedText>
-                </Pressable>;
+                return <Chip key={item.value} label={item.label} selected={selected} onPress={() => changeFrequency(item.value)} />;
               })}
             </View>
           </View>
