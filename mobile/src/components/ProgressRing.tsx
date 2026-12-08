@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { motion } from "@/theme/motion";
+import { size as dimensions } from "@/theme/tokens";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -21,8 +22,8 @@ export function ProgressRing({
   trackColor,
   color,
   pulse = false,
-  size = 200,
-  stroke = 14,
+  size = dimensions.ring,
+  stroke = dimensions.ringStroke,
   children,
 }: Props) {
   const reduced = useReducedMotion();
