@@ -55,6 +55,7 @@ export const size = {
   chip: 44,
   heroInput: 72,
   row: 56,
+  activityRow: 72,
   icon: 20,
   iconCircle: 40,
   navIcon: 24,
