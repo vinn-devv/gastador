@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
@@ -138,7 +138,7 @@ export default function NewExpenseScreen() {
         return;
       }
       await createTransaction(db, { amountCentavos: cents, date, merchant, categoryId, paymentMethod, description, externalReference: params.externalReference ?? null });
-      showAlert("Expense saved", "Your expense has been added.", [{ text: "OK", onPress: () => router.back() }]);
+      router.back();
     } catch (saveError) {
       if (saveError instanceof InsufficientFundsError) {
         setFundsError(saveError.remainingCentavos === 0
@@ -217,7 +217,7 @@ export default function NewExpenseScreen() {
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
         <Pressable onPress={() => void save()} disabled={saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} accessibilityRole="button" accessibilityLabel="Save expense" style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday() ? 0.55 : 1 }]}>
-          <ThemedText style={styles.saveButtonText}>{saving ? "Saving expense…" : "Save expense"}</ThemedText>
+          {saving ? <ActivityIndicator color="#FFFFFF" /> : <ThemedText style={styles.saveButtonText}>Save expense</ThemedText>}
         </Pressable>
       </View>
       </KeyboardAvoidingView>
