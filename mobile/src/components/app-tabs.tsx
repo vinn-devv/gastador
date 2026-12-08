@@ -8,7 +8,7 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/themed-text";
 import { SHEET_GAP } from "@/constants/layout";
 import type { TabParamList } from "@/types/navigation";
-import { NAV_HEIGHT } from "@/theme/tokens";
+import { NAV_HEIGHT, radius, size, space, type as typography } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 
 type TabState = { index: number; routes: { key: string; name: string }[] };
@@ -89,15 +89,15 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           <Pressable accessibilityRole="button" accessibilityLabel="Close add expense menu" onPress={() => closeMenu()} style={[styles.dismissLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
           <View pointerEvents="box-none" style={[styles.menuStack, { bottom: insets.bottom + 104 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Scan QR" onPress={() => chooseAction("/scan")} style={[styles.menuPill, { backgroundColor: colors.surface }]}>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><QrCode size={20} color={colors.brand} strokeWidth={1.75} /></View>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><QrCode size={size.icon} color={colors.brand} strokeWidth={1.75} /></View>
               <ThemedText style={[styles.menuText, { color: colors.brand }]}>Scan QR</ThemedText>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Add expense" onPress={() => chooseAction("/new-expense")} style={styles.menuPill}>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Receipt size={20} color={colors.brand} strokeWidth={1.75} /></View>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Receipt size={size.icon} color={colors.brand} strokeWidth={1.75} /></View>
               <ThemedText style={styles.menuText}>Add expense</ThemedText>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Add allowance" onPress={() => chooseAction("/new-cycle")} style={styles.menuPill}>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Wallet size={20} color={colors.brand} strokeWidth={1.75} /></View>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Wallet size={size.icon} color={colors.brand} strokeWidth={1.75} /></View>
               <ThemedText style={styles.menuText}>Add allowance</ThemedText>
             </Pressable>
           </View>
@@ -117,7 +117,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
                   focused={focused}
                   label={label}
                   accessibilityLabel={options?.tabBarAccessibilityLabel ?? label}
-                  icon={options?.tabBarIcon?.({ focused, color: focused ? colors.brand : colors.inkTertiary, size: 24 })}
+                  icon={options?.tabBarIcon?.({ focused, color: focused ? colors.brand : colors.inkTertiary, size: size.navIcon })}
                   onPress={() => {
                     const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                     if (!focused && !event.defaultPrevented) {
@@ -162,7 +162,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           android_ripple={{ color: colors.ripple, borderless: true }}
           style={({ pressed }) => [styles.scanButton, { backgroundColor: colors.accent, shadowColor: colors.brand }, pressed && styles.scanButtonPressed]}
         >
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Plus size={28} color={colors.ink} strokeWidth={1.75} /></View>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Plus size={size.navIcon + space.xs} color={colors.ink} strokeWidth={1.75} /></View>
         </Pressable>
       </View>
     </View>
@@ -184,16 +184,16 @@ const styles = StyleSheet.create({
   host: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 100, overflow: "visible" },
   dimLayer: { position: "absolute", left: 0, right: 0, backgroundColor: "rgba(30,30,30,0.35)", zIndex: 0 },
   dismissLayer: { position: "absolute", left: 0, right: 0, zIndex: 1 },
-  menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: 12, zIndex: 4 },
-  menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 12 },
+  menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: space.sm, zIndex: 4 },
+  menuPill: { minWidth: 184, minHeight: size.touch, paddingHorizontal: space.lg, borderRadius: radius.full, flexDirection: "row", alignItems: "center", gap: space.md },
   menuText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
   dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: NAV_HEIGHT, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
   barSurface: { width: "100%", borderTopWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   tabsRow: { position: "absolute", left: 0, right: 0, height: NAV_HEIGHT, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  tab: { flex: 1, minWidth: 0, minHeight: 48, alignItems: "center", justifyContent: "center", paddingTop: 3 },
-  tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
-  centerSlot: { flex: 1, minWidth: 0, height: 48 },
-  scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 56, zIndex: 5, elevation: 8 },
-  scanButton: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 6, elevation: 6 },
+  tab: { flex: 1, minWidth: 0, minHeight: size.touch, alignItems: "center", justifyContent: "center", paddingTop: space.xs },
+  tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, marginTop: 1 },
+  centerSlot: { flex: 1, minWidth: 0, height: size.touch },
+  scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: size.button, zIndex: 5, elevation: 8 },
+  scanButton: { width: size.button, height: size.button, borderRadius: radius.full, alignItems: "center", justifyContent: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 6, elevation: 6 },
   scanButtonPressed: { opacity: 0.88 },
 });
