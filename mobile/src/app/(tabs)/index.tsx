@@ -25,6 +25,7 @@ import { formatMoneyWithPreferences } from "@/domain/money";
 import { formatPercent } from "@/domain/format-percent";
 import { DEFAULT_PREFERENCES, type AppSettings } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
+import { radius, space } from "@/theme/tokens";
 import { useAppAlert } from "@/components/app-alert";
 
 type Dashboard = {
@@ -271,19 +272,19 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 24, paddingTop: 16 },
-  hero: { borderRadius: 24, padding: 24, gap: 10 },
-  header: { gap: 2, marginBottom: 12 },
-  heroActions: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 10 },
-  heroAction: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.12)" },
-  progressSection: { gap: 12 },
-  progressHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
-  progressTrack: { height: 10, borderRadius: 10, overflow: "hidden" },
-  progressFill: { height: "100%", borderRadius: 10 },
-  progressFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
-  dailyGuide: { alignItems: "flex-end", gap: 2 },
-  section: { gap: 12 },
+  content: { gap: space.xl, paddingTop: space.lg },
+  hero: { borderRadius: radius.lg, padding: space.xl, gap: space.sm },
+  header: { gap: space.xs, marginBottom: space.md },
+  heroActions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.sm },
+  heroAction: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.12)" },
+  progressSection: { gap: space.sm },
+  progressHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.sm },
+  progressTrack: { height: space.sm, borderRadius: radius.full, overflow: "hidden" },
+  progressFill: { height: "100%", borderRadius: radius.full },
+  progressFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.sm },
+  dailyGuide: { alignItems: "flex-end", gap: space.xs },
+  section: { gap: space.sm },
   sectionHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  seeAll: { minHeight: 48, justifyContent: "center", paddingHorizontal: 8 },
-  emptyState: { minHeight: 80, justifyContent: "center", gap: 8 },
+  seeAll: { minHeight: 48, justifyContent: "center", paddingHorizontal: space.sm },
+  emptyState: { justifyContent: "center", gap: space.sm },
 });
