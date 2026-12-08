@@ -10,6 +10,8 @@ export const space = {
   xxxl: 48,
 } as const;
 
+export const tracking = { section: 0.8, label: 0.6 } as const;
+
 export const radius = {
   sm: 10,
   md: 16,
