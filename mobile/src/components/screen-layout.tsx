@@ -44,7 +44,7 @@ export function ScreenLayout({
                 hitSlop={10}
                 style={styles.backButton}
               >
-                <ChevronLeft size={20} color={theme.onPrimary} strokeWidth={1.75} />
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><ChevronLeft size={20} color={theme.onPrimary} strokeWidth={1.75} /></View>
               </Pressable>
               <ScreenTitle>{title}</ScreenTitle>
             </View>
