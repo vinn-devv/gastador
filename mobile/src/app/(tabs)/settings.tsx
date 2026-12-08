@@ -33,7 +33,7 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
 function Section({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
   return <Reanimated.View entering={FadeInDown.duration(320).delay(delay)} style={styles.section}>
     <ThemedText style={styles.sectionHeading}>{title.toUpperCase()}</ThemedText>
-    <Group padding={12}>{children}</Group>
+    <Group padding="md">{children}</Group>
   </Reanimated.View>;
 }
 
