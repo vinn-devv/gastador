@@ -1,10 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Bus, BookOpen, Ellipsis, Receipt, UserRound, UtensilsCrossed } from "lucide-react-native";
 import { StatusBar } from "expo-status-bar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
 import { Group } from "@/components/Group";
 import { AppText } from "@/components/AppText";
@@ -57,7 +56,6 @@ function paymentLabel(value: string) {
 export default function HomeScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const showAlert = useAppAlert();
   const [transactions, setTransactions] = useState<RecentTransaction[]>([]);
