@@ -75,7 +75,7 @@ export function DateField({ label, value, onChange, maximumDate, minimumDate, er
             <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.rowLabel, { color: theme.text }]}>{label}</ThemedText>
             <View style={styles.rowTrailing}>
               <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.valueText, { color: theme.text }]}>{formatDateWithPreference(value, dateFormat)}</ThemedText>
-              <ChevronRight size={18} color={theme.muted} strokeWidth={1.75} />
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><ChevronRight size={18} color={theme.muted} strokeWidth={1.75} /></View>
             </View>
           </>
         ) : (
