@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -34,6 +34,8 @@ export default function InsightsScreen() {
   const [currency, setCurrency] = useState<CurrencyCode>("PHP");
   const [cycleSummary, setCycleSummary] = useState<ReturnType<typeof summarizeCycle> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [ringPulse, setRingPulse] = useState(false);
+  const hasCrossedThreshold = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -92,6 +94,13 @@ export default function InsightsScreen() {
   const finding = largest
     ? `${largest.name} took most of your recorded spending.`
     : "Your spending insights will appear after you record an expense.";
+
+  useEffect(() => {
+    if (progress >= 0.85 && !hasCrossedThreshold.current) {
+      hasCrossedThreshold.current = true;
+      setRingPulse(true);
+    }
+  }, [progress]);
 
   return (
     <ScreenLayout title="Insights" subtitle="Understand where your allowance goes." insetSheet>
