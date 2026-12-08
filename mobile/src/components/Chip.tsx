@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Animated, Pressable } from "react-native";
-import { font, radius, space } from "@/theme/tokens";
+import { font, radius, size, space } from "@/theme/tokens";
 import { motion } from "@/theme/motion";
 import { useTheme } from "@/theme/useTheme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -49,7 +49,7 @@ export function Chip({ label, selected, onPress }: Props) {
     >
       <Animated.View
         style={{
-          minHeight: 44,
+          minHeight: size.chip,
           paddingHorizontal: space.lg,
           borderRadius: radius.full,
           borderWidth: 1.5,
