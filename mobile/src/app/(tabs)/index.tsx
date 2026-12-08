@@ -156,13 +156,17 @@ export default function HomeScreen() {
           >
             {hideBalance ? (
               <AppText variant="display" tone="onBrand" numberOfLines={1}>₱•••••</AppText>
-            ) : (
+            ) : summary ? (
               <AnimatedAmount
                 value={remaining}
                 format={displayHeroMoney}
                 variant="display"
                 tone="onBrand"
               />
+            ) : (
+              <AppText variant="display" tone="onBrand" numberOfLines={1}>
+                {displayHeroMoney(0)}
+              </AppText>
             )}
           </Pressable>
           <AppText variant="caption" tone="onBrandSecondary">{periodLabel}</AppText>
