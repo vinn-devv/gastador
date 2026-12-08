@@ -30,7 +30,7 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
   { code: "EUR", label: "EUR · €" }, { code: "SGD", label: "SGD · $" },
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode; delay?: number }) {
   return <View style={styles.section}>
     <ThemedText style={styles.sectionHeading}>{title.toUpperCase()}</ThemedText>
     <Group>{children}</Group>
