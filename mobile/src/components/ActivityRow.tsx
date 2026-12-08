@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, Pressable, View } from "react-native";
 import { space } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { AppText } from "./AppText";
 
 type Props = {
@@ -10,12 +12,43 @@ type Props = {
   amount: string;
   icon: ReactNode;
   onPress?: () => void;
+  highlighted?: boolean;
 };
 
-export function ActivityRow({ title, meta, amount, icon, onPress }: Props) {
+export function ActivityRow({
+  title,
+  meta,
+  amount,
+  icon,
+  onPress,
+  highlighted = false,
+}: Props) {
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
+  const [flash] = useState(() => new Animated.Value(highlighted && !reduced ? 1 : 0));
+
+  useEffect(() => {
+    if (!highlighted || reduced) {
+      flash.setValue(0);
+      return;
+    }
+    flash.setValue(1);
+    const animation = Animated.timing(flash, {
+      toValue: 0,
+      duration: 1200,
+      useNativeDriver: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [highlighted, reduced, flash]);
+
+  const backgroundColor = flash.interpolate({
+    inputRange: [0, 1],
+    outputRange: [colors.surface, colors.accentSoft],
+  });
+
   const content = (
-    <View
+    <Animated.View
       style={{
         minHeight: 72,
         paddingHorizontal: space.lg,
@@ -23,6 +56,7 @@ export function ActivityRow({ title, meta, amount, icon, onPress }: Props) {
         flexDirection: "row",
         alignItems: "center",
         gap: space.md,
+        backgroundColor,
       }}
     >
       <View
@@ -46,7 +80,7 @@ export function ActivityRow({ title, meta, amount, icon, onPress }: Props) {
       <AppText variant="amount" numberOfLines={1} style={{ flexShrink: 1, maxWidth: "48%", textAlign: "right" }}>
         {amount}
       </AppText>
-    </View>
+    </Animated.View>
   );
 
   if (!onPress) return content;
