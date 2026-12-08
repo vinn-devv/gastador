@@ -55,12 +55,12 @@ function AppNavigator() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, animation: "fade" }} />
-        <Stack.Screen name="new-expense" options={{ animation: "fade_from_bottom" }} />
+        <Stack.Screen name="new-expense" options={{ presentation: "modal", animation: "slide_from_bottom", animationDuration: 240 }} />
         <Stack.Screen name="scan" options={{ animation: "fade_from_bottom" }} />
         <Stack.Screen name="receipt-review" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="expenses" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="receipt-details" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="new-cycle" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="new-cycle" options={{ presentation: "modal", animation: "slide_from_bottom", animationDuration: 240 }} />
         <Stack.Screen name="add-money" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="how-it-works" options={{ animation: "slide_from_right" }} />
       </Stack>
