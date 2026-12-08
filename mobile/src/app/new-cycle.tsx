@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DateField } from "@/components/date-field";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
+import { Button } from "@/components/Button";
+import { Field } from "@/components/Field";
 import { Chip } from "@/components/Chip";
 import { useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
@@ -171,10 +173,7 @@ export default function NewCycleScreen() {
             </View>
           ) : null}
 
-          <View style={styles.field}>
-            <ThemedText style={styles.label}>Allowance amount (PHP)</ThemedText>
-            <TextInput value={allowance} onChangeText={setAllowance} placeholder="e.g. 3000" accessibilityLabel="Allowance amount in Philippine pesos" placeholderTextColor={theme.muted} keyboardType="decimal-pad" style={[...fieldStyle, styles.amountInput]} />
-          </View>
+          <Field label="Allowance amount (PHP)" value={allowance} onChangeText={setAllowance} placeholder="e.g. 3000" keyboardType="decimal-pad" style={[...fieldStyle, styles.amountInput]} />
 
           <View style={styles.field}>
             <ThemedText style={styles.label}>How often do you receive it?</ThemedText>
@@ -200,15 +199,9 @@ export default function NewCycleScreen() {
             <ThemedText type="small" themeColor="muted">{frequency === "custom" ? "Choose your own next allowance date." : "This date is suggested from your allowance frequency."} Your cycle ends the day before.</ThemedText>
           </View>
 
-          <View style={styles.field}>
-            <ThemedText style={styles.label}>Planned savings (optional)</ThemedText>
-            <TextInput value={savings} onChangeText={setSavings} placeholder="0.00" accessibilityLabel="Planned savings amount" placeholderTextColor={theme.muted} keyboardType="decimal-pad" style={fieldStyle} />
-          </View>
+          <Field label="Planned savings (optional)" value={savings} onChangeText={setSavings} placeholder="0.00" keyboardType="decimal-pad" style={fieldStyle} />
 
-          <View style={styles.field}>
-            <ThemedText style={styles.label}>Cycle name (optional)</ThemedText>
-            <TextInput value={name} onChangeText={setName} placeholder="e.g. November allowance" accessibilityLabel="Allowance cycle name" placeholderTextColor={theme.muted} maxLength={80} style={fieldStyle} />
-          </View>
+          <Field label="Cycle name (optional)" value={name} onChangeText={setName} placeholder="e.g. November allowance" maxLength={80} style={fieldStyle} />
 
           {!!error ? (
             <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}>
@@ -224,9 +217,7 @@ export default function NewCycleScreen() {
           </Group>
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
-          <Pressable onPress={() => void save()} disabled={saving} style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving ? 0.55 : 1 }]}>
-            <ThemedText style={[styles.saveText, { color: theme.onPrimary }]}>{saving ? "Saving…" : mode === "edit_current" ? "Update allowance" : "Save allowance cycle"}</ThemedText>
-          </Pressable>
+          <Button label={mode === "edit_current" ? "Update allowance" : "Save allowance cycle"} onPress={() => void save()} loading={saving} />
         </View>
       </KeyboardAvoidingView>
     </ScreenLayout>
@@ -245,6 +236,4 @@ const styles = StyleSheet.create({
   error: { padding: 12, borderRadius: 10, marginBottom: 14, gap: 10 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
   footer: { paddingHorizontal: 22, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E8F0" },
-  saveButton: { minHeight: 56, borderRadius: 16, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  saveText: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
 });
