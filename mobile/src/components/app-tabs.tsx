@@ -27,24 +27,16 @@ const VISIBLE_TABS: (keyof TabParamList)[] = ["index", "activity", "insights", "
 const DOCK_SIDE_INSET = 8;
 
 function WalletTabItem({ focused, label, icon, onPress, accessibilityLabel }: { focused: boolean; label: string; icon: ReactNode; onPress: () => void; accessibilityLabel: string }) {
-  const [progress] = useState(() => new Animated.Value(focused ? 1 : 0));
-  useEffect(() => {
-    Animated.spring(progress, { toValue: focused ? 1 : 0, damping: 16, stiffness: 190, mass: 0.7, useNativeDriver: true }).start();
-  }, [focused, progress]);
-
-  const color = focused ? "#2563EB" : "#64748B";
+  const color = focused ? "#12306B" : "#64748B";
   return (
     <Pressable accessibilityRole="tab" accessibilityLabel={accessibilityLabel} accessibilityState={focused ? { selected: true } : {}} hitSlop={8} onPress={onPress} style={styles.tab}>
-      <Animated.View style={{ alignItems: "center", justifyContent: "center", transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
+      <View style={{ alignItems: "center", justifyContent: "center" }}>
         {icon}
-        <Animated.View style={{ opacity: 1 }}>
-          <ThemedText style={[styles.tabLabel, { color }]}>{label}</ThemedText>
-        </Animated.View>
-      </Animated.View>
+        <ThemedText style={[styles.tabLabel, { color, fontFamily: focused ? "IBMPlexSans_700Bold" : "IBMPlexSans_600SemiBold" }]}>{label}</ThemedText>
+      </View>
     </Pressable>
   );
 }
-
 function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: TabState; descriptors: TabDescriptors } & TabBarNavigation) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -190,7 +182,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
         <Animated.View style={[styles.scanButtonMotion, { transform: [{ rotate }] }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Add expense menu"
+          accessibilityLabel="Add expense"
           accessibilityState={{ expanded: menuOpen }}
           onPress={() => menuOpen ? closeMenu() : openMenu()}
           onPressIn={() => Animated.spring(buttonScale, { toValue: 0.92, useNativeDriver: true, damping: 18, stiffness: 260, mass: 0.55 }).start()}
@@ -207,11 +199,11 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
 export default function AppTabs() {
   return (
-    <Tabs tabBar={(props) => <WalletTabBar {...props} />} screenOptions={{ headerShown: false }}>
-      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ color, size }) => <SymbolView name={{ ios: "house", android: "home", web: "home" }} tintColor={color} size={size} /> }} />
-      <Tabs.Screen name="activity" options={{ title: "Activity", tabBarIcon: ({ color, size }) => <SymbolView name={{ ios: "list.bullet", android: "receipt_long", web: "receipt_long" }} tintColor={color} size={size} /> }} />
-      <Tabs.Screen name="insights" options={{ title: "Insights", tabBarIcon: ({ color, size }) => <SymbolView name={{ ios: "chart.pie", android: "pie_chart", web: "pie_chart" }} tintColor={color} size={size} /> }} />
-      <Tabs.Screen name="settings" options={{ title: "Settings", tabBarIcon: ({ color, size }) => <SymbolView name={{ ios: "gearshape", android: "settings", web: "settings" }} tintColor={color} size={size} /> }} />
+    <Tabs tabBar={(props) => <WalletTabBar {...props} />} screenOptions={{ headerShown: false, animation: "fade" }}>
+      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "house.fill" : "house", android: "home", web: "home" }} tintColor={color} size={size} /> }} />
+      <Tabs.Screen name="activity" options={{ title: "Activity", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "list.bullet.rectangle.fill" : "list.bullet", android: "receipt_long", web: "receipt_long" }} tintColor={color} size={size} /> }} />
+      <Tabs.Screen name="insights" options={{ title: "Insights", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "chart.pie.fill" : "chart.pie", android: "pie_chart", web: "pie_chart" }} tintColor={color} size={size} /> }} />
+      <Tabs.Screen name="settings" options={{ title: "Settings", tabBarIcon: ({ focused, color, size }) => <SymbolView name={{ ios: focused ? "gearshape.fill" : "gearshape", android: "settings", web: "settings" }} tintColor={color} size={size} /> }} />
     </Tabs>
   );
 }
@@ -232,4 +224,5 @@ const styles = StyleSheet.create({
   scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 56, zIndex: 5, elevation: 8 },
   scanButtonMotion: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
   scanButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F5B71A", alignItems: "center", justifyContent: "center", shadowColor: "#12306B", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 6, elevation: 6 },
+  scanButtonPressed: { opacity: 0.88 },
 });
