@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { ChevronRight } from "lucide-react-native";
+import { SymbolView } from "expo-symbols";
 import { size, space } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 import { AppText } from "./AppText";
@@ -47,7 +47,7 @@ export function Row({ label, hint, value, icon, right, chevron, onPress }: Props
         </AppText>
       ) : null}
       {right}
-      {chevron ? <ChevronRight size={18} color={colors.inkTertiary} accessible={false} /> : null}
+      {chevron ? <SymbolView name={{ ios: "chevron.right", android: "chevron_right", web: "chevron_right" }} size={18} tintColor={colors.inkTertiary} /> : null}
     </View>
   );
 
