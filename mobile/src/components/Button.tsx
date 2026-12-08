@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable } from "react-native";
-import { radius } from "@/theme/tokens";
+import { radius, size } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 import { AppText } from "./AppText";
 
@@ -22,7 +22,7 @@ export function Button({ label, onPress, disabled, loading }: Props) {
       accessibilityState={{ disabled: inactive, busy: Boolean(loading) }}
       android_ripple={{ color: colors.ripple }}
       style={({ pressed }) => ({
-        minHeight: 56,
+        minHeight: size.button,
         borderRadius: radius.md,
         backgroundColor: colors.brand,
         alignItems: "center",
