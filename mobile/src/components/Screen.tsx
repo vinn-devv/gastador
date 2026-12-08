@@ -22,6 +22,7 @@ type Props = {
   keyboardAvoiding?: boolean;
   keyboardShouldPersistTaps?: ScrollViewProps["keyboardShouldPersistTaps"];
   scrollEnabled?: boolean;
+  scroll?: boolean;
 };
 
 export function Screen({
@@ -33,6 +34,7 @@ export function Screen({
   keyboardAvoiding = false,
   keyboardShouldPersistTaps = "handled",
   scrollEnabled = true,
+  scroll = true,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -42,25 +44,35 @@ export function Screen({
       ? NAV_HEIGHT + insets.bottom + space.xxxl
       : insets.bottom + space.xl;
 
+  const scrollContentStyle = [
+    {
+      paddingHorizontal: space.xl,
+      paddingTop: space.xl,
+      paddingBottom: bottomPadding,
+      gap: space.xl,
+    },
+    contentContainerStyle,
+  ];
+
+  const body = scroll ? (
+    <ScrollView
+      style={[styles.scroll, scrollStyle]}
+      contentContainerStyle={scrollContentStyle}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+      scrollEnabled={scrollEnabled}
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.scroll, scrollStyle, scrollContentStyle]}>
+      {children}
+    </View>
+  );
+
   const content = (
     <View style={[styles.root, { backgroundColor: colors.canvas }]}>
-      <ScrollView
-        style={[styles.scroll, scrollStyle]}
-        contentContainerStyle={[
-          {
-            paddingHorizontal: space.xl,
-            paddingTop: space.xl,
-            paddingBottom: bottomPadding,
-            gap: space.xl,
-          },
-          contentContainerStyle,
-        ]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-        scrollEnabled={scrollEnabled}
-      >
-        {children}
-      </ScrollView>
+      {body}
       {footer ? (
         <View
           style={[
