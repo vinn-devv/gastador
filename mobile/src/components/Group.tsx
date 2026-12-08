@@ -6,10 +6,10 @@ import { AppText } from "./AppText";
 
 type GroupProps = {
   children: ReactNode;
-  padding?: number;
+  padding?: keyof typeof space;
 };
 
-export function Group({ children, padding = 0 }: GroupProps) {
+export function Group({ children, padding }: GroupProps) {
   const { colors } = useTheme();
   const items = Children.toArray(children);
 
@@ -21,7 +21,7 @@ export function Group({ children, padding = 0 }: GroupProps) {
         borderRadius: radius.md,
         borderWidth: StyleSheet.hairlineWidth,
         overflow: "hidden",
-        padding,
+        padding: padding ? space[padding] : 0,
       }}
     >
       {items.map((child, index) => (
