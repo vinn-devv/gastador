@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
+import { TOUCH_TARGET } from "@/theme/tokens";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
 import { useAppAlert } from "@/components/app-alert";
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 14 },
   optionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  option: { minHeight: 43, borderWidth: 1, borderRadius: 9, paddingHorizontal: 13, justifyContent: "center" },
+  option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 9, paddingHorizontal: 13, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
   muted: { color: "#68747D", fontSize: 12 },
   noteInput: { minHeight: 78, paddingTop: 11, textAlignVertical: "top" },
