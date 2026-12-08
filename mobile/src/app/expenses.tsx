@@ -208,7 +208,7 @@ export default function ActivityScreen() {
               <View style={[styles.rowRule, { backgroundColor: theme.primary }]} />
               <View style={styles.info}>
                 <ThemedText style={styles.merchant} numberOfLines={1}>
-                  {item.merchant || "Untitled expense"}
+                  {item.merchant?.trim() || categoryNames.get(item.categoryId) || "Unknown category"}
                 </ThemedText>
                 <ThemedText type="small" themeColor="muted" numberOfLines={1}>
                   {categoryNames.get(item.categoryId) ?? "Unknown category"} ·{" "}
