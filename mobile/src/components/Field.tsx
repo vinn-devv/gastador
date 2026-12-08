@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TextInput, type TextInputProps, View } from "react-native";
-import { radius, space, type as textType } from "@/theme/tokens";
+import { radius, size, space, type as textType } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 import { AppText } from "./AppText";
 
@@ -28,7 +28,7 @@ export function Field({ label, error, style, onFocus, onBlur, ...rest }: Props) 
         style={[
           textType.body,
           {
-            minHeight: 56,
+            minHeight: size.field,
             paddingHorizontal: space.lg,
             borderRadius: radius.md,
             backgroundColor: colors.surface,
