@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
-import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSQLiteContext } from "expo-sqlite";
@@ -31,11 +30,27 @@ const currencyOptions: { code: CurrencyCode; label: string }[] = [
   { code: "EUR", label: "EUR · €" }, { code: "SGD", label: "SGD · $" },
 ];
 
-function Section({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
-  return <Reanimated.View entering={FadeInDown.duration(320).delay(delay)} style={styles.section}>
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return <View style={styles.section}>
     <ThemedText style={styles.sectionHeading}>{title.toUpperCase()}</ThemedText>
-    <Group padding="md">{children}</Group>
-  </Reanimated.View>;
+    <Group>{children}</Group>
+  </View>;
+}
+
+function settingIcon(title: string) {
+  const value = title.toLowerCase();
+  if (value.includes("currency")) return "dollarsign.circle";
+  if (value.includes("number")) return "number";
+  if (value.includes("date") || value.includes("day")) return "calendar";
+  if (value.includes("text")) return "textformat";
+  if (value.includes("payment") || value.includes("cash")) return "creditcard";
+  if (value.includes("category")) return "tag";
+  if (value.includes("backup")) return "externaldrive";
+  if (value.includes("privacy")) return "lock";
+  if (value.includes("about") || value.includes("version")) return "info.circle";
+  if (value.includes("appearance")) return "moon";
+  if (value.includes("help")) return "questionmark.circle";
+  return "slider.horizontal.3";
 }
 
 function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, disabled = false }: {
@@ -46,7 +61,11 @@ function SettingRow({ title, subtitle, value, onPress, toggle, danger = false, d
   const content = <>
     <View style={styles.rowText}>
       <View style={styles.rowTitleLine}>
-        <View style={[styles.bullet, danger && styles.dangerBullet]} />
+        <SymbolView
+          name={{ ios: settingIcon(title), android: "settings", web: "settings" }}
+          tintColor="#64748B"
+          size={20}
+        />
         <ThemedText style={[styles.rowTitle, danger && styles.dangerText]}>{title}</ThemedText>
       </View>
       {subtitle ? <ThemedText style={styles.rowSubtitle}>{subtitle}</ThemedText> : null}
@@ -136,7 +155,7 @@ export default function SettingsScreen() {
 
   return <ScreenLayout title="Settings" subtitle="" insetSheet>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}
-      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 72 }]}>
+      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 48 }]}>
       {loading || !settings ? <ThemedText style={styles.loading}>Loading settings…</ThemedText> : <>
         <Section title="Preferences" delay={0}>
           <SettingRow title="Currency" value={currencyOptions.find((item) => item.code === settings.currency)?.label ?? settings.currency} onPress={chooseCurrency} />
@@ -187,9 +206,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.55 },
   dangerText: { color: "#DC2626" },
   rowText: { flex: 1, gap: 2 },
-  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: 8 },
-  bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#60A5FA" },
-  dangerBullet: { backgroundColor: "#DC2626" },
+  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: 12 },
   rowTitle: { color: "#0F172A", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
   rowSubtitle: { color: "#64748B", fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
   rowValue: { color: "#475569", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
