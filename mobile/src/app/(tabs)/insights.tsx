@@ -11,7 +11,7 @@ import { Row } from "@/components/Row";
 import { navBarSpace } from "@/constants/layout";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme as useAppTheme } from "@/theme/useTheme";
-import { radius, size, space } from "@/theme/tokens";
+import { radius, size, space, tracking } from "@/theme/tokens";
 import {
   getAllTransactions,
   getIncomeEntries,
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   ringSection: { alignItems: "center", paddingVertical: space.sm },
   ringCenter: { alignItems: "center", justifyContent: "center", gap: space.xs },
   section: { gap: space.sm },
-  sectionTitle: { letterSpacing: 0.8, paddingHorizontal: space.xs },
+  sectionTitle: { letterSpacing: tracking.section, paddingHorizontal: space.xs },
   category: { paddingVertical: space.md, gap: space.sm },
   categoryTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   categoryName: { flex: 1 },
