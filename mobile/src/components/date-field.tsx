@@ -88,7 +88,7 @@ export function DateField({ label, value, onChange, maximumDate, minimumDate, er
       {!!error && <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
       {Platform.OS === "ios" && (
         <Modal visible={iosVisible} transparent animationType="slide" onRequestClose={() => setIosVisible(false)}>
-          <Pressable style={styles.backdrop} onPress={() => setIosVisible(false)}>
+          <Pressable style={[styles.backdrop, { backgroundColor: theme.scrim }]} onPress={() => setIosVisible(false)}>
             <Pressable style={[styles.modal, { backgroundColor: theme.surface }]} onPress={() => undefined}>
               <View style={styles.modalHeader}>
                 <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.modalTitle, { color: theme.text }]}>{label}</ThemedText>
