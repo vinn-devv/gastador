@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 22, paddingTop: 10, paddingBottom: 24 },
   field: { marginBottom: 19, gap: 8 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 15 },
+  input: { minHeight: 56, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 15 },
   amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 8, paddingHorizontal: 13, justifyContent: "center" },
