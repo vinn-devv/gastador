@@ -4,13 +4,13 @@ import { Platform } from "react-native";
 export const Colors = {
   light: {
     text: "#0F172A",
-    background: "#F3F5F6",
+    background: "#F8FAFF",
     backgroundElement: "#FFFFFF",
-    backgroundSelected: "#EAF3FF",
+    backgroundSelected: "#DCEBFF",
     textSecondary: "#475569",
-    surface: "#FFFFFF",
-    sunken: "#E7EEF7",
-    line: "#C7D4E3",
+    surface: "#EFF6FF",
+    sunken: "#DFEAF8",
+    line: "#9DB9DA",
     muted: "#64748B",
     primary: "#2563EB",
     onPrimary: "#FFFFFF",
