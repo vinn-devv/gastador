@@ -4,12 +4,26 @@ import { radius, space } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 import { AppText } from "./AppText";
 
-export function Group({ children }: { children: ReactNode }) {
+type GroupProps = {
+  children: ReactNode;
+  padding?: number;
+};
+
+export function Group({ children, padding = 0 }: GroupProps) {
   const { colors } = useTheme();
   const items = Children.toArray(children);
 
   return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, overflow: "hidden" }}>
+    <View
+      style={{
+        backgroundColor: colors.surface,
+        borderColor: colors.hairlineStrong,
+        borderRadius: radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+        overflow: "hidden",
+        padding,
+      }}
+    >
       {items.map((child, index) => (
         <View key={index}>
           {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.hairline }]} /> : null}
@@ -26,7 +40,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
       {title ? (
         <AppText
           variant="caption"
-          tone="tertiary"
+          tone="secondary"
           style={{ textTransform: "uppercase", letterSpacing: 0.8, paddingHorizontal: space.xs }}
           accessibilityRole="header"
         >
