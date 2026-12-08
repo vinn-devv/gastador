@@ -30,5 +30,6 @@ export function useTheme() {
     accent: colors.accent,
     orange: colors.accent,
     onAccent: colors.ink,
+    scrim: colors.scrim,
   };
 }
