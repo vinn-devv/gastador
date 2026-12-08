@@ -14,7 +14,7 @@ import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
 import { useSettings } from "@/hooks/use-settings";
 import type { CustomPaymentMethod, SettingsPreferences, CurrencyCode } from "@/domain/types";
-import { TOUCH_TARGET, radius, space } from "@/theme/tokens";
+import { NAV_HEIGHT, TOUCH_TARGET, radius, space, type as typography } from "@/theme/tokens";
 import { useTheme } from "@/hooks/use-theme";
 
 type PrefKey = keyof SettingsPreferences;
@@ -213,26 +213,26 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: space.xs },
   rowTitleLine: { flexDirection: "row", alignItems: "center", gap: space.md },
   trailing: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  note: { fontFamily: "IBMPlexSans_400Regular", fontSize: 13, paddingVertical: space.sm },
-  versionRow: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xs },
+  note: { fontFamily: "IBMPlexSans_400Regular", fontSize: typography.caption.fontSize, paddingVertical: space.sm },
+  versionRow: { minHeight: NAV_HEIGHT, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xs },
   loading: { padding: space.xl },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
   modalCard: { maxHeight: "88%", borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.xl, gap: space.sm },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  modalTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 22 },
-  modalClose: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
+  modalTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.heading.fontSize },
+  modalClose: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.label.fontSize },
   categoryList: { maxHeight: 300 },
   categoryItem: { minHeight: TOUCH_TARGET + space.xs, flexDirection: "row", alignItems: "center", gap: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
   categorySwatch: { width: space.md, height: space.md, borderRadius: radius.full },
   categoryNameArea: { flex: 1, justifyContent: "center", minHeight: TOUCH_TARGET },
   smallAction: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
-  editorHeading: { fontFamily: "IBMPlexSans_700Bold", fontSize: 12, letterSpacing: 0.6 },
-  categoryInput: { minHeight: TOUCH_TARGET, borderRadius: radius.md, paddingHorizontal: space.md, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
+  editorHeading: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.caption.fontSize, letterSpacing: 0.6 },
+  categoryInput: { minHeight: TOUCH_TARGET, borderRadius: radius.md, paddingHorizontal: space.md, fontFamily: "IBMPlexSans_600SemiBold", fontSize: typography.body.fontSize },
   palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: space.xs },
   paletteDot: { width: space.xxl - space.xs, height: space.xxl - space.xs, borderRadius: radius.full },
   modalActions: { flexDirection: "row", gap: space.sm },
-  secondaryButton: { minHeight: 48, minWidth: 72, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  secondaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
+  secondaryButton: { minHeight: TOUCH_TARGET, minWidth: 72, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  secondaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: typography.label.fontSize },
   primaryButton: { flex: 1, minHeight: 48, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   primaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
 });
