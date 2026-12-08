@@ -200,7 +200,7 @@ export default function NewExpenseScreen() {
             </View>
           </View>
 
-          <Field label="Note (optional)" value={description} onChangeText={setDescription} placeholder="Add a short note" onFocus={() => setNoteFocused(true)} onBlur={() => setNoteFocused(false)} style={[...fieldStyle, styles.noteInput, noteFocused && styles.noteInputExpanded]} />
+          <Field label="Note (optional)" value={description} onChangeText={setDescription} placeholder="Add a short note" onFocus={() => setNoteFocused(true)} onBlur={() => setNoteFocused(false)} multiline={noteFocused} numberOfLines={noteFocused ? 4 : 1} style={[...fieldStyle, styles.noteInput, noteFocused && styles.noteInputExpanded]} />
 
           {!!error && <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}><ThemedText style={[styles.errorText, { color: theme.danger }]}>{error}</ThemedText></View>}
 
