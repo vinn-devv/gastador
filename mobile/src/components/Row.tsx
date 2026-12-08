@@ -39,6 +39,8 @@ export function Row({ label, hint, value, icon, right, chevron, onPress }: Props
           variant="amount"
           tone="secondary"
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
           style={{ flexShrink: 1, maxWidth: "55%", textAlign: "right" }}
         >
           {value}
