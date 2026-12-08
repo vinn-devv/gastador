@@ -14,6 +14,7 @@ import { ThemedText } from "@/components/themed-text";
 import { navBarSpace } from "@/constants/layout";
 import { useSettings } from "@/hooks/use-settings";
 import type { CustomPaymentMethod, SettingsPreferences, CurrencyCode } from "@/domain/types";
+import { TOUCH_TARGET } from "@/theme/tokens";
 
 type PrefKey = keyof SettingsPreferences;
 
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
   categoryItem: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#E2E8F0" },
   categorySwatch: { width: 13, height: 13, borderRadius: 7 },
   categoryNameArea: { flex: 1, justifyContent: "center", minHeight: 48 },
-  smallAction: { width: 34, height: 40, alignItems: "center", justifyContent: "center" },
+  smallAction: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
   editorHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 12, letterSpacing: 0.6 },
   categoryInput: { minHeight: 48, borderRadius: 14, backgroundColor: "#F1F5F9", paddingHorizontal: 14, color: "#0F172A", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
   palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
