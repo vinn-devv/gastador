@@ -208,7 +208,7 @@ export default function NewExpenseScreen() {
           </Group>
         </View>
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background, borderTopColor: theme.line }]}>
         <Button label="Save expense" onPress={() => void save()} disabled={loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} loading={saving} />
       </View>
       </KeyboardAvoidingView>
@@ -238,5 +238,5 @@ const styles = StyleSheet.create({
   noteInputExpanded: { minHeight: space.xxxl * 2, textAlignVertical: "top" },
   error: { padding: space.md, borderRadius: radius.sm, marginBottom: space.md },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: typography.caption.fontSize },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
 });
