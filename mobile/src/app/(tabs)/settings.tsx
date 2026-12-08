@@ -181,7 +181,7 @@ export default function SettingsScreen() {
           <SettingRow title="How Gastador works" onPress={() => router.push("/how-it-works")} />
           <SettingRow title="Open-source licenses" onPress={() => showAlert("Open-source licenses", "License details are available from the third-party packages used by Gastador.")} />
           <View style={styles.versionRow}>
-            <ThemedText style={styles.rowTitle}>Version</ThemedText><ThemedText style={styles.rowValue}>{version}</ThemedText>
+            <AppText variant="bodyStrong">Version</AppText><AppText variant="amount" tone="secondary">{version}</AppText>
           </View>
         </Section>
       </>}
