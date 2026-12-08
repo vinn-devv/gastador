@@ -165,7 +165,8 @@ export default function InsightsScreen() {
                         )}
                   </ThemedText>
                 </View>
-                </Group>
+                </View>
+              </Group>
             </View>
           ) : (
             <View style={styles.section}>
