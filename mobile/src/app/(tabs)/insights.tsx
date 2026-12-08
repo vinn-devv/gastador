@@ -2,12 +2,12 @@ import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
+import { ProgressRing } from "@/components/ProgressRing";
+import { AppText } from "@/components/AppText";
 import { navBarSpace } from "@/constants/layout";
-
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -18,7 +18,8 @@ import {
   getSettings,
 } from "@/data/repository";
 import { pickCurrentCycle, summarizeCycle } from "@/domain/allowance";
-import { formatMoney, formatMoneyAbbreviated } from "@/domain/money";
+import { formatMoney } from "@/domain/money";
+import { formatPercent } from "@/domain/format-percent";
 import { manilaToday } from "@/domain/dates";
 import type { Category, CurrencyCode, Transaction } from "@/domain/types";
 
@@ -30,9 +31,7 @@ export default function InsightsScreen() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [currency, setCurrency] = useState<CurrencyCode>("PHP");
-  const [cycleSummary, setCycleSummary] = useState<ReturnType<
-    typeof summarizeCycle
-  > | null>(null);
+  const [cycleSummary, setCycleSummary] = useState<ReturnType<typeof summarizeCycle> | null>(null);
   const [loading, setLoading] = useState(true);
 
   useFocusEffect(
@@ -70,237 +69,150 @@ export default function InsightsScreen() {
   );
 
   const breakdown = useMemo(() => {
-    const names = new Map(
-      categories.map((category) => [category.id, category.name]),
-    );
+    const names = new Map(categories.map((category) => [category.id, category.name]));
+    const scopedTransactions = cycleSummary
+      ? transactions
+      : transactions;
     const totals = new Map<string, number>();
-    transactions.forEach((item) => {
-      totals.set(
-        item.categoryId,
-        (totals.get(item.categoryId) ?? 0) + item.amountCentavos,
-      );
+    scopedTransactions.forEach((item) => {
+      totals.set(item.categoryId, (totals.get(item.categoryId) ?? 0) + item.amountCentavos);
     });
     return [...totals.entries()]
       .map(([id, amount]) => ({ id, name: names.get(id) ?? "Unknown", amount }))
       .sort((a, b) => b.amount - a.amount);
-  }, [transactions, categories]);
+  }, [transactions, categories, cycleSummary]);
 
-  const totalSpent = transactions.reduce(
-    (sum, item) => sum + item.amountCentavos,
-    0,
-  );
+  const totalSpent = breakdown.reduce((sum, item) => sum + item.amount, 0);
   const largest = breakdown[0];
+  const spendable = cycleSummary?.spendableCentavos ?? 0;
+  const progress = spendable > 0
+    ? Math.min(1, Math.max(0, (cycleSummary?.spentCentavos ?? 0) / spendable))
+    : 0;
+  const finding = largest
+    ? `${largest.name} took most of your recorded spending.`
+    : "Your spending insights will appear after you record an expense.";
 
   return (
-    <ScreenLayout title="Insights" subtitle="A simple view of where your allowance goes." insetSheet headerAccessory={<View
-            style={[
-              styles.summary,
-              { borderColor: theme.line, backgroundColor: theme.surface },
-            ]}
-          >
-            <View style={styles.summaryItem}>
-              <ThemedText type="small" themeColor="muted">
-                All expenses
-              </ThemedText>
-              <ThemedText style={[styles.summaryValue, { color: theme.text }]}>
-                {formatMoneyAbbreviated(totalSpent, currency)}
-              </ThemedText>
+    <ScreenLayout title="Insights" subtitle="Understand where your allowance goes." insetSheet>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {loading ? (
+          <ThemedText type="small" themeColor="muted">Calculating your spending…</ThemedText>
+        ) : (
+          <>
+            <View style={styles.finding}>
+              <AppText variant="heading">{finding}</AppText>
             </View>
-            <View style={[styles.divider, { backgroundColor: theme.line }]} />
-            <View style={styles.summaryItem}>
-              <ThemedText type="small" themeColor="muted">
-                Transactions
-              </ThemedText>
-              <ThemedText style={styles.summaryValue}>
-                {transactions.length}
-              </ThemedText>
-            </View>
-          </View>}>
-    <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) }]}
-    >
-      <Reanimated.View entering={FadeInDown.duration(360).delay(40)}>
 
-      {loading ? (
-        <ThemedText type="small" themeColor="muted">
-          Calculating your spending…
-        </ThemedText>
-      ) : (
-        <>
-
-
-          {cycleSummary ? (
-            <View style={styles.section}>
-              <ThemedText style={styles.sectionTitle}>
-                This allowance cycle
-              </ThemedText>
-              <Group padding="lg">
-                <View>
-                <View style={styles.cycleRow}>
-                  <ThemedText type="small" themeColor="muted">
-                    Spent so far
-                  </ThemedText>
-                  <ThemedText style={styles.cycleValue}>
-                    {formatMoney(cycleSummary.spentCentavos, currency)}
-                  </ThemedText>
-                </View>
-                <View style={styles.cycleRow}>
-                  <ThemedText type="small" themeColor="muted">
-                    Still available
-                  </ThemedText>
-                  <ThemedText style={styles.cycleValue}>
-                    {formatMoney(Math.max(0, cycleSummary.remainingCentavos), currency)}
-                  </ThemedText>
-                </View>
-                <View style={styles.cycleRow}>
-                  <ThemedText type="small" themeColor="muted">
-                    Daily safe amount
-                  </ThemedText>
-                  <ThemedText style={styles.cycleValue}>
-                    {cycleSummary.dailySafeLimitCentavos === null
-                      ? "—"
-                      : formatMoney(
-                          cycleSummary.dailySafeLimitCentavos,
-                          currency,
-                        )}
-                  </ThemedText>
-                </View>
-                </View>
-              </Group>
-            </View>
-          ) : (
-            <View style={styles.section}>
-              <ThemedText style={styles.sectionTitle}>
-                Allowance cycle
-              </ThemedText>
-              <ThemedText type="small" themeColor="muted">
-                Set up a cycle to see your available balance and daily safe
-                amount.
-              </ThemedText>
-              <Pressable onPress={() => router.push("/new-cycle")} style={[styles.setupButton, { backgroundColor: theme.primary }]} accessibilityRole="button" accessibilityLabel="Set up allowance">
-                <ThemedText style={styles.setupButtonText}>Set up allowance</ThemedText>
-              </Pressable>
-            </View>
-          )}
-
-          <View style={styles.section}>
-            <ThemedText style={styles.sectionTitle}>
-              Spending by category
-            </ThemedText>
-            {breakdown.length === 0 ? (
-              <>
-                <ThemedText type="small" themeColor="muted">
-                  Your category breakdown will appear after you record an expense.
-                </ThemedText>
-                <Pressable onPress={() => router.push("/new-expense")} style={styles.setupButton} accessibilityRole="button" accessibilityLabel="Add an expense">
-                  <ThemedText style={styles.setupButtonText}>Add an expense</ThemedText>
-                </Pressable>
-              </>
-            ) : (
-              <Group padding="lg">
-              {breakdown.map((item) => {
-                const percent =
-                  totalSpent > 0 ? (item.amount / totalSpent) * 100 : 0;
-                return (
-                  <View key={item.id} style={styles.category}>
-                    <View style={styles.categoryTop}>
-                      <ThemedText style={styles.categoryName}>
-                        {item.name}
-                      </ThemedText>
-                      <ThemedText style={styles.categoryAmount}>
-                        {formatMoney(item.amount, currency)}
-                      </ThemedText>
-                    </View>
-                    <View
-                      style={[styles.track, { backgroundColor: theme.sunken }]}
-                    >
-                      <View
-                        style={[
-                          styles.fill,
-                          {
-                            width: `${Math.max(0, Math.min(100, percent))}%`,
-                            backgroundColor: theme.primary,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <ThemedText type="small" themeColor="muted">
-                      {Math.round(percent)}% of recorded spending
-                    </ThemedText>
+            {cycleSummary ? (
+              <View style={styles.ringSection}>
+                <ProgressRing
+                  progress={progress}
+                  trackColor={theme.sunken}
+                  color={theme.accent ?? theme.primary}
+                >
+                  <View style={styles.ringCenter}>
+                    <AppText variant="title">{formatPercent(cycleSummary.spentCentavos, spendable)}</AppText>
+                    <AppText variant="caption" tone="secondary">of allowance spent</AppText>
                   </View>
-                );
-              })}
-              </Group>
+                </ProgressRing>
+              </View>
+            ) : (
+              <View style={styles.emptyCycle}>
+                <AppText variant="body">Set up an allowance cycle to see your progress.</AppText>
+                <Pressable
+                  onPress={() => router.push("/new-cycle")}
+                  style={[styles.action, { backgroundColor: theme.primary }]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Set up allowance"
+                >
+                  <ThemedText style={styles.actionText}>Set up allowance</ThemedText>
+                </Pressable>
+              </View>
             )}
-          </View>
 
-          {largest && (
-            <View style={[styles.note, { backgroundColor: theme.primarySoft }]}>
-              <ThemedText
-                style={[styles.noteTitle, { color: theme.primary }]}
-              >
-                Largest category
-              </ThemedText>
-              <ThemedText style={[styles.noteText, { color: theme.text }]}>
-                {largest.name}, {formatMoney(largest.amount, currency)}
-              </ThemedText>
+            {cycleSummary ? (
+              <View style={styles.section}>
+                <AppText variant="caption" tone="tertiary" style={styles.sectionTitle}>THIS CYCLE</AppText>
+                <Group>
+                  <View style={styles.statRow}>
+                    <AppText variant="body">Spent so far</AppText>
+                    <AppText variant="amount">{formatMoney(cycleSummary.spentCentavos, currency)}</AppText>
+                  </View>
+                  <View style={styles.statRow}>
+                    <AppText variant="body">Money left</AppText>
+                    <AppText variant="amount">{formatMoney(Math.max(0, cycleSummary.remainingCentavos), currency)}</AppText>
+                  </View>
+                  <View style={styles.statRow}>
+                    <AppText variant="body">Daily guide</AppText>
+                    <AppText variant="amount">{cycleSummary.dailySafeLimitCentavos === null ? "—" : formatMoney(cycleSummary.dailySafeLimitCentavos, currency)}</AppText>
+                  </View>
+                  <View style={styles.statRow}>
+                    <AppText variant="body">Transactions</AppText>
+                    <AppText variant="amount">{String(transactions.length)}</AppText>
+                  </View>
+                </Group>
+              </View>
+            ) : null}
+
+            <View style={styles.section}>
+              <AppText variant="caption" tone="tertiary" style={styles.sectionTitle}>SPENDING BY CATEGORY</AppText>
+              {breakdown.length === 0 ? (
+                <View style={styles.emptyCycle}>
+                  <AppText variant="body" tone="secondary">Your category breakdown will appear after you record an expense.</AppText>
+                  <Pressable
+                    onPress={() => router.push("/new-expense")}
+                    style={[styles.action, { backgroundColor: theme.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add an expense"
+                  >
+                    <ThemedText style={styles.actionText}>Add an expense</ThemedText>
+                  </Pressable>
+                </View>
+              ) : (
+                <Group padding="lg">
+                  {breakdown.map((item) => {
+                    const percent = totalSpent > 0 ? item.amount / totalSpent : 0;
+                    return (
+                      <View key={item.id} style={styles.category}>
+                        <View style={styles.categoryTop}>
+                          <AppText variant="bodyStrong" style={styles.categoryName}>{item.name}</AppText>
+                          <AppText variant="amount" style={styles.categoryAmount}>{formatMoney(item.amount, currency)}</AppText>
+                        </View>
+                        <View style={[styles.track, { backgroundColor: theme.sunken }]}>
+                          <View style={[styles.fill, { width: `${Math.max(0, Math.min(100, percent * 100))}%`, backgroundColor: theme.primary }]} />
+                        </View>
+                        <AppText variant="caption" tone="secondary">{formatPercent(item.amount, totalSpent)} of recorded spending</AppText>
+                      </View>
+                    );
+                  })}
+                </Group>
+              )}
             </View>
-          )}
-        </>
-      )}
-      </Reanimated.View>
-    </ScrollView>
+          </>
+        )}
+      </ScrollView>
     </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24 },
-  setupButton: { minHeight: 52, paddingHorizontal: 20, borderRadius: 14, alignItems: "center", justifyContent: "center", alignSelf: "stretch", width: "100%", marginTop: 12 },
-  setupButtonText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
-  summary: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-  },
-  summaryItem: { flex: 1, gap: 4 },
-  summaryValue: {
-    fontFamily: "IBMPlexSans_700Bold",
-    fontSize: 25,
-  },
-  divider: {
-    width: StyleSheet.hairlineWidth,
-    height: 36,
-    marginHorizontal: 14,
-  },
-  section: { marginTop: 26 },
-  sectionTitle: {
-    fontFamily: "IBMPlexSans_600SemiBold",
-    fontSize: 18,
-    marginBottom: 12,
-  },
-  cycleRow: {
-    minHeight: 48,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  cycleValue: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  category: { marginBottom: 17, gap: 6 },
-  categoryTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  categoryName: { fontFamily: "IBMPlexSans_500Medium", fontSize: 14 },
-  categoryAmount: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  track: { height: 7, borderRadius: 8, overflow: "hidden" },
+  content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24, gap: 24 },
+  finding: { paddingVertical: 4 },
+  ringSection: { alignItems: "center", paddingVertical: 8 },
+  ringCenter: { alignItems: "center", justifyContent: "center", gap: 4 },
+  section: { gap: 10 },
+  sectionTitle: { letterSpacing: 0.8, paddingHorizontal: 4 },
+  statRow: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  category: { paddingVertical: 14, gap: 8 },
+  categoryTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  categoryName: { flex: 1 },
+  categoryAmount: { flexShrink: 1, textAlign: "right" },
+  track: { height: 8, borderRadius: 8, overflow: "hidden" },
   fill: { height: "100%", borderRadius: 8 },
-  note: { borderRadius: 6, padding: 15, marginTop: 10 },
-  noteTitle: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 },
-  noteText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 14, marginTop: 3 },
+  emptyCycle: { gap: 12, paddingVertical: 8 },
+  action: { minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  actionText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
 });
