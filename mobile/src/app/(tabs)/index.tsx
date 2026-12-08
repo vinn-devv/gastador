@@ -185,7 +185,7 @@ export default function HomeScreen() {
               onPress={() => router.push("/new-cycle")}
               accessibilityRole="button"
               accessibilityLabel="Start a new allowance cycle"
-              style={styles.heroAction}
+              style={[styles.heroAction, { backgroundColor: colors.ripple }]}
             >
               <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor={colors.onBrand} size={18} />
               <AppText variant="label" tone="onBrand">New cycle</AppText>
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   hero: { borderRadius: radius.lg, padding: space.xl, gap: space.sm },
   header: { gap: space.xs, marginBottom: space.md },
   heroActions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.sm },
-  heroAction: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.12)" },
+  heroAction: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md },
   progressSection: { gap: space.sm },
   progressHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.sm },
   progressTrack: { height: space.sm, borderRadius: radius.full, overflow: "hidden" },
