@@ -9,7 +9,6 @@ import { TOUCH_TARGET } from "@/theme/tokens";
 import { ScreenLayout } from "@/components/screen-layout";
 import { Group } from "@/components/Group";
 import { useAppAlert } from "@/components/app-alert";
-import { SymbolView } from "expo-symbols";
 
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
@@ -36,6 +35,7 @@ export default function NewExpenseScreen() {
   const [amount, setAmount] = useState(params.amount ?? "");
   const [merchant, setMerchant] = useState(params.merchant ?? "");
   const [description, setDescription] = useState("");
+  const [noteFocused, setNoteFocused] = useState(false);
   const [date] = useState(params.date ?? manilaToday());
   const [categoryId, setCategoryId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
@@ -160,22 +160,16 @@ export default function NewExpenseScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.sheet}>
-          <View style={[styles.balancePanel, { backgroundColor: theme.background }]}>
-            <View style={{ flex: 1 }}>
-              <ThemedText style={[styles.balanceLabel, { color: theme.muted }]}>Available to spend</ThemedText>
-              <ThemedText style={[styles.balanceValue, { color: theme.text }]}>{selectedCycleRemaining === null ? "No allowance for this date" : displayMoney(selectedCycleRemaining)}</ThemedText>
-            </View>
-            <Pressable onPress={() => router.push("/new-cycle")} accessibilityRole="button" accessibilityLabel="Set up allowance" style={styles.balanceAdd}>
-              <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor={theme.primary} size={19} />
-            </Pressable>
-          </View>
+          <ThemedText style={[styles.availableCaption, { color: theme.muted }]}>
+            Available to spend · {selectedCycleRemaining === null ? "No allowance for this date" : displayMoney(selectedCycleRemaining)}
+          </ThemedText>
 
           <Group padding="lg">
           <View style={styles.amountArea}>
             <ThemedText style={[styles.amountLabel, { color: theme.text }]}>How much did you spend?</ThemedText>
             <View style={[styles.amountInputWrap, { borderColor: theme.line, backgroundColor: theme.surface }]}>
               <ThemedText style={[styles.currencyPrefix, { color: theme.primary }]}>{currency === "PHP" ? "₱" : currency}</ThemedText>
-              <TextInput value={amount} onChangeText={(value) => { setAmount(value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")); setError(""); setFundsError(""); }} placeholder="0.00" placeholderTextColor={theme.muted} keyboardType="decimal-pad" accessibilityLabel="Expense amount" style={[styles.amountInput, { color: theme.text }]} />
+              <TextInput autoFocus value={amount} onChangeText={(value) => { setAmount(value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")); setError(""); setFundsError(""); }} placeholder="0.00" placeholderTextColor={theme.muted} keyboardType="decimal-pad" accessibilityLabel="Expense amount" style={[styles.amountInput, { color: theme.text }]} />
             </View>
             {!!liveFundsMessage && <ThemedText accessibilityLiveRegion="polite" style={styles.fundsError}>{liveFundsMessage}</ThemedText>}
           </View>
@@ -213,16 +207,19 @@ export default function NewExpenseScreen() {
 
           <View style={styles.field}>
             <ThemedText style={[styles.label, { color: theme.text }]}>Note (optional)</ThemedText>
-            <TextInput value={description} onChangeText={setDescription} placeholder="Add a short note" placeholderTextColor={theme.muted} accessibilityLabel="Optional expense note" style={[...fieldStyle, styles.noteInput]} multiline />
+            <TextInput value={description} onChangeText={setDescription} placeholder="Add a short note" placeholderTextColor={theme.muted} accessibilityLabel="Optional expense note" onFocus={() => setNoteFocused(true)} onBlur={() => setNoteFocused(false)} style={[...fieldStyle, styles.noteInput, noteFocused && styles.noteInputExpanded]} />
           </View>
 
           {!!error && <View style={[styles.error, { backgroundColor: theme.dangerSoft }]}><ThemedText style={[styles.errorText, { color: theme.danger }]}>{error}</ThemedText></View>}
-          <Pressable onPress={() => void save()} disabled={saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} accessibilityRole="button" accessibilityLabel="Save expense" style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday() ? 0.55 : 1 }]}>
-            <ThemedText style={styles.saveButtonText}>{saving ? "Saving expense…" : "Save expense"}</ThemedText>
-          </Pressable>
+
           </Group>
         </View>
       </ScrollView>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
+        <Pressable onPress={() => void save()} disabled={saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} accessibilityRole="button" accessibilityLabel="Save expense" style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday() ? 0.55 : 1 }]}>
+          <ThemedText style={styles.saveButtonText}>{saving ? "Saving expense…" : "Save expense"}</ThemedText>
+        </Pressable>
+      </View>
       </KeyboardAvoidingView>
     </ScreenLayout>
   );
@@ -232,15 +229,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   sheet: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 24 },
-  balancePanel: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 15, padding: 14, marginBottom: 18 },
-  balanceLabel: { fontFamily: "IBMPlexSans_400Regular", fontSize: 11 },
-  balanceValue: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 19, marginTop: 3 },
-  balanceAdd: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  availableCaption: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13, marginBottom: 16 },
   amountArea: { paddingVertical: 4, marginBottom: 18, gap: 8 },
   amountLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   amountInputWrap: { minHeight: 60, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   currencyPrefix: { fontFamily: "IBMPlexSans_700Bold", fontSize: 24 },
-  amountInput: { flex: 1, minWidth: 0, fontFamily: "IBMPlexSans_700Bold", fontSize: 25, paddingVertical: 8 },
+  amountInput: { flex: 1, minWidth: 0, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40, paddingVertical: 8 },
   fundsError: { color: "#DC2626", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
   field: { marginBottom: 18, gap: 8 },
   fieldHeading: { gap: 3 },
@@ -251,9 +245,11 @@ const styles = StyleSheet.create({
   option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 9, paddingHorizontal: 13, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
   muted: { color: "#68747D", fontSize: 12 },
-  noteInput: { minHeight: 78, paddingTop: 11, textAlignVertical: "top" },
+  noteInput: { minHeight: 56, paddingTop: 14 },
+  noteInputExpanded: { minHeight: 100, textAlignVertical: "top" },
   error: { padding: 12, borderRadius: 10, marginBottom: 14 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
-  saveButton: { minHeight: 52, borderRadius: 15, marginTop: 4, alignItems: "center", justifyContent: "center" },
+  footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E8F0" },
+  saveButton: { minHeight: 56, borderRadius: 16, marginTop: 4, alignItems: "center", justifyContent: "center" },
   saveButtonText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
 });
