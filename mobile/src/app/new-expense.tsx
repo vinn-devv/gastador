@@ -161,7 +161,7 @@ export default function NewExpenseScreen() {
   return (
     <ScreenLayout title="Add expense" subtitle="Record what you spent and keep your allowance up to date." onBack={() => router.back()} stackScreen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + SHEET_GAP + 24 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + SHEET_GAP + space.xl }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.sheet}>
           <ThemedText style={[styles.availableCaption, { color: theme.muted }]}>
             Available to spend · {selectedCycleRemaining === null ? "No allowance for this date" : displayMoney(selectedCycleRemaining)}
