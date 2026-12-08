@@ -28,7 +28,7 @@ import {
   type SettingsPreferences,
 } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
-import { radius, space } from "@/theme/tokens";
+import { radius, size, space, type as typography } from "@/theme/tokens";
 
 function categoryIcon(category: string, color: string) {
   const value = category.toLowerCase();
@@ -248,11 +248,11 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.xl },
   search: {
-    minHeight: 56,
+    minHeight: size.field,
     borderWidth: 1.5,
     borderRadius: radius.md,
     paddingHorizontal: space.lg,
-    fontSize: 16,
+    fontSize: typography.body.fontSize,
     marginBottom: space.xs,
   },
   summary: {
@@ -263,5 +263,5 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   empty: { paddingVertical: space.xxl, alignItems: "center", gap: space.sm },
-  addExpense: { minHeight: 56, paddingHorizontal: space.xl, borderRadius: radius.md, alignItems: "center", justifyContent: "center", marginTop: space.sm },
+  addExpense: { minHeight: size.button, paddingHorizontal: space.xl, borderRadius: radius.md, alignItems: "center", justifyContent: "center", marginTop: space.sm },
 });
