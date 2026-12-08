@@ -24,7 +24,7 @@ import { addDays, diffDays, formatDate, isValidDate, manilaToday } from "@/domai
 import { cycleForDate, nextAllowanceDate } from "@/domain/allowance";
 import { parseMoney } from "@/domain/money";
 import type { Cycle, Frequency } from "@/domain/types";
-import { TOUCH_TARGET, radius, space } from "@/theme/tokens";
+import { TOUCH_TARGET, radius, size, space, type as typography } from "@/theme/tokens";
 
 const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: "weekly", label: "Weekly" },
@@ -172,7 +172,7 @@ export default function NewCycleScreen() {
 
           <View style={styles.field}>
             {mode === "edit_current" && currentCycle
-              ? <View style={{ gap: 7 }}>
+              ? <View style={{ gap: space.sm }}>
                   <ThemedText style={styles.label}>Current cycle starts on</ThemedText>
                   <ThemedText type="small" themeColor="muted">{formatDate(currentCycle.startDate)}</ThemedText>
                 </View>
@@ -212,13 +212,13 @@ export default function NewCycleScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xl },
   field: { marginBottom: space.lg, gap: space.sm },
-  label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  input: { minHeight: 56, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg, fontFamily: "IBMPlexSans_400Regular", fontSize: 16 },
-  amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 32 },
+  label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: typography.label.fontSize },
+  input: { minHeight: size.field, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg, fontFamily: "IBMPlexSans_400Regular", fontSize: typography.body.fontSize },
+  amountInput: { minHeight: size.heroInput, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: typography.amountHero.fontSize },
   options: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   option: { minHeight: TOUCH_TARGET, borderWidth: 1.5, borderRadius: radius.full, paddingHorizontal: space.lg, justifyContent: "center" },
-  optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
+  optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: typography.label.fontSize },
   error: { padding: space.md, borderRadius: radius.sm, marginBottom: space.md, gap: space.sm },
-  errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
+  errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: typography.caption.fontSize },
   footer: { paddingHorizontal: space.xl, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
 });
