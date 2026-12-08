@@ -163,7 +163,7 @@ export default function SettingsScreen() {
   return <ScreenLayout title="Settings" subtitle="" insetSheet>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.content, { paddingBottom: navBarSpace(insets.bottom) + 48 }]}>
-      {loading || !settings ? <ThemedText style={styles.loading}>Loading settings…</ThemedText> : <>
+      {loading || !settings ? <ThemedText style={[styles.loading, { color: theme.textSecondary }]}>Loading settings…</ThemedText> : <>
         <Section title="Preferences" delay={0}>
           <SettingRow title="Currency" value={currencyOptions.find((item) => item.code === settings.currency)?.label ?? settings.currency} onPress={chooseCurrency} />
           <SettingRow title="Number format" value={value("numberFormat")} onPress={() => choose("numberFormat", "Number format", ["comma", "dot"])} />
@@ -190,12 +190,12 @@ export default function SettingsScreen() {
     <Modal visible={methodsOpen} animationType="slide" transparent onRequestClose={() => setMethodsOpen(false)}>
       <View style={styles.modalBackdrop}><View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
         <View style={styles.modalHeader}><ThemedText style={[styles.modalTitle, { color: theme.text }]}>Payment methods</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Close payment methods" onPress={() => setMethodsOpen(false)}><ThemedText style={[styles.modalClose, { color: theme.primary }]}>Done</ThemedText></Pressable></View>
-        <ThemedText style={styles.note}>Built-in methods: Cash, GCash, Maya, Bank and Other. Add your own below.</ThemedText>
+        <ThemedText style={[styles.note, { color: theme.textSecondary }]}>Built-in methods: Cash, GCash, Maya, Bank and Other. Add your own below.</ThemedText>
         {methods.map((item) => <View key={item.id} style={styles.categoryItem}>
           <Pressable style={styles.categoryNameArea} accessibilityRole="button" accessibilityLabel={"Rename " + item.name} onPress={() => { setEditingMethod(item.id); setMethodName(item.name); }}><ThemedText style={styles.rowTitle}>{item.name}</ThemedText></Pressable>
           <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => showAlert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><Trash2 size={17} color={theme.danger} strokeWidth={1.75} /></Pressable>
         </View>)}
-        <ThemedText style={styles.editorHeading}>{editingMethod ? "RENAME METHOD" : "NEW METHOD"}</ThemedText>
+        <ThemedText style={[styles.editorHeading, { color: theme.textSecondary }]}>{editingMethod ? "RENAME METHOD" : "NEW METHOD"}</ThemedText>
         <TextInput value={methodName} onChangeText={setMethodName} placeholder="e.g. Credit card" placeholderTextColor={theme.muted} style={[styles.categoryInput, { backgroundColor: theme.surfaceMuted, color: theme.text }]} maxLength={32} accessibilityLabel="Payment method name" />
         <View style={styles.modalActions}><Pressable style={styles.secondaryButton} onPress={() => { setEditingMethod(null); setMethodName(""); }}><ThemedText style={[styles.secondaryButtonText, { color: theme.primary }]}>New</ThemedText></Pressable><Pressable style={styles.primaryButton} onPress={() => void saveMethod()}><ThemedText style={[styles.primaryButtonText, { color: theme.onPrimary }]}>{editingMethod ? "Save changes" : "Add method"}</ThemedText></Pressable></View>
       </View></View>
@@ -213,9 +213,9 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   rowTitleLine: { flexDirection: "row", alignItems: "center", gap: 12 },
   trailing: { flexDirection: "row", alignItems: "center", gap: 6 },
-  note: { color: "#475569", fontFamily: "IBMPlexSans_400Regular", fontSize: 13, paddingVertical: 8 },
+  note: { fontFamily: "IBMPlexSans_400Regular", fontSize: 13, paddingVertical: 8 },
   versionRow: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 },
-  loading: { padding: 20, color: "#475569" },
+  loading: { padding: 20 },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
   modalCard: { maxHeight: "88%", borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.xl, gap: space.sm },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -226,11 +226,11 @@ const styles = StyleSheet.create({
   categorySwatch: { width: 13, height: 13, borderRadius: 7 },
   categoryNameArea: { flex: 1, justifyContent: "center", minHeight: 48 },
   smallAction: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
-  editorHeading: { color: "#475569", fontFamily: "IBMPlexSans_700Bold", fontSize: 12, letterSpacing: 0.6 },
+  editorHeading: { fontFamily: "IBMPlexSans_700Bold", fontSize: 12, letterSpacing: 0.6 },
   categoryInput: { minHeight: 48, borderRadius: radius.md, paddingHorizontal: space.md, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
   palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
   paletteDot: { width: 27, height: 27, borderRadius: 14 },
-  paletteSelected: { borderWidth: 3, borderColor: "#0F172A" },
+  paletteSelected: { borderWidth: 3, borderColor: theme.text },
   modalActions: { flexDirection: "row", gap: 10 },
   secondaryButton: { minHeight: 48, minWidth: 72, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   secondaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
