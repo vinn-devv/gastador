@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Bus, BookOpen, Ellipsis, Receipt, UserRound, UtensilsCrossed } from "lucide-react-native";
+import { SymbolView } from "expo-symbols";
 import { StatusBar } from "expo-status-bar";
 import { Screen } from "@/components/Screen";
 import { Group } from "@/components/Group";
@@ -36,18 +36,18 @@ type Dashboard = {
 
 function categoryIcon(category: string, color: string) {
   const value = category.toLowerCase();
-  const Icon = value.includes("food")
-    ? UtensilsCrossed
+  const name = value.includes("food")
+    ? { ios: "fork.knife", android: "restaurant", web: "restaurant" }
     : value.includes("transport")
-      ? Bus
+      ? { ios: "bus", android: "directions_bus", web: "directions_bus" }
       : value.includes("school")
-        ? BookOpen
+        ? { ios: "book.closed", android: "menu_book", web: "menu_book" }
         : value.includes("bill")
-          ? Receipt
+          ? { ios: "receipt", android: "receipt_long", web: "receipt_long" }
           : value.includes("personal")
-            ? UserRound
-            : Ellipsis;
-  return <Icon size={20} color={color} strokeWidth={1.75} />;
+            ? { ios: "person.crop.circle", android: "person", web: "person" }
+            : { ios: "ellipsis", android: "more_horiz", web: "more_horiz" };
+  return <SymbolView name={name} size={20} tintColor={color} />;
 }
 
 function paymentLabel(value: string) {
