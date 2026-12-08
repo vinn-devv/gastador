@@ -1,7 +1,7 @@
 import { Tabs, useRouter } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { SymbolView } from "expo-symbols";
-import { Animated, Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
@@ -43,21 +43,17 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
   const { height } = useWindowDimensions();
   const [menuOpen, setMenuOpen] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [overlayProgress] = useState(() => new Animated.Value(0));
-  const [menuItemProgress] = useState(() => [new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]);
-  const [buttonRotation] = useState(() => new Animated.Value(0));
+
   
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => {
       setKeyboardVisible(true);
       setMenuOpen(false);
-      overlayProgress.setValue(0);
-      buttonRotation.setValue(0);
-      menuItemProgress.forEach((value) => value.setValue(0));
+
     });
     const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
     return () => { show.remove(); hide.remove(); };
-  }, [overlayProgress, buttonRotation, menuItemProgress]);
+  }, []);
 
   const safeBottom = Math.max(insets.bottom, SHEET_GAP);
   const safeExtra = safeBottom - SHEET_GAP;
@@ -67,30 +63,12 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
     if (menuOpen) return;
     setMenuOpen(true);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    overlayProgress.setValue(0);
-    menuItemProgress.forEach((value) => value.setValue(0));
-    Animated.parallel([
-      Animated.timing(overlayProgress, { toValue: 1, duration: 180, useNativeDriver: true }),
-      Animated.timing(buttonRotation, { toValue: 1, duration: 200, useNativeDriver: true }),
-      Animated.stagger(60, menuItemProgress.map((value) => Animated.spring(value, { toValue: 1, damping: 15, stiffness: 190, mass: 0.72, useNativeDriver: true }))),
-    ]).start();
-  }, [menuOpen, overlayProgress, menuItemProgress, buttonRotation]);
+  }, [menuOpen]);
 
   const closeMenu = useCallback((afterClose?: () => void) => {
-    if (!menuOpen) {
-      afterClose?.();
-      return;
-    }
-    Animated.parallel([
-      Animated.timing(overlayProgress, { toValue: 0, duration: 200, useNativeDriver: true }),
-      Animated.timing(buttonRotation, { toValue: 0, duration: 200, useNativeDriver: true }),
-      ...menuItemProgress.map((value) => Animated.timing(value, { toValue: 0, duration: 180, useNativeDriver: true })),
-    ]).start(({ finished }) => {
-      if (!finished) return;
-      setMenuOpen(false);
-      afterClose?.();
-    });
-  }, [menuOpen, overlayProgress, buttonRotation, menuItemProgress]);
+    setMenuOpen(false);
+    afterClose?.();
+  }, []);
 
   const chooseAction = useCallback((route: "/scan" | "/new-expense" | "/new-cycle") => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -99,33 +77,14 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
   const visibleRoutes = state.routes.filter((route) => VISIBLE_TABS.includes(route.name as (typeof VISIBLE_TABS)[number]));
   if (keyboardVisible) return null;
-  const rotate = buttonRotation.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] });
 
   return (
     <View pointerEvents="box-none" style={[styles.host, { height: NAV_HEIGHT + safeBottom }]}>
       {menuOpen ? (
         <>
-          <Animated.View pointerEvents="none" style={[styles.dimLayer, { top: -height + dockHeight, bottom: -dockHeight, opacity: overlayProgress }]} />
+          <View pointerEvents="none" style={[styles.dimLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
           <Pressable accessibilityRole="button" accessibilityLabel="Close add expense menu" onPress={() => closeMenu()} style={[styles.dismissLayer, { top: -height + dockHeight, bottom: -dockHeight }]} />
           <View pointerEvents="box-none" style={[styles.menuStack, { bottom: insets.bottom + 104 }]}>
-            <Animated.View style={{ opacity: menuItemProgress[0], transform: [{ translateY: menuItemProgress[0].interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }, { scale: menuItemProgress[0].interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Scan QR" onPress={() => chooseAction("/scan")} style={styles.menuPill}>
-                <SymbolView name={{ ios: "viewfinder", android: "qr_code_scanner", web: "qr_code_scanner" }} tintColor="#2563EB" size={20} />
-                <ThemedText style={styles.menuText}>Scan QR</ThemedText>
-              </Pressable>
-            </Animated.View>
-            <Animated.View style={{ opacity: menuItemProgress[1], transform: [{ translateY: menuItemProgress[1].interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }, { scale: menuItemProgress[1].interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Add expense" onPress={() => chooseAction("/new-expense")} style={styles.menuPill}>
-                <SymbolView name={{ ios: "receipt", android: "receipt_long", web: "receipt_long" }} tintColor="#2563EB" size={20} />
-                <ThemedText style={styles.menuText}>Add expense</ThemedText>
-              </Pressable>
-            </Animated.View>
-            <Animated.View style={{ opacity: menuItemProgress[2], transform: [{ translateY: menuItemProgress[2].interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }, { scale: menuItemProgress[2].interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Add allowance" onPress={() => chooseAction("/new-cycle")} style={styles.menuPill}>
-                <SymbolView name={{ ios: "wallet.bifold", android: "account_balance_wallet", web: "account_balance_wallet" }} tintColor="#2563EB" size={20} />
-                <ThemedText style={styles.menuText}>Add allowance</ThemedText>
-              </Pressable>
-            </Animated.View>
           </View>
         </>
       ) : null}
@@ -178,19 +137,19 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
         </View>
       </View>
 
-      <Animated.View pointerEvents="box-none" style={[styles.scanButtonWrap, { bottom: safeBottom + 28 }]}>
-        <Animated.View style={[styles.scanButtonMotion, { transform: [{ rotate }] }]}>
+      <View pointerEvents="box-none" style={[styles.scanButtonWrap, { bottom: safeBottom + 28 }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add expense"
+          accessibilityHint="Opens actions for adding an expense or allowance."
           accessibilityState={{ expanded: menuOpen }}
           onPress={() => menuOpen ? closeMenu() : openMenu()}
-          style={styles.scanButton}
+          android_ripple={{ color: "rgba(18,48,107,0.12)", borderless: true }}
+          style={({ pressed }) => [styles.scanButton, pressed && styles.scanButtonPressed]}
         >
           <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#12306B" size={28} />
         </Pressable>
-        </Animated.View>
-      </Animated.View>
+      </View>
     </View>
   );
 }
@@ -220,7 +179,6 @@ const styles = StyleSheet.create({
   tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
   centerSlot: { flex: 1, minWidth: 0, height: 48 },
   scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 56, zIndex: 5, elevation: 8 },
-  scanButtonMotion: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
   scanButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F5B71A", alignItems: "center", justifyContent: "center", shadowColor: "#12306B", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 6, elevation: 6 },
   scanButtonPressed: { opacity: 0.88 },
 });
