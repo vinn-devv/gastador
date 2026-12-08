@@ -192,7 +192,7 @@ export default function SettingsScreen() {
         <View style={styles.modalHeader}><ThemedText style={[styles.modalTitle, { color: theme.text }]}>Payment methods</ThemedText><Pressable accessibilityRole="button" accessibilityLabel="Close payment methods" onPress={() => setMethodsOpen(false)}><ThemedText style={[styles.modalClose, { color: theme.primary }]}>Done</ThemedText></Pressable></View>
         <ThemedText style={[styles.note, { color: theme.textSecondary }]}>Built-in methods: Cash, GCash, Maya, Bank and Other. Add your own below.</ThemedText>
         {methods.map((item) => <View key={item.id} style={styles.categoryItem}>
-          <Pressable style={styles.categoryNameArea} accessibilityRole="button" accessibilityLabel={"Rename " + item.name} onPress={() => { setEditingMethod(item.id); setMethodName(item.name); }}><ThemedText style={styles.rowTitle}>{item.name}</ThemedText></Pressable>
+          <Pressable style={styles.categoryNameArea} accessibilityRole="button" accessibilityLabel={"Rename " + item.name} onPress={() => { setEditingMethod(item.id); setMethodName(item.name); }}><AppText variant="bodyStrong">{item.name}</AppText></Pressable>
           <Pressable style={styles.smallAction} accessibilityRole="button" accessibilityLabel={"Delete " + item.name} onPress={() => showAlert("Remove payment method?", "Past expenses will keep this method in their history.", [{ text: "Cancel", style: "cancel" }, { text: "Remove", style: "destructive", onPress: async () => { await deleteCustomPaymentMethod(db, item.id); setMethods(await getCustomPaymentMethods(db)); const currentSettings = settings; if (currentSettings && currentSettings.preferences.defaultPaymentMethod === "custom:" + item.id) void update({ preferences: { ...currentSettings.preferences, defaultPaymentMethod: "cash" } }); } }])}><Trash2 size={17} color={theme.danger} strokeWidth={1.75} /></Pressable>
         </View>)}
         <ThemedText style={[styles.editorHeading, { color: theme.textSecondary }]}>{editingMethod ? "RENAME METHOD" : "NEW METHOD"}</ThemedText>
@@ -205,33 +205,32 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 22, paddingTop: 18, gap: 18 },
-  section: { gap: 8 },
-  row: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 5 },
+  content: { paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.xl },
+  section: { gap: space.sm },
+  row: { minHeight: TOUCH_TARGET + space.sm, flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.xs },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.55 },
-  rowText: { flex: 1, gap: 2 },
-  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: 12 },
-  trailing: { flexDirection: "row", alignItems: "center", gap: 6 },
-  note: { fontFamily: "IBMPlexSans_400Regular", fontSize: 13, paddingVertical: 8 },
-  versionRow: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 },
-  loading: { padding: 20 },
+  rowText: { flex: 1, gap: space.xs },
+  rowTitleLine: { flexDirection: "row", alignItems: "center", gap: space.md },
+  trailing: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  note: { fontFamily: "IBMPlexSans_400Regular", fontSize: 13, paddingVertical: space.sm },
+  versionRow: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xs },
+  loading: { padding: space.xl },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
   modalCard: { maxHeight: "88%", borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.xl, gap: space.sm },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   modalTitle: { fontFamily: "IBMPlexSans_700Bold", fontSize: 22 },
   modalClose: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
   categoryList: { maxHeight: 300 },
-  categoryItem: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
-  categorySwatch: { width: 13, height: 13, borderRadius: 7 },
-  categoryNameArea: { flex: 1, justifyContent: "center", minHeight: 48 },
+  categoryItem: { minHeight: TOUCH_TARGET + space.xs, flexDirection: "row", alignItems: "center", gap: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
+  categorySwatch: { width: space.md, height: space.md, borderRadius: radius.full },
+  categoryNameArea: { flex: 1, justifyContent: "center", minHeight: TOUCH_TARGET },
   smallAction: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
   editorHeading: { fontFamily: "IBMPlexSans_700Bold", fontSize: 12, letterSpacing: 0.6 },
-  categoryInput: { minHeight: 48, borderRadius: radius.md, paddingHorizontal: space.md, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
-  palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
-  paletteDot: { width: 27, height: 27, borderRadius: 14 },
-  paletteSelected: { borderWidth: 3, borderColor: theme.text },
-  modalActions: { flexDirection: "row", gap: 10 },
+  categoryInput: { minHeight: TOUCH_TARGET, borderRadius: radius.md, paddingHorizontal: space.md, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
+  palette: { flexDirection: "row", justifyContent: "space-between", paddingVertical: space.xs },
+  paletteDot: { width: space.xxl - space.xs, height: space.xxl - space.xs, borderRadius: radius.full },
+  modalActions: { flexDirection: "row", gap: space.sm },
   secondaryButton: { minHeight: 48, minWidth: 72, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   secondaryButtonText: { fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
   primaryButton: { flex: 1, minHeight: 48, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
