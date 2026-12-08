@@ -154,7 +154,7 @@ export default function NewCycleScreen() {
     <ScreenLayout title={mode === "edit_current" ? "Edit allowance" : "New allowance cycle"} subtitle={mode === "edit_current" ? "Update the current cycle without removing its expenses." : "Set up the next allowance period."} onBack={() => router.back()} stackScreen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
-          <Group padding={16}>
+          <Group padding="lg">
           {currentCycle ? (
             <View style={styles.field}>
               <ThemedText style={styles.label}>Allowance action</ThemedText>
