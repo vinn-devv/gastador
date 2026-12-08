@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/AppText";
+import { Screen } from "@/components/Screen";
 import { useTheme } from "@/hooks/use-theme";
 import { SHEET_GAP } from "@/constants/layout";
 import { radius, space } from "@/theme/tokens";
@@ -67,7 +68,18 @@ export function ScreenLayout({
           insetSheet && styles.insetSheet,
         ]}
       >
-        {children}
+        <Screen
+          scroll={false}
+          withNav={false}
+          contentContainerStyle={{
+            paddingHorizontal: 0,
+            paddingTop: 0,
+            paddingBottom: 0,
+            gap: 0,
+          }}
+        >
+          {children}
+        </Screen>
       </View>
     </View>
   );
