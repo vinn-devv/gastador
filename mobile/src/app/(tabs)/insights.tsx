@@ -121,7 +121,8 @@ export default function InsightsScreen() {
                 <ProgressRing
                   progress={progress}
                   trackColor={theme.track}
-                  color={theme.accent ?? theme.brand}
+                  color={progress >= 0.85 ? theme.warning : theme.accent}
+                  pulse={ringPulse}
                 >
                   <View style={styles.ringCenter}>
                     <AppText variant="title">{formatPercent(cycleSummary.spentCentavos, spendable)}</AppText>
