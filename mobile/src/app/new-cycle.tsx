@@ -201,7 +201,7 @@ export default function NewCycleScreen() {
 
           </Group>
         </ScrollView>
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background, borderTopColor: theme.line }]}>
           <Button label={mode === "edit_current" ? "Update allowance" : "Save allowance cycle"} onPress={() => void save()} loading={saving} />
         </View>
       </KeyboardAvoidingView>
@@ -220,5 +220,5 @@ const styles = StyleSheet.create({
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: typography.label.fontSize },
   error: { padding: space.md, borderRadius: radius.sm, marginBottom: space.md, gap: space.sm },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: typography.caption.fontSize },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
 });
