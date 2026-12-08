@@ -19,10 +19,10 @@ import {
   getSettings,
 } from "@/data/repository";
 import { pickCurrentCycle, summarizeCycle } from "@/domain/allowance";
-import { formatMoney } from "@/domain/money";
+import { formatMoneyWithPreferences } from "@/domain/money";
 import { formatPercent } from "@/domain/format-percent";
 import { manilaToday } from "@/domain/dates";
-import type { Category, CurrencyCode, Transaction } from "@/domain/types";
+import { DEFAULT_PREFERENCES, type Category, type CurrencyCode, type SettingsPreferences, type Transaction } from "@/domain/types";
 
 export default function InsightsScreen() {
   const db = useSQLiteContext();
@@ -32,6 +32,7 @@ export default function InsightsScreen() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [currency, setCurrency] = useState<CurrencyCode>("PHP");
+  const [preferences, setPreferences] = useState<SettingsPreferences>(DEFAULT_PREFERENCES);
   const [cycleSummary, setCycleSummary] = useState<ReturnType<typeof summarizeCycle> | null>(null);
   const [loading, setLoading] = useState(true);
   const [ringPulse, setRingPulse] = useState(false);
@@ -55,6 +56,7 @@ export default function InsightsScreen() {
           setTransactions(all);
           setCategories(categoryList);
           setCurrency(settings.currency);
+          setPreferences(settings.preferences);
           setCycleSummary(
             current ? summarizeCycle(current.cycle, all, manilaToday(), incomeEntries) : null,
           );
@@ -85,6 +87,7 @@ export default function InsightsScreen() {
       .sort((a, b) => b.amount - a.amount);
   }, [transactions, categories, cycleSummary]);
 
+  const displayMoney = (amount: number) => formatMoneyWithPreferences(amount, currency, preferences);
   const totalSpent = breakdown.reduce((sum, item) => sum + item.amount, 0);
   const largest = breakdown[0];
   const spendable = cycleSummary?.spendableCentavos ?? 0;
@@ -148,9 +151,9 @@ export default function InsightsScreen() {
               <View style={styles.section}>
                 <AppText variant="caption" tone="tertiary" style={styles.sectionTitle}>THIS CYCLE</AppText>
                 <Group>
-                  <Row label="Spent so far" value={formatMoney(cycleSummary.spentCentavos, currency)} />
-                  <Row label="Money left" value={formatMoney(Math.max(0, cycleSummary.remainingCentavos), currency)} />
-                  <Row label="Daily guide" value={cycleSummary.dailySafeLimitCentavos === null ? "—" : formatMoney(cycleSummary.dailySafeLimitCentavos, currency)} />
+                  <Row label="Spent so far" value={displayMoney(cycleSummary.spentCentavos)} />
+                  <Row label="Money left" value={displayMoney(Math.max(0, cycleSummary.remainingCentavos))} />
+                  <Row label="Daily guide" value={cycleSummary.dailySafeLimitCentavos === null ? "—" : displayMoney(cycleSummary.dailySafeLimitCentavos)} />
                   <Row label="Transactions" value={String(transactions.length)} />
                 </Group>
               </View>
@@ -178,7 +181,7 @@ export default function InsightsScreen() {
                       <View key={item.id} style={styles.category}>
                         <View style={styles.categoryTop}>
                           <AppText variant="bodyStrong" style={styles.categoryName}>{item.name}</AppText>
-                          <AppText variant="amount" style={styles.categoryAmount}>{formatMoney(item.amount, currency)}</AppText>
+                          <AppText variant="amount" style={styles.categoryAmount}>{displayMoney(item.amount)}</AppText>
                         </View>
                         <View style={[styles.track, { backgroundColor: theme.track }]}>
                           <View style={[styles.fill, { width: `${Math.max(0, Math.min(100, percent * 100))}%`, backgroundColor: theme.brand }]} />
