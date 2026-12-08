@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
+import { ChevronRight } from "lucide-react-native";
 import { ThemedText } from "@/components/themed-text";
 import { formatDateWithPreference, isValidDate, toLocalDateString, type DateDisplayFormat } from "@/domain/dates";
 import { useTheme } from "@/hooks/use-theme";
@@ -15,6 +16,7 @@ type Props = {
   accessibilityLabel?: string;
   maxFontSizeMultiplier?: number;
   compact?: boolean;
+  row?: boolean;
   dateFormat?: DateDisplayFormat;
 };
 
@@ -28,7 +30,7 @@ function isoFromDate(value: Date): string {
   return toLocalDateString(value);
 }
 
-export function DateField({ label, value, onChange, maximumDate, minimumDate, error, accessibilityLabel, maxFontSizeMultiplier, compact = false, dateFormat = "DMMM" }: Props) {
+export function DateField({ label, value, onChange, maximumDate, minimumDate, error, accessibilityLabel, maxFontSizeMultiplier, compact = false, row = false, dateFormat = "DMMM" }: Props) {
   const theme = useTheme();
   const [iosVisible, setIosVisible] = useState(false);
   const [draft, setDraft] = useState(dateFromIso(value));
@@ -57,15 +59,31 @@ export function DateField({ label, value, onChange, maximumDate, minimumDate, er
 
   return (
     <View style={compact ? styles.compactField : styles.field}>
-      {!compact && <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.label, { color: theme.text }]}>{label}</ThemedText>}
+      {!compact && !row && <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.label, { color: theme.text }]}>{label}</ThemedText>}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
         onPress={openPicker}
-        style={[styles.value, compact && styles.compactValue, { borderColor: error ? theme.danger : theme.line, backgroundColor: theme.surface }]}
+        style={[
+          row ? styles.rowValue : styles.value,
+          compact && styles.compactValue,
+          { borderColor: error ? theme.danger : theme.line, backgroundColor: row ? "transparent" : theme.surface },
+        ]}
       >
-        <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.valueText, { color: theme.text }]}>{formatDateWithPreference(value, dateFormat)}</ThemedText>
-        <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={{ color: theme.primary, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 }}>Change</ThemedText>
+        {row ? (
+          <>
+            <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.rowLabel, { color: theme.text }]}>{label}</ThemedText>
+            <View style={styles.rowTrailing}>
+              <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.valueText, { color: theme.text }]}>{formatDateWithPreference(value, dateFormat)}</ThemedText>
+              <ChevronRight size={18} color={theme.muted} strokeWidth={1.75} />
+            </View>
+          </>
+        ) : (
+          <>
+            <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.valueText, { color: theme.text }]}>{formatDateWithPreference(value, dateFormat)}</ThemedText>
+            <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={{ color: theme.primary, fontFamily: "IBMPlexSans_600SemiBold", fontSize: 13 }}>Change</ThemedText>
+          </>
+        )}
       </Pressable>
       {!!error && <ThemedText maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
       {Platform.OS === "ios" && (
@@ -102,6 +120,9 @@ const styles = StyleSheet.create({
   compactField: { gap: 0 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   value: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  rowValue: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 },
+  rowLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 16 },
+  rowTrailing: { flexDirection: "row", alignItems: "center", gap: 8 },
   compactValue: { minHeight: 36, borderRadius: 10, paddingHorizontal: 10 },
   valueText: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
   error: { fontFamily: "IBMPlexSans_400Regular", fontSize: 12 },
