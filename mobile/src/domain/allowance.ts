@@ -13,6 +13,7 @@ export interface CycleSummary {
   daysRemaining: number;
   daysUntilStart: number;
   spendableCentavos: Centavos;
+  availableCentavos: Centavos;
   spentCentavos: Centavos;
   remainingCentavos: Centavos;
   spentTodayCentavos: Centavos;
@@ -45,6 +46,24 @@ export function expensesInCycle(cycle: Pick<Cycle, 'startDate' | 'endDate'>, txs
   let total = 0;
   for (const t of txs) if (t.date >= cycle.startDate && t.date <= cycle.endDate) total += t.amountCentavos;
   return total;
+}
+
+export function availableToSpendCentavos(
+  cycle: Cycle,
+  txs: Transaction[],
+  income: IncomeEntry[] = [],
+): Centavos {
+  const addedFunds = income.reduce(
+    (total, entry) =>
+      entry.date >= cycle.startDate && entry.date <= cycle.endDate
+        ? total + entry.amountCentavos
+        : total,
+    0,
+  );
+  return Math.max(
+    0,
+    spendableCentavos(cycle) + addedFunds - expensesInCycle(cycle, txs),
+  );
 }
 
 export function summarizeCycle(cycle: Cycle, txs: Transaction[], today: string, income: IncomeEntry[] = []): CycleSummary {
@@ -86,6 +105,7 @@ export function summarizeCycle(cycle: Cycle, txs: Transaction[], today: string, 
     daysRemaining,
     daysUntilStart,
     spendableCentavos: spendable,
+    availableCentavos: availableToSpendCentavos(cycle, txs, income),
     spentCentavos: spent,
     remainingCentavos: remaining,
     spentTodayCentavos: spentToday,
