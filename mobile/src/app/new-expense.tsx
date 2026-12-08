@@ -173,14 +173,14 @@ export default function NewExpenseScreen() {
               <ThemedText style={[styles.currencyPrefix, { color: theme.primary }]}>{currency === "PHP" ? "₱" : currency}</ThemedText>
               <TextInput autoFocus value={amount} onChangeText={(value) => { setAmount(value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")); setError(""); setFundsError(""); }} placeholder="0.00" placeholderTextColor={theme.muted} keyboardType="decimal-pad" accessibilityLabel="Expense amount" style={[styles.amountInput, { color: theme.text }]} />
             </View>
-            {!!liveFundsMessage && <ThemedText accessibilityLiveRegion="polite" style={styles.fundsError}>{liveFundsMessage}</ThemedText>}
+            {!!liveFundsMessage && <ThemedText accessibilityLiveRegion="polite" style={[styles.fundsError, { color: theme.warning }]}>{liveFundsMessage}</ThemedText>}
           </View>
 
           <Field label="What was it for?" value={merchant} onChangeText={setMerchant} placeholder="e.g. Lunch, Jeepney fare" style={fieldStyle} />
 
           <View style={styles.field}>
-            <View style={styles.fieldHeading}><ThemedText style={[styles.label, { color: theme.text }]}>Category</ThemedText><ThemedText style={styles.fieldHint}>Choose the closest match.</ThemedText></View>
-            {loading ? <ThemedText style={styles.muted}>Loading categories…</ThemedText> : (
+            <View style={styles.fieldHeading}><ThemedText style={[styles.label, { color: theme.text }]}>Category</ThemedText><ThemedText style={[styles.fieldHint, { color: theme.muted }]}>Choose the closest match.</ThemedText></View>
+            {loading ? <ThemedText style={[styles.muted, { color: theme.muted }]}>Loading categories…</ThemedText> : (
               <View style={styles.optionGrid}>
                 {categories.map((category) => {
                   const selected = categoryId === category.id;
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   availableCaption: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13, marginBottom: 16 },
   amountArea: { paddingVertical: 4, marginBottom: 18, gap: 8 },
   amountLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
-  amountInputWrap: { minHeight: 60, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10 },
+  amountInputWrap: { minHeight: 72, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   currencyPrefix: { fontFamily: "IBMPlexSans_700Bold", fontSize: 24 },
   amountInput: { flex: 1, minWidth: 0, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40, paddingVertical: 8 },
   fundsError: { color: "#DC2626", fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
@@ -237,5 +237,5 @@ const styles = StyleSheet.create({
   noteInputExpanded: { minHeight: 100, textAlignVertical: "top" },
   error: { padding: 12, borderRadius: 10, marginBottom: 14 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
-  footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E8F0" },
+  footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line },
 });
