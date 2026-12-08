@@ -1,8 +1,10 @@
 import { Text, type TextProps } from "react-native";
-import { type } from "@/theme/tokens";
+import * as tokens from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 
-type Variant = keyof typeof type;
+const textStyles = tokens.type;
+
+type Variant = keyof typeof textStyles;
 type Tone = "primary" | "secondary" | "tertiary" | "onBrand" | "onBrandSecondary";
 
 type Props = TextProps & {
@@ -20,5 +22,5 @@ export function AppText({ variant = "body", tone = "primary", style, ...rest }: 
     onBrandSecondary: colors.onBrandSecondary,
   }[tone];
 
-  return <Text {...rest} style={[type[variant], { color }, style]} />;
+  return <Text {...rest} style={[textStyles[variant], { color }, style]} />;
 }
