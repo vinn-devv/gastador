@@ -77,7 +77,7 @@ export function ActivityRow({
         <AppText variant="bodyStrong" numberOfLines={1}>{title}</AppText>
         <AppText variant="caption" tone="tertiary" numberOfLines={1}>{meta}</AppText>
       </View>
-      <AppText variant="amount" numberOfLines={1} style={{ flexShrink: 1, maxWidth: "48%", textAlign: "right" }}>
+      <AppText variant="amount" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flexShrink: 1, maxWidth: "48%", textAlign: "right" }}>
         {amount}
       </AppText>
     </Animated.View>
