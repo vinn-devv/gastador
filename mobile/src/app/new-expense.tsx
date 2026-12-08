@@ -6,6 +6,7 @@ import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHEET_GAP } from "@/constants/layout";
 import { ScreenLayout } from "@/components/screen-layout";
+import { Group } from "@/components/Group";
 import { useAppAlert } from "@/components/app-alert";
 import { SymbolView } from "expo-symbols";
 
@@ -168,6 +169,7 @@ export default function NewExpenseScreen() {
             </Pressable>
           </View>
 
+          <Group padding={16}>
           <View style={styles.amountArea}>
             <ThemedText style={[styles.amountLabel, { color: theme.text }]}>How much did you spend?</ThemedText>
             <View style={[styles.amountInputWrap, { borderColor: theme.line, backgroundColor: theme.surface }]}>
@@ -217,6 +219,7 @@ export default function NewExpenseScreen() {
           <Pressable onPress={() => void save()} disabled={saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday()} accessibilityRole="button" accessibilityLabel="Save expense" style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving || loading || amountIsInvalid || !categoryId || !isValidDate(date) || date > manilaToday() ? 0.55 : 1 }]}>
             <ThemedText style={styles.saveButtonText}>{saving ? "Saving expense…" : "Save expense"}</ThemedText>
           </Pressable>
+          </Group>
         </View>
       </ScrollView>
       </KeyboardAvoidingView>
