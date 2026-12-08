@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { Bus, BookOpen, Ellipsis, Receipt, UserRound, UtensilsCrossed, Wallet } from "lucide-react-native";
+import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityRow } from "@/components/ActivityRow";
 import { AppText } from "@/components/AppText";
@@ -32,18 +32,18 @@ import { radius, size, space, type as typography } from "@/theme/tokens";
 
 function categoryIcon(category: string, color: string) {
   const value = category.toLowerCase();
-  const Icon = value.includes("food")
-    ? UtensilsCrossed
+  const name = value.includes("food")
+    ? { ios: "fork.knife", android: "restaurant", web: "restaurant" }
     : value.includes("transport")
-      ? Bus
+      ? { ios: "bus", android: "directions_bus", web: "directions_bus" }
       : value.includes("school")
-        ? BookOpen
+        ? { ios: "book.closed", android: "menu_book", web: "menu_book" }
         : value.includes("bill")
-          ? Receipt
+          ? { ios: "receipt", android: "receipt_long", web: "receipt_long" }
           : value.includes("personal")
-            ? UserRound
-            : Ellipsis;
-  return <Icon size={20} color={color} strokeWidth={1.75} />;
+            ? { ios: "person.crop.circle", android: "person", web: "person" }
+            : { ios: "ellipsis", android: "more_horiz", web: "more_horiz" };
+  return <SymbolView name={name} size={20} tintColor={color} />;
 }
 
 function incomeLabel(source: IncomeEntry["source"]) {
@@ -180,7 +180,7 @@ export default function ActivityScreen() {
                   label={incomeLabel(item.source)}
                   hint={`${formatDateWithPreference(item.date, preferences.dateFormat)}${item.note ? ` · ${item.note}` : ""}`}
                   value={`+${displayMoney(item.amountCentavos)}`}
-                  icon={<Wallet size={20} color={colors.inkSecondary} strokeWidth={1.75} />}
+                  icon={<SymbolView name={{ ios: "wallet.bifold", android: "account_balance_wallet", web: "account_balance_wallet" }} size={20} tintColor={colors.inkSecondary} />}
                 />
               ))}
             </Group>
