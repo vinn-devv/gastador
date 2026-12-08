@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Reanimated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenLayout } from "@/components/screen-layout";
+import { Group } from "@/components/Group";
 import { navBarSpace } from "@/constants/layout";
 
 import { ThemedText } from "@/components/themed-text";
@@ -133,12 +134,8 @@ export default function InsightsScreen() {
               <ThemedText style={styles.sectionTitle}>
                 This allowance cycle
               </ThemedText>
-              <View
-                style={[
-                  styles.cyclePanel,
-                  { backgroundColor: theme.surface, borderColor: theme.line },
-                ]}
-              >
+              <Group padding={16}>
+                <View style={styles.cyclePanel}>
                 <View style={styles.cycleRow}>
                   <ThemedText type="small" themeColor="muted">
                     Spent so far
@@ -168,7 +165,7 @@ export default function InsightsScreen() {
                         )}
                   </ThemedText>
                 </View>
-              </View>
+                </Group>
             </View>
           ) : (
             <View style={styles.section}>
@@ -199,7 +196,8 @@ export default function InsightsScreen() {
                 </Pressable>
               </>
             ) : (
-              breakdown.map((item) => {
+              <Group padding={16}>
+              {breakdown.map((item) => {
                 const percent =
                   totalSpent > 0 ? (item.amount / totalSpent) * 100 : 0;
                 return (
@@ -230,7 +228,8 @@ export default function InsightsScreen() {
                     </ThemedText>
                   </View>
                 );
-              })
+              })}
+              </Group>
             )}
           </View>
 
