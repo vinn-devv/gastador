@@ -23,6 +23,7 @@ import {
 import { pickCurrentCycle, summarizeCycle, type CycleSummary } from "@/domain/allowance";
 import { formatDateWithPreference, formatTime, manilaToday } from "@/domain/dates";
 import { formatMoneyWithPreferences } from "@/domain/money";
+import { formatPercent } from "@/domain/format-percent";
 import { DEFAULT_PREFERENCES, type AppSettings } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
 import { useAppAlert } from "@/components/app-alert";
@@ -199,7 +200,7 @@ export default function HomeScreen() {
             />
           </View>
           <View style={styles.progressFooter}>
-            <AppText variant="caption" tone="secondary">{Math.round(spentRatio * 100)}% of available allowance</AppText>
+            <AppText variant="caption" tone="secondary">{formatPercent(spent, spendable)} of available allowance</AppText>
             <View style={styles.dailyGuide}>
               <AppText variant="caption" tone="secondary">Daily guide</AppText>
               <AppText variant="label">{dailyGuide}</AppText>
