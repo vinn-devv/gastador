@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -66,6 +66,8 @@ export default function HomeScreen() {
   const [balanceRevealed, setBalanceRevealed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [highlightedTransactionId, setHighlightedTransactionId] = useState<string | null>(null);
+  const knownTransactionIds = useRef<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
@@ -76,6 +78,11 @@ export default function HomeScreen() {
         try {
           const recent = await getRecentTransactions(db);
           if (!active) return;
+          const newlyAdded = recent.find((item) => !knownTransactionIds.current.has(item.id));
+          if (knownTransactionIds.current.size > 0 && newlyAdded) {
+            setHighlightedTransactionId(newlyAdded.id);
+          }
+          knownTransactionIds.current = new Set(recent.map((item) => item.id));
           const cycles = await getCycles(db);
           if (!active) return;
           const allTransactions = await getAllTransactions(db);
