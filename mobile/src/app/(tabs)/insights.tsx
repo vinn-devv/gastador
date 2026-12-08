@@ -34,6 +34,7 @@ export default function InsightsScreen() {
   const [currency, setCurrency] = useState<CurrencyCode>("PHP");
   const [preferences, setPreferences] = useState<SettingsPreferences>(DEFAULT_PREFERENCES);
   const [cycleSummary, setCycleSummary] = useState<ReturnType<typeof summarizeCycle> | null>(null);
+  const [cycleRange, setCycleRange] = useState<{ startDate: string; endDate: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [ringPulse, setRingPulse] = useState(false);
   const hasCrossedThreshold = useRef(false);
@@ -60,6 +61,7 @@ export default function InsightsScreen() {
           setCycleSummary(
             current ? summarizeCycle(current.cycle, all, manilaToday(), incomeEntries) : null,
           );
+          setCycleRange(current ? { startDate: current.cycle.startDate, endDate: current.cycle.endDate } : null);
         } catch (error) {
           console.error("Failed to load insights:", error);
         } finally {
@@ -75,8 +77,8 @@ export default function InsightsScreen() {
 
   const breakdown = useMemo(() => {
     const names = new Map(categories.map((category) => [category.id, category.name]));
-    const scopedTransactions = cycleSummary
-      ? transactions
+    const scopedTransactions = cycleRange
+      ? transactions.filter((item) => item.date >= cycleRange.startDate && item.date <= cycleRange.endDate)
       : transactions;
     const totals = new Map<string, number>();
     scopedTransactions.forEach((item) => {
@@ -85,7 +87,7 @@ export default function InsightsScreen() {
     return [...totals.entries()]
       .map(([id, amount]) => ({ id, name: names.get(id) ?? "Unknown", amount }))
       .sort((a, b) => b.amount - a.amount);
-  }, [transactions, categories, cycleSummary]);
+  }, [transactions, categories, cycleRange]);
 
   const displayMoney = (amount: number) => formatMoneyWithPreferences(amount, currency, preferences);
   const totalSpent = breakdown.reduce((sum, item) => sum + item.amount, 0);
@@ -154,7 +156,7 @@ export default function InsightsScreen() {
                   <Row label="Spent so far" value={displayMoney(cycleSummary.spentCentavos)} />
                   <Row label="Money left" value={displayMoney(Math.max(0, cycleSummary.remainingCentavos))} />
                   <Row label="Daily guide" value={cycleSummary.dailySafeLimitCentavos === null ? "—" : displayMoney(cycleSummary.dailySafeLimitCentavos)} />
-                  <Row label="Transactions" value={String(transactions.length)} />
+                  <Row label="Transactions" value={String(cycleRange ? transactions.filter((item) => item.date >= cycleRange.startDate && item.date <= cycleRange.endDate).length : transactions.length)} />
                 </Group>
               </View>
             ) : null}
