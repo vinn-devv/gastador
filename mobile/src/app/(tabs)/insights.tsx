@@ -134,7 +134,7 @@ export default function InsightsScreen() {
               <ThemedText style={styles.sectionTitle}>
                 This allowance cycle
               </ThemedText>
-              <Group padding={16}>
+              <Group padding="lg">
                 <View>
                 <View style={styles.cycleRow}>
                   <ThemedText type="small" themeColor="muted">
@@ -197,7 +197,7 @@ export default function InsightsScreen() {
                 </Pressable>
               </>
             ) : (
-              <Group padding={16}>
+              <Group padding="lg">
               {breakdown.map((item) => {
                 const percent =
                   totalSpent > 0 ? (item.amount / totalSpent) * 100 : 0;
