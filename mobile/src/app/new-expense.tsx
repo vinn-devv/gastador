@@ -172,7 +172,7 @@ export default function NewExpenseScreen() {
             <ThemedText style={[styles.amountLabel, { color: theme.text }]}>How much did you spend?</ThemedText>
             <View style={[styles.amountInputWrap, { borderColor: theme.line, backgroundColor: theme.surface }]}>
               <ThemedText style={[styles.currencyPrefix, { color: theme.primary }]}>{currency === "PHP" ? "₱" : currency}</ThemedText>
-              <TextInput autoFocus value={amount} onChangeText={(value) => { setAmount(value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")); setError(""); setFundsError(""); }} placeholder="0.00" placeholderTextColor={theme.muted} keyboardType="decimal-pad" accessibilityLabel="Expense amount" style={[styles.amountInput, { color: theme.text }]} />
+              <TextInput autoFocus maxFontSizeMultiplier={1.2} value={amount} onChangeText={(value) => { setAmount(value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1")); setError(""); setFundsError(""); }} placeholder="0.00" placeholderTextColor={theme.muted} keyboardType="decimal-pad" accessibilityLabel="Expense amount" style={[styles.amountInput, { color: theme.text }]} />
             </View>
             {!!liveFundsMessage && <ThemedText accessibilityLiveRegion="polite" style={[styles.fundsError, { color: theme.warning }]}>{liveFundsMessage}</ThemedText>}
           </View>
