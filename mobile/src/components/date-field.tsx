@@ -104,7 +104,7 @@ export function DateField({ label, value, onChange, maximumDate, minimumDate, er
                 maximumDate={max}
                 onValueChange={(_event, chosen) => setDraft(chosen)}
                 onDismiss={() => setIosVisible(false)}
-                themeVariant="light"
+                themeVariant={theme.scheme}
                 accentColor={theme.primary}
               />
             </Pressable>
