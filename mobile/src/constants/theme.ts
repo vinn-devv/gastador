@@ -1,59 +1,39 @@
 import "@/global.css";
 import { Platform } from "react-native";
+import { light as lightTokens, dark as darkTokens } from "@/theme/tokens";
+
+function mapColors(tokens: typeof lightTokens, darkMode: boolean) {
+  return {
+    text: tokens.ink,
+    background: tokens.canvas,
+    backgroundElement: tokens.surface,
+    backgroundSelected: tokens.surfaceMuted,
+    textSecondary: tokens.inkSecondary,
+    surface: tokens.surface,
+    sunken: tokens.track,
+    line: tokens.hairline,
+    muted: tokens.inkTertiary,
+    primary: tokens.brand,
+    onPrimary: tokens.onBrand,
+    primarySoft: tokens.surfaceMuted,
+    navy: tokens.brand,
+    balanceEnd: tokens.brand,
+    mint: tokens.accent,
+    teal: tokens.accent,
+    tealSoft: tokens.accentSoft,
+    warning: tokens.warning,
+    warningSoft: tokens.accentSoft,
+    danger: darkMode ? "#F87171" : "#B91C1C",
+    dangerSoft: darkMode ? "#3F1D28" : "#FBE9E5",
+    accent: tokens.accent,
+    orange: tokens.accent,
+    onAccent: tokens.ink,
+  };
+}
 
 export const Colors = {
-  light: {
-    text: "#0F172A",
-    background: "#F8FAFF",
-    backgroundElement: "#FFFFFF",
-    backgroundSelected: "#DCEBFF",
-    textSecondary: "#475569",
-    surface: "#EFF6FF",
-    sunken: "#DFEAF8",
-    line: "#9DB9DA",
-    muted: "#64748B",
-    primary: "#2563EB",
-    onPrimary: "#FFFFFF",
-    primarySoft: "#EAF3FF",
-    navy: "#1E40AF",
-    balanceEnd: "#2563EB",
-    mint: "#3F8068",
-    teal: "#4D8179",
-    tealSoft: "#E8F2EC",
-    warning: "#98652F",
-    warningSoft: "#FFF4D6",
-    danger: "#AD4D4A",
-    dangerSoft: "#FBE9E5",
-    accent: "#8EC5FF",
-    orange: "#2563EB",
-    onAccent: "#202A35",
-  },
-  dark: {
-    text: "#202A35",
-    background: "#F3F5F6",
-    backgroundElement: "#FFFFFF",
-    backgroundSelected: "#EAF3FF",
-    textSecondary: "#56616B",
-    surface: "#FFFFFF",
-    sunken: "#E7EEF7",
-    line: "#C7D4E3",
-    muted: "#68747D",
-    primary: "#2563EB",
-    onPrimary: "#FFFFFF",
-    primarySoft: "#EAF3FF",
-    navy: "#1E40AF",
-    balanceEnd: "#2563EB",
-    mint: "#3F8068",
-    teal: "#4D8179",
-    tealSoft: "#E8F2EC",
-    warning: "#98652F",
-    warningSoft: "#FFF4D6",
-    danger: "#AD4D4A",
-    dangerSoft: "#FBE9E5",
-    accent: "#8EC5FF",
-    orange: "#2563EB",
-    onAccent: "#202A35",
-  },
+  light: mapColors(lightTokens, false),
+  dark: mapColors(darkTokens, true),
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light;
@@ -61,7 +41,7 @@ export type ThemeColor = keyof typeof Colors.light;
 export const Fonts = Platform.select({
   ios: { sans: "system-ui", serif: "ui-serif", rounded: "ui-rounded", mono: "ui-monospace" },
   default: { sans: "normal", serif: "serif", rounded: "normal", mono: "monospace" },
-  web: { sans: "var(--font-display)", serif: "var(--font-serif)", rounded: "var(--font-rounded)", mono: "var(--font-mono)" },
+  web: { sans: "var(--font-display)", serif: "var(--font-serif)", rounded: "normal", mono: "var(--font-mono)" },
 });
 
 export const Spacing = { half: 2, one: 4, two: 8, three: 16, four: 24, five: 32, six: 64 } as const;
