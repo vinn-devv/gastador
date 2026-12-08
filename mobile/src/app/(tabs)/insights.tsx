@@ -11,6 +11,7 @@ import { Row } from "@/components/Row";
 import { navBarSpace } from "@/constants/layout";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme as useAppTheme } from "@/theme/useTheme";
+import { radius, space } from "@/theme/tokens";
 import {
   getAllTransactions,
   getIncomeEntries,
@@ -203,19 +204,19 @@ export default function InsightsScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 24, gap: 24 },
-  finding: { paddingVertical: 4 },
-  ringSection: { alignItems: "center", paddingVertical: 8 },
-  ringCenter: { alignItems: "center", justifyContent: "center", gap: 4 },
-  section: { gap: 10 },
-  sectionTitle: { letterSpacing: 0.8, paddingHorizontal: 4 },
-  category: { paddingVertical: 14, gap: 8 },
-  categoryTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  content: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.xl, gap: space.xl },
+  finding: { paddingVertical: space.xs },
+  ringSection: { alignItems: "center", paddingVertical: space.sm },
+  ringCenter: { alignItems: "center", justifyContent: "center", gap: space.xs },
+  section: { gap: space.sm },
+  sectionTitle: { letterSpacing: 0.8, paddingHorizontal: space.xs },
+  category: { paddingVertical: space.md, gap: space.sm },
+  categoryTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   categoryName: { flex: 1 },
   categoryAmount: { flexShrink: 1, textAlign: "right" },
-  track: { height: 8, borderRadius: 8, overflow: "hidden" },
-  fill: { height: "100%", borderRadius: 8 },
-  emptyCycle: { gap: 12, paddingVertical: 8 },
-  action: { minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  track: { height: space.sm, borderRadius: radius.full, overflow: "hidden" },
+  fill: { height: "100%", borderRadius: radius.full },
+  emptyCycle: { gap: space.sm, paddingVertical: space.sm },
+  action: { minHeight: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center", paddingHorizontal: space.lg },
   actionText: { color: "#FFFFFF", fontFamily: "IBMPlexSans_700Bold", fontSize: 14 },
 });
