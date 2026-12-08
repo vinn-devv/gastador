@@ -185,8 +185,6 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           accessibilityLabel="Add expense"
           accessibilityState={{ expanded: menuOpen }}
           onPress={() => menuOpen ? closeMenu() : openMenu()}
-          onPressIn={() => Animated.spring(buttonScale, { toValue: 0.92, useNativeDriver: true, damping: 18, stiffness: 260, mass: 0.55 }).start()}
-          onPressOut={() => Animated.spring(buttonScale, { toValue: 1, useNativeDriver: true, damping: 16, stiffness: 220, mass: 0.6 }).start()}
           style={styles.scanButton}
         >
           <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#12306B" size={28} />
