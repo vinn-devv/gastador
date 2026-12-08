@@ -4,11 +4,11 @@ import { SymbolView } from "expo-symbols";
 import { Animated, Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import Svg, { Path } from "react-native-svg";
 
 import { ThemedText } from "@/components/themed-text";
 import { SHEET_GAP } from "@/constants/layout";
 import type { TabParamList } from "@/types/navigation";
+import { NAV_HEIGHT } from "@/theme/tokens";
 
 type TabState = { index: number; routes: { key: string; name: string }[] };
 type TabBarNavigation = {
@@ -48,13 +48,13 @@ function WalletTabItem({ focused, label, icon, onPress, accessibilityLabel }: { 
 function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: TabState; descriptors: TabDescriptors } & TabBarNavigation) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const [menuOpen, setMenuOpen] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [overlayProgress] = useState(() => new Animated.Value(0));
   const [menuItemProgress] = useState(() => [new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]);
   const [buttonRotation] = useState(() => new Animated.Value(0));
-  const [buttonScale] = useState(() => new Animated.Value(1));
+  
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => {
       setKeyboardVisible(true);
@@ -69,7 +69,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
   const safeBottom = Math.max(insets.bottom, SHEET_GAP);
   const safeExtra = safeBottom - SHEET_GAP;
-  const dockHeight = 72 + safeExtra;
+  const dockHeight = NAV_HEIGHT + safeExtra;
 
   const openMenu = useCallback(() => {
     if (menuOpen) return;
@@ -107,16 +107,10 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
   const visibleRoutes = state.routes.filter((route) => VISIBLE_TABS.includes(route.name as (typeof VISIBLE_TABS)[number]));
   if (keyboardVisible) return null;
-  const barWidth = width - DOCK_SIDE_INSET * 2;
-  const centerX = barWidth / 2;
-  const backgroundInset = 8;
-  const backgroundBottom = dockHeight;
-  const backgroundRadius = 24;
-  const notchPath = `M ${backgroundInset} 0 L ${centerX - 52} 0 C ${centerX - 34} 0 ${centerX - 34} 25 ${centerX} 25 C ${centerX + 34} 25 ${centerX + 34} 0 ${centerX + 52} 0 L ${barWidth - backgroundInset} 0 L ${barWidth - backgroundInset} ${backgroundBottom - backgroundRadius} Q ${barWidth - backgroundInset} ${backgroundBottom} ${barWidth - backgroundInset - backgroundRadius} ${backgroundBottom} L ${backgroundInset + backgroundRadius} ${backgroundBottom} Q ${backgroundInset} ${backgroundBottom} ${backgroundInset} ${backgroundBottom - backgroundRadius} Z`;
   const rotate = buttonRotation.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] });
 
   return (
-    <View pointerEvents="box-none" style={[styles.host, { height: 72 + safeBottom }]}>
+    <View pointerEvents="box-none" style={[styles.host, { height: NAV_HEIGHT + safeBottom }]}>
       {menuOpen ? (
         <>
           <Animated.View pointerEvents="none" style={[styles.dimLayer, { top: -height + dockHeight, bottom: -dockHeight, opacity: overlayProgress }]} />
@@ -146,9 +140,6 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
 
       <View style={[styles.dock, { bottom: SHEET_GAP, height: dockHeight }]}>
         <View style={[styles.barSurface, { height: dockHeight }]}>
-          <Svg pointerEvents="none" width={barWidth} height={dockHeight} style={StyleSheet.absoluteFill}>
-            <Path d={notchPath} fill="#FFFFFF" />
-          </Svg>
           <View style={[styles.tabsRow, { bottom: safeExtra }]}>
             {visibleRoutes.slice(0, 2).map((route) => {
               const focused = state.routes[state.index]?.key === route.key;
@@ -196,7 +187,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
       </View>
 
       <Animated.View pointerEvents="box-none" style={[styles.scanButtonWrap, { bottom: safeBottom + 28 }]}>
-        <Animated.View style={[styles.scanButtonMotion, { transform: [{ scale: buttonScale }, { rotate }] }]}>
+        <Animated.View style={[styles.scanButtonMotion, { transform: [{ rotate }] }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add expense menu"
@@ -206,7 +197,7 @@ function WalletTabBar({ state, descriptors, emitter, navigateToTab }: { state: T
           onPressOut={() => Animated.spring(buttonScale, { toValue: 1, useNativeDriver: true, damping: 16, stiffness: 220, mass: 0.6 }).start()}
           style={styles.scanButton}
         >
-          <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#FFFFFF" size={28} />
+          <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor="#12306B" size={28} />
         </Pressable>
         </Animated.View>
       </Animated.View>
@@ -232,13 +223,13 @@ const styles = StyleSheet.create({
   menuStack: { position: "absolute", left: 0, right: 0, alignItems: "center", gap: 12, zIndex: 4 },
   menuPill: { minWidth: 184, minHeight: 48, paddingHorizontal: 17, borderRadius: 24, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#142B55", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 },
   menuText: { color: "#1E40AF", fontFamily: "IBMPlexSans_700Bold", fontSize: 15 },
-  dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: 72, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
-  barSurface: { width: "100%", backgroundColor: "transparent", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: "hidden" },
-  tabsRow: { position: "absolute", left: 0, right: 0, height: 72, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  tab: { flex: 1, minWidth: 0, minHeight: 64, alignItems: "center", justifyContent: "center", paddingTop: 3 },
+  dock: { position: "absolute", left: DOCK_SIDE_INSET, right: DOCK_SIDE_INSET, height: NAV_HEIGHT, paddingBottom: 0, backgroundColor: "transparent", zIndex: 2 },
+  barSurface: { width: "100%", backgroundColor: "#FFFFFF", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E7F0", overflow: "hidden" },
+  tabsRow: { position: "absolute", left: 0, right: 0, height: NAV_HEIGHT, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
+  tab: { flex: 1, minWidth: 0, minHeight: 48, alignItems: "center", justifyContent: "center", paddingTop: 3 },
   tabLabel: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 12, lineHeight: 16, marginTop: 1 },
-  centerSlot: { flex: 1, minWidth: 0, height: 52 },
-  scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 64, zIndex: 5, elevation: 15 },
-  scanButtonMotion: { width: 64, height: 64, alignItems: "center", justifyContent: "center" },
-  scanButton: { width: 64, height: 64, borderRadius: 32, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", shadowColor: "#2563EB", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 8, elevation: 12 },
+  centerSlot: { flex: 1, minWidth: 0, height: 48 },
+  scanButtonWrap: { position: "absolute", left: 0, right: 0, alignItems: "center", width: "100%", height: 56, zIndex: 5, elevation: 8 },
+  scanButtonMotion: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
+  scanButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F5B71A", alignItems: "center", justifyContent: "center", shadowColor: "#12306B", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 6, elevation: 6 },
 });
