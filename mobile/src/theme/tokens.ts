@@ -34,6 +34,7 @@ export const type = {
     fontVariant: ["tabular-nums"],
   },
   title: { fontFamily: font.bold, fontSize: 28, lineHeight: 34 },
+  amountHero: { fontFamily: font.extrabold, fontSize: 32, lineHeight: 40, fontVariant: ["tabular-nums"] },
   heading: { fontFamily: font.bold, fontSize: 20, lineHeight: 26 },
   bodyStrong: { fontFamily: font.semibold, fontSize: 16, lineHeight: 24 },
   body: { fontFamily: font.regular, fontSize: 16, lineHeight: 24 },
