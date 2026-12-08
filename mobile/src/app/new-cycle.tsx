@@ -160,11 +160,11 @@ export default function NewCycleScreen() {
             <View style={styles.field}>
               <ThemedText style={styles.label}>Allowance action</ThemedText>
               <View style={styles.options}>
-                <Pressable onPress={() => chooseMode("edit_current")} style={[styles.option, { backgroundColor: mode === "edit_current" ? theme.primarySoft : theme.surface, borderColor: mode === "edit_current" ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: mode === "edit_current" ? theme.primary : theme.text }]}>Edit current cycle</ThemedText>
+                <Pressable onPress={() => chooseMode("edit_current")} style={[styles.option, { backgroundColor: mode === "edit_current" ? theme.primary : theme.surface, borderColor: mode === "edit_current" ? theme.primary : theme.line }]}>
+                  <ThemedText style={[styles.optionText, { color: mode === "edit_current" ? theme.onPrimary : theme.text }]}>Edit current cycle</ThemedText>
                 </Pressable>
-                <Pressable onPress={() => chooseMode("start_next")} style={[styles.option, { backgroundColor: mode === "start_next" ? theme.primarySoft : theme.surface, borderColor: mode === "start_next" ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: mode === "start_next" ? theme.primary : theme.text }]}>Start next cycle</ThemedText>
+                <Pressable onPress={() => chooseMode("start_next")} style={[styles.option, { backgroundColor: mode === "start_next" ? theme.primary : theme.surface, borderColor: mode === "start_next" ? theme.primary : theme.line }]}>
+                  <ThemedText style={[styles.optionText, { color: mode === "start_next" ? theme.onPrimary : theme.text }]}>Start next cycle</ThemedText>
                 </Pressable>
               </View>
             </View>
@@ -180,8 +180,8 @@ export default function NewCycleScreen() {
             <View style={styles.options}>
               {FREQUENCIES.map((item) => {
                 const selected = frequency === item.value;
-                return <Pressable key={item.value} onPress={() => changeFrequency(item.value)} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={item.label} style={[styles.option, { backgroundColor: selected ? theme.primarySoft : theme.surface, borderColor: selected ? theme.primary : theme.line }]}>
-                  <ThemedText style={[styles.optionText, { color: selected ? theme.primary : theme.text }]}>{item.label}</ThemedText>
+                return <Pressable key={item.value} onPress={() => changeFrequency(item.value)} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={item.label} style={[styles.option, { backgroundColor: selected ? theme.primary : theme.surface, borderColor: selected ? theme.primary : theme.line }]}>
+                  <ThemedText style={[styles.optionText, { color: selected ? theme.onPrimary : theme.text }]}>{item.label}</ThemedText>
                 </Pressable>;
               })}
             </View>
@@ -221,11 +221,14 @@ export default function NewCycleScreen() {
             </View>
           ) : null}
 
+
+          </Group>
+        </ScrollView>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16), backgroundColor: theme.background }]}>
           <Pressable onPress={() => void save()} disabled={saving} style={[styles.saveButton, { backgroundColor: theme.primary, opacity: saving ? 0.55 : 1 }]}>
             <ThemedText style={[styles.saveText, { color: theme.onPrimary }]}>{saving ? "Saving…" : mode === "edit_current" ? "Update allowance" : "Save allowance cycle"}</ThemedText>
           </Pressable>
-          </Group>
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </ScreenLayout>
   );
@@ -236,12 +239,13 @@ const styles = StyleSheet.create({
   field: { marginBottom: 19, gap: 8 },
   label: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 14 },
   input: { minHeight: 50, borderWidth: 1, borderRadius: 12, paddingHorizontal: 15, fontFamily: "IBMPlexSans_400Regular", fontSize: 15 },
-  amountInput: { minHeight: 58, fontFamily: "IBMPlexSans_700Bold", fontSize: 25 },
+  amountInput: { minHeight: 72, fontFamily: "IBMPlexSans_800ExtraBold", fontSize: 40 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: { minHeight: TOUCH_TARGET, borderWidth: 1, borderRadius: 8, paddingHorizontal: 13, justifyContent: "center" },
   optionText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 12 },
   error: { padding: 12, borderRadius: 10, marginBottom: 14, gap: 10 },
   errorText: { fontFamily: "IBMPlexSans_500Medium", fontSize: 13 },
-  saveButton: { minHeight: 52, borderRadius: 15, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  footer: { paddingHorizontal: 22, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E8F0" },
+  saveButton: { minHeight: 56, borderRadius: 16, alignItems: "center", justifyContent: "center", marginTop: 4 },
   saveText: { fontFamily: "IBMPlexSans_600SemiBold", fontSize: 15 },
 });
